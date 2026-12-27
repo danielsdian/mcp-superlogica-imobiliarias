@@ -29,7 +29,7 @@
     "interfaces": "node scripts/gerar-interfaces.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@modelcontextprotocol/client": "^2.6.0",
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/typescript-checker": "^10.2.0",

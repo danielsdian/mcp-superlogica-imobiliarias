@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.13.0](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.12.0...core-v0.13.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* quem está em MCP_OAUTH_USUARIOS por e-mail precisa de um access token com email_verified: true; o acesso pelo sub não muda.
+
+### Corrigido
+
+* exigir email_verified, mascarar segredo aninhado e resumir todo texto na auditoria ([#264](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/264)) ([dfd7175](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/dfd7175602c7c645a33a8da135a164cfa4913c38c0d65b5e7ba5bd56b598b3e9))
+
 ## [0.12.0](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.11.0...core-v0.12.0) (2026-12-23)
 
 

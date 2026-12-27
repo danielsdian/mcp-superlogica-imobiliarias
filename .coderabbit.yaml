@@ -2,7 +2,11 @@
 # Revisão de PRs por IA (CodeRabbit). É consultiva: não aprova, não bloqueia merge
 # e não substitui as verificações do CI. As regras do projeto estão no AGENTS.md.
 
-language: pt-BR
+language: en-US
+
+chat:
+  # O padrão da conta não vale para este arquivo: repetido aqui.
+  allow_non_org_members: false
 
 reviews:
   profile: chill
@@ -34,14 +38,17 @@ reviews:
         Logs vão para stderr sem conteúdo de respostas; nada de cache ou banco.
     - path: "packages/core/src/**"
       instructions: |
-        Código compartilhado com os outros conectores. getJson() faz só GET, com HTTPS,
-        timeout e sem seguir redirecionamento. Toda regra nova de máscara precisa de teste
-        positivo e negativo. A prévia de escrita (idPrevia) usa HMAC, expira, é de uso único
-        e é comparada em tempo constante.
+        Código compartilhado com os outros conectores. getJson() faz só GET, com timeout e
+        sem seguir redirecionamento, mas não valida a URL: quem chama garante HTTPS
+        (httpsUrl() na configuração). Toda regra nova de máscara precisa de teste positivo
+        e negativo. A prévia de escrita (idPrevia) usa HMAC, expira, é de uso único e é
+        comparada em tempo constante.
     - path: "connectors/*/src/**"
       instructions: |
-        Toda resposta passa por formatResult() e maskSensitive(). Nenhuma ferramenta recebe
-        URL, caminho ou método HTTP do modelo, e IDs usados em caminhos são validados.
+        Toda resposta passa por formatResult(), que mascara por padrão; só
+        MCP_MASK_SENSITIVE=false desliga a máscara. Aponte qualquer caminho que devolva
+        dados sem passar por formatResult() ou que mude esse padrão. Nenhuma ferramenta
+        recebe URL, caminho ou método HTTP do modelo, e IDs usados em caminhos são validados.
         Leitura só por GET; escrita só em módulos escrita/. Descrições de ferramentas são
         curtas, em português, e dizem o que volta e quando usar.
     - path: "connectors/*/src/escrita/**"

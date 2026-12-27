@@ -273,12 +273,12 @@ describe("VEX (OpenVEX)", () => {
 
   it("a release anexa a proveniência SLSA (.intoto.jsonl) e só publica o rascunho no fim", () => {
     const wf = ler(".github/workflows/release.yml");
-    expect(
-      wf.match(/provenance-name: \$\{\{ needs\.release-please\.outputs\.\w+_tag \}\}\.intoto\.jsonl/g)?.length,
-    ).toBe(2);
+    for (const nome of ["release-mcpb", "release-core"]) {
+      expect(ler(`.github/workflows/${nome}.yml`)).toContain('cp "$PACOTE" "$TAG.intoto.jsonl"');
+    }
     expect(wf.match(/dist-mcpb\/\*\.intoto\.jsonl/g)?.length).toBe(1);
     expect(wf.match(/dist-core\/\*\.intoto\.jsonl/g)?.length).toBe(1);
-    expect(wf).toMatch(/publicar-core:\n(?:.*\n)*?    needs: \[release-please, npm-core, anexar-core\]/);
+    expect(wf).toMatch(/publicar-core:\n(?:.*\n)*? {4}needs: \[release-please, npm-core, anexar-core\]/);
     expect(job(wf, "publicar-core")).toContain("--draft=false --latest=false");
     for (const c of ["erp"]) {
       expect(wf).toMatch(
@@ -304,41 +304,41 @@ const job = (wf: string, nome: string) => {
 describe("SLSA Build Level 3: quem compila não assina", () => {
   const release = ler(".github/workflows/release.yml");
   const docker = ler(".github/workflows/docker.yml");
-  const gerador = /uses: slsa-framework\/slsa-github-generator\/\.github\/workflows\/(\w+)\.yml@v\d+\.\d+\.\d+ /;
 
-  it.each(["erp"])("release: mcpb-%s só lê; proveniência e atestado ficam em jobs separados", (c) => {
-    const build = job(release, `mcpb-${c}`);
-    expect(build).toMatch(/permissions:\n {6}contents: read\n {4}outputs:/);
-    expect(build).not.toMatch(/id-token|attestations|attest-build-provenance/);
-    expect(job(release, `proveniencia-${c}`).match(gerador)?.[1]).toBe("generator_generic_slsa3");
-    expect(job(release, `anexar-${c}`)).toMatch(/base64 -d \| sha256sum -c --strict/);
+  const assinado = (arquivo: string) => `--signer-workflow "$GITHUB_REPOSITORY/.github/workflows/${arquivo}.yml"`;
+
+  it.each([
+    ["mcpb-erp", "release-mcpb"],
+    ["pacote-core", "release-core"],
+  ])("release: %s chama um workflow reutilizável em que o build só lê", (nome, arquivo) => {
+    expect(job(release, nome)).toContain(`uses: ./.github/workflows/${arquivo}.yml`);
+    const wf = ler(`.github/workflows/${arquivo}.yml`);
+    expect(job(wf, "build")).toMatch(/permissions:\n {6}contents: read\n {4}steps:/);
+    expect(job(wf, "build")).not.toMatch(/id-token|attestations|attest-build-provenance/);
+    expect(job(wf, "atestado")).toContain("actions/attest-build-provenance@");
+    expect(job(wf, "atestado")).not.toMatch(/actions\/checkout|npm /);
   });
 
-  it("release: o núcleo é empacotado sem permissão de assinar e o mesmo .tgz vai para o npm e a release", () => {
-    const pacote = job(release, "pacote-core");
-    expect(pacote).toMatch(/permissions:\n {6}contents: read\n {4}outputs:/);
-    expect(pacote).not.toMatch(/id-token|attestations|attest-build-provenance/);
+  it("release: só anexa e publica no npm o que o workflow de build atestou", () => {
+    expect(job(release, "anexar-erp")).toContain(assinado("release-mcpb"));
+    expect(job(release, "anexar-erp")).not.toMatch(/id-token|attestations/);
+    expect(job(release, "anexar-core")).toContain(assinado("release-core"));
+    expect(job(release, "anexar-core")).not.toMatch(/id-token|attestations/);
+    expect(job(release, "npm-core")).toContain(assinado("release-core"));
     expect(job(release, "npm-core")).toContain("npm publish ./dist-core/*.tgz --provenance --access public");
-    expect(job(release, "proveniencia-core").match(gerador)?.[1]).toBe("generator_generic_slsa3");
-    expect(job(release, "anexar-core")).toMatch(/base64 -d \| sha256sum -c --strict/);
   });
 
-  it("docker: o job image não assina; a proveniência sai do generator_container_slsa3", () => {
+  it("docker: publica só como workflow reutilizável e o job image não assina", () => {
+    expect(docker).not.toMatch(/\n {2}push:\n/);
+    expect(ler(".github/workflows/docker-main.yml")).toContain("uses: ./.github/workflows/docker.yml");
     expect(job(docker, "image")).not.toMatch(/id-token|attestations|attest-build-provenance/);
-    expect(job(docker, "proveniencia").match(gerador)?.[1]).toBe("generator_container_slsa3");
     expect(job(docker, "atestado")).toContain("actions/attest-build-provenance@");
   });
 
   it("release: quem chama o docker.yml concede as permissões de todos os jobs dele", () => {
     for (const c of ["erp"]) {
       const chamador = job(release, `imagens-${c}`);
-      for (const p of [
-        "packages: write",
-        "id-token: write",
-        "attestations: write",
-        "actions: read",
-        "security-events: write",
-      ]) {
+      for (const p of ["packages: write", "id-token: write", "attestations: write", "security-events: write"]) {
         expect(chamador).toContain(p);
       }
     }

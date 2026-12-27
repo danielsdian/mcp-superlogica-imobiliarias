@@ -110,26 +110,25 @@ sequenceDiagram
 
 ## Conformidade SLSA Build Level 3
 
-Os workflows [release.yml](.github/workflows/release.yml) e [docker.yml](.github/workflows/docker.yml) separam quem compila de quem assina. Os jobs de build rodam em runners GitHub efêmeros, com checkout sem persistência de credenciais e só `contents: read` (mais `packages: write` e `security-events: write` no build das imagens): sem `id-token: write` nem `attestations: write`, não conseguem emitir nem alterar proveniência. Eles entregam apenas os arquivos e os hashes; a proveniência SLSA v1 vem dos geradores oficiais e isolados do [slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator), workflows reutilizáveis cuja identidade (workflow e tag) fica no certificado Sigstore:
+Quem compila não assina, e build e assinatura acontecem em workflows reutilizáveis do próprio repositório ([release.yml](.github/workflows/release.yml), [release-mcpb.yml](.github/workflows/release-mcpb.yml), [release-core.yml](.github/workflows/release-core.yml) e [docker.yml](.github/workflows/docker.yml)). A identidade do workflow reutilizável fica no certificado Sigstore:
 
-| Artefato | Gerador | Proveniência |
+| Artefato | Workflow que compila e atesta | Proveniência |
 | :---- | :---- | :---- |
-| `.mcpb`, SBOMs, `openvex.json`, `SHA256SUMS.txt` | `generator_generic_slsa3` | `<tag>.intoto.jsonl` na release |
-| Imagens Docker | `generator_container_slsa3` | No registro, ligada ao digest |
-| Núcleo no npm (`@danielsdian/mcp-core`) | Trusted publishing do npm (OIDC, Sigstore) | No registro do npm, ligada ao `release.yml` e à tag |
-| `.tgz` do núcleo, SBOM, `openvex.json`, `SHA256SUMS.txt` | `generator_generic_slsa3` | `core-vX.Y.Z.intoto.jsonl` na release |
+| `.mcpb`, SBOMs, `openvex.json`, `SHA256SUMS.txt` | `release-mcpb.yml` | `<tag>.intoto.jsonl` na release |
+| `.tgz` do núcleo, SBOM, `openvex.json`, `SHA256SUMS.txt` | `release-core.yml` | `core-vX.Y.Z.intoto.jsonl` na release |
+| Núcleo no npm (`@danielsdian/mcp-core`) | Trusted publishing do npm (OIDC), em `release.yml` | No registro do npm, ligada ao workflow e à tag |
+| Imagens Docker | `docker.yml` | No registro, ligada ao digest |
 
-Antes de anexar à release, o job `anexar-*` confere que os arquivos são exatamente os que o gerador assinou (`sha256sum -c` dos sujeitos) e só então emite, também fora do build, o atestado do GitHub (`actions/attest-build-provenance`, pacote em `<tag>.sigstore.json`). O build confere que a tag da release aponta para o commit do evento, que é o que a proveniência descreve. Os geradores são referenciados por tag (`@vX.Y.Z`), não por SHA, porque eles conferem a própria ref para emitir a identidade do builder; é a exceção que o OpenSSF Scorecard (Pinned-Dependencies) aceita. As demais Actions continuam fixadas por SHA completo.
+Os jobs de build rodam em runners GitHub efêmeros, com checkout sem persistência de credenciais e só `contents: read` (mais `packages: write` e `security-events: write` no build das imagens): sem `id-token: write` nem `attestations: write`, não conseguem emitir nem alterar proveniência. Os pacotes da release e as imagens publicadas saem de build sem cache. Outro job do mesmo workflow reutilizável, que não executa código do projeto, assina a proveniência SLSA v1 com `actions/attest-build-provenance` (Sigstore, chave efêmera). Antes de anexar à release, o job `anexar-*` confere os hashes e a proveniência com `gh attestation verify --signer-workflow` e o `npm-core` faz o mesmo antes de publicar. O build confere que a tag da release aponta para o commit do evento, que é o que a proveniência descreve. Todas as Actions são fixadas por SHA completo.
 
-Os artefatos não são mutáveis após a publicação da release; podem ser conferidos com:
+As releases e imagens anteriores a essa forma de assinar têm proveniência do [slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator), projeto que deixou de receber manutenção em 2026; elas continuam verificáveis com o [slsa-verifier](https://github.com/slsa-framework/slsa-verifier).
+
+Os artefatos publicados podem ser conferidos com:
 
 ```bash
-slsa-verifier verify-artifact superlogica-erp-<versão>.mcpb \
-  --provenance-path superlogica-erp-v<versão>.intoto.jsonl \
-  --source-uri github.com/danielsdian/mcp-superlogica-imobiliarias --source-branch main
 gh attestation verify superlogica-erp-<versão>.mcpb \
   --repo danielsdian/mcp-superlogica-imobiliarias \
-  --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/release.yml
+  --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/release-mcpb.yml
 ```
 
 As propriedades do nível 3 (build isolado e proveniência não adulterável pelo build) dependem ainda da integridade do GitHub Actions e do Sigstore, das regras de branch e da revisão humana da publicação. `packages/core/test/arquitetura.test.ts` confere que nenhum job de build recebe permissão de assinatura.
@@ -211,3 +210,4 @@ Registro da revisão humana de segurança: cada linha abaixo é revisada e aprov
 | 2026-12-23 | Release `core-vX.Y.Z` publicada no GitHub (antes ficava em rascunho), com `.tgz`, SBOM, VEX e proveniência | Seção [SLSA](#conformidade-slsa-build-level-3): `pacote-core` só lê; `npm-core` publica o mesmo `.tgz` assinado; a publicação é o último job. A conferir na primeira release do núcleo |
 | 2026-12-23 | SBOM das releases: o `npm sbom --omit dev` deixava de fora `zod`, `jose` e `@modelcontextprotocol/core` | `scripts/gerar-sbom.mjs` gera o SBOM completo, filtra pela árvore de produção do `npm ls` e falha se faltar pacote; coberto por `scripts/test/sbom.test.mjs`. Releases já publicadas não mudam |
 | 2026-12-24 | Validações automáticas: zizmor no CI e Trivy semanal nas imagens publicadas | zizmor roda no job de estilo (obrigatório); `trivy.yml` varre `:latest` e `:nightly`, amd64 e arm64, pelo digest. Pendente: restringir o token da App do release-please |
+| 2026-12-27 | SLSA Build Level 3 com atestados do GitHub em workflows reutilizáveis, no lugar do `slsa-github-generator` (sem manutenção) | Seção [SLSA](#conformidade-slsa-build-level-3): build e atestado em `release-mcpb.yml`, `release-core.yml` e `docker.yml`; todas as Actions por SHA; publicação sem cache de build. A conferir na primeira release após o merge |

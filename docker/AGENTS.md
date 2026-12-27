@@ -1,6 +1,6 @@
 # Regras de Docker e publicação
 
-Valem para `docker/` e `.github/workflows/docker.yml`.
+Valem para `docker/`, `.github/workflows/docker.yml` e `.github/workflows/docker-main.yml`.
 
 - `node.Dockerfile` gera uma imagem por conector Node (`--build-arg CONNECTOR=<conector>`), com a entrada HTTP nativa do núcleo (`MCP_TRANSPORTE=http`, `packages/core/src/http-server.ts`) na porta 8080 (`/mcp`, `/healthz`).
 - **Imagens base fixadas por digest** (`imagem:tag@sha256:...`), em todos os Dockerfiles. Ao mudar a tag, atualize o digest do índice multi-arquitetura.

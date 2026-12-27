@@ -127,18 +127,12 @@ Cada release traz `SHA256SUMS.txt`, SBOM CycloneDX (`*-sbom.cdx.json`), proveni�
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify superlogica-erp-<versão>.mcpb --repo danielsdian/mcp-superlogica-imobiliarias \
-  --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/release.yml
+  --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/release-mcpb.yml
 ```
 
-`--signer-workflow` garante que o arquivo foi gerado pelo workflow de release deste repositório, e não por outro workflow qualquer do mesmo repo. O pacote Sigstore desse atestado também vai na release, como `<tag>.sigstore.json`, para conferir sem consultar a API do GitHub (`--bundle superlogica-erp-v<versão>.sigstore.json`; nas releases de até `2026-12-18`, esse pacote está em `<tag>.intoto.jsonl`).
+`--signer-workflow` garante que o arquivo foi gerado pelo workflow de build deste repositório, e não por outro workflow qualquer do mesmo repo. O `.tgz` do núcleo (release `core-vX.Y.Z`) usa `release-core.yml`. A proveniência (SLSA Build Level 3) também vai na release, como `<tag>.intoto.jsonl`, para conferir sem consultar a API de atestados do GitHub (`--bundle superlogica-erp-v<versão>.intoto.jsonl`).
 
-`<tag>.intoto.jsonl` é a proveniência SLSA v1 emitida pelo gerador oficial e isolado do [slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator) (`generator_generic_slsa3`), fora do job que compila. Cobre todos os arquivos do `SHA256SUMS.txt`. Confira com o [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) (a release roda no push da `main`, por isso `--source-branch`):
-
-```bash
-slsa-verifier verify-artifact superlogica-erp-<versão>.mcpb \
-  --provenance-path superlogica-erp-v<versão>.intoto.jsonl \
-  --source-uri github.com/danielsdian/mcp-superlogica-imobiliarias --source-branch main
-```
+As releases que trazem `<tag>.sigstore.json` são anteriores a essa forma de assinar: use `release.yml` como `--signer-workflow` e o `.sigstore.json` como `--bundle`; o `.intoto.jsonl` delas é do [slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator) e se confere com o [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) (`--source-uri github.com/danielsdian/mcp-superlogica-imobiliarias --source-branch main`). Nas releases de até `2026-12-18`, o pacote Sigstore está em `<tag>.intoto.jsonl`.
 
 As releases nascem como rascunho e só são publicadas depois que as imagens e todos os arquivos foram anexados, tornando-se imutáveis após a publicação. As releases publicadas desde `2026-12-18` (a partir de `superlogica-erp-v0.11.1`) incluem os atestados de proveniência.
 
@@ -149,12 +143,7 @@ gh attestation verify oci://ghcr.io/danielsdian/mcp-superlogica-imobiliarias/sup
   --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/docker.yml
 ```
 
-A proveniência SLSA Build Level 3 das imagens vem do `generator_container_slsa3`, também fora do job que compila, e fica no registro ao lado da imagem:
-
-```bash
-slsa-verifier verify-image ghcr.io/danielsdian/mcp-superlogica-imobiliarias/superlogica-erp@sha256:<digest> \
-  --source-uri github.com/danielsdian/mcp-superlogica-imobiliarias --source-branch main
-```
+A proveniência (SLSA Build Level 3) é assinada no workflow reutilizável `docker.yml`, em job separado do que compila, e fica no registro ao lado da imagem. Imagens publicadas antes dessa forma de assinar também têm a proveniência do `generator_container_slsa3`, conferida com `slsa-verifier verify-image ghcr.io/danielsdian/mcp-superlogica-imobiliarias/superlogica-erp@sha256:<digest> --source-uri github.com/danielsdian/mcp-superlogica-imobiliarias --source-branch main`.
 
 Os atestados Sigstore foram adotados a partir da revisão de `2026-12-14` ([`ASSURANCE_CASE.md`](ASSURANCE_CASE.md#revisões)): as imagens das releases desde `2026-12-18` já trazem esse atestado; builds ou espelhos anteriores a `2026-12-14` não o possuem. A proveniência e o SBOM do BuildKit continuam disponíveis com `docker buildx imagetools inspect <imagem> --format '{{json .Provenance}}'`.
 

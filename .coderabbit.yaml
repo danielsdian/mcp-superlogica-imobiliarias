@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Revisão de PRs por IA (CodeRabbit). É consultiva: não aprova, não bloqueia merge
+# e não substitui as verificações do CI. As regras do projeto estão no AGENTS.md.
+
+language: pt-BR
+
+reviews:
+  profile: chill
+  in_progress_fortune: false
+  suggested_reviewers: false
+  auto_review:
+    # Os PRs ficam em rascunho até a assinatura: revisar antes evita assinar de novo.
+    drafts: true
+    ignore_usernames:
+      - "dependabot[bot]"
+    ignore_title_keywords:
+      - "chore: release"
+  # Desligado: commits do bot não passam no DCO nem na assinatura exigida na main.
+  finishing_touches:
+    autofix:
+      enabled: false
+    unit_tests:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  path_instructions:
+    - path: "**"
+      instructions: |
+        Priorize segurança e LGPD acima de estilo (o estilo é do Biome e do markdownlint).
+        Aponte segredos, tokens, URLs de conector remoto, dados pessoais reais, domínios ou
+        caminhos de um ambiente específico: o repositório é público e genérico.
+        Logs vão para stderr sem conteúdo de respostas; nada de cache ou banco.
+    - path: "packages/core/src/**"
+      instructions: |
+        Código compartilhado com os outros conectores. getJson() faz só GET, com HTTPS,
+        timeout e sem seguir redirecionamento. Toda regra nova de máscara precisa de teste
+        positivo e negativo. A prévia de escrita (idPrevia) usa HMAC, expira, é de uso único
+        e é comparada em tempo constante.
+    - path: "connectors/*/src/**"
+      instructions: |
+        Toda resposta passa por formatResult() e maskSensitive(). Nenhuma ferramenta recebe
+        URL, caminho ou método HTTP do modelo, e IDs usados em caminhos são validados.
+        Leitura só por GET; escrita só em módulos escrita/. Descrições de ferramentas são
+        curtas, em português, e dizem o que volta e quando usar.
+    - path: "connectors/*/src/escrita/**"
+      instructions: |
+        Toda ferramenta que cria, altera ou envia dados gera prévia e só grava com
+        confirmar=true e o idPrevia correspondente, após aprovação do usuário. Exija rotas e
+        métodos fixos, anotações MCP corretas e auditoria de cada etapa, com máscara.
+        Sem DELETE. Operação com dinheiro tem trava própria e teto de valor.
+    - path: ".github/workflows/**"
+      instructions: |
+        Todo uses: é fixado no SHA completo do commit, com a versão em comentário. Única
+        exceção: workflows reutilizáveis do slsa-framework/slsa-github-generator, por tag.
+        permissions mínimas, persist-credentials: false nos checkouts, npm ci para instalar,
+        sem entrada não confiável interpolada em run: e sem [skip ci].
+    - path: "**/{Dockerfile,*.Dockerfile}"
+      instructions: |
+        Imagem base com tag estável e digest. Imagem final enxuta, sem npm, npx, corepack
+        ou yarn.

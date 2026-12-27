@@ -144,11 +144,22 @@ describe("VerificadorJwt", () => {
 
   it("aceita pelo e-mail e recusa quem não está na lista, nem por sub nem por e-mail", async () => {
     const v = new VerificadorJwt({ ...base, usuarios: ["dono@exemplo.com.br"] }, chaveLocal);
-    await expect(v.verifyAccessToken(await assinar({ email: "Dono@Exemplo.com.br" }, "x"))).resolves.toBeTruthy();
-    await expect(v.verifyAccessToken(await assinar({ email: "outro@exemplo.com.br" }, "x"))).rejects.toBeInstanceOf(
+    const comEmail = (email: unknown) => assinar({ email, email_verified: true }, "x");
+    await expect(v.verifyAccessToken(await comEmail("Dono@Exemplo.com.br"))).resolves.toBeTruthy();
+    await expect(v.verifyAccessToken(await comEmail("outro@exemplo.com.br"))).rejects.toBeInstanceOf(
       UsuarioNaoPermitido,
     );
-    await expect(v.verifyAccessToken(await assinar({ email: 1 }, "x"))).rejects.toBeInstanceOf(UsuarioNaoPermitido);
+    await expect(v.verifyAccessToken(await comEmail(1))).rejects.toBeInstanceOf(UsuarioNaoPermitido);
+  });
+
+  it("e-mail da lista só vale com email_verified igual a true; o sub não depende dele", async () => {
+    const v = new VerificadorJwt({ ...base, usuarios: ["dono@exemplo.com.br"] }, chaveLocal);
+    for (const email_verified of [undefined, false, "true", 1]) {
+      const token = await assinar({ email: "dono@exemplo.com.br", email_verified }, "x");
+      await expect(v.verifyAccessToken(token)).rejects.toBeInstanceOf(UsuarioNaoPermitido);
+    }
+    const porSub = new VerificadorJwt(base, chaveLocal);
+    await expect(porSub.verifyAccessToken(await assinar({ email_verified: false }))).resolves.toBeTruthy();
   });
 
   it("token inválido vira OAuthError; erro que não é do jose sobe como está", async () => {

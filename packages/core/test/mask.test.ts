@@ -223,6 +223,12 @@ describe("casos de borda da máscara", () => {
     expect(out.st_cpf_pes).toBe("***.982.247-**");
   });
 
+  it("o nome do campo filho não enfraquece a máscara dentro de um campo secreto", () => {
+    expect(maskSensitive({ token: { cpf: "52998224725", itens: [{ conta: "998877" }] } })).toEqual({
+      token: { cpf: MASK, itens: [{ conta: MASK }] },
+    });
+  });
+
   it("não vaza o segredo em campo numérico nem em objeto dentro de campo secreto", () => {
     expect(maskSensitive({ token: 123456 })).toEqual({ token: MASK });
     expect(maskSensitive({ senha: { atual: "x", nova: "y" } })).toEqual({ senha: { atual: MASK, nova: MASK } });

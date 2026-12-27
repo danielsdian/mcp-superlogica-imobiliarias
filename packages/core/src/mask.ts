@@ -194,7 +194,8 @@ export function maskSensitive(data: unknown, parentKind: SensitiveKind | null = 
     const out: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
       if (FORBIDDEN_KEYS.has(key)) continue;
-      const kind = classifyField(key) ?? parentKind;
+      // Dentro de um campo secreto, o nome do campo filho não enfraquece a máscara.
+      const kind = parentKind === "secret" ? parentKind : classifyField(key) ?? parentKind;
       if (value !== null && typeof value === "object") {
         out[key] = maskSensitive(value, kind);
       } else if (kind === "secret") {

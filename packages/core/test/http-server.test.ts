@@ -45,7 +45,7 @@ async function token(
   claims: Record<string, unknown> = {},
   opts: { aud?: string; iss?: string; exp?: string; sub?: string } = {},
 ) {
-  return new SignJWT({ email: "dono@exemplo.com.br", scope: "mcp", ...claims })
+  return new SignJWT({ email: "dono@exemplo.com.br", email_verified: true, scope: "mcp", ...claims })
     .setProtectedHeader({ alg: "ES256", kid: "k1" })
     .setSubject(opts.sub ?? "auth0|123")
     .setIssuer(opts.iss ?? EMISSOR)

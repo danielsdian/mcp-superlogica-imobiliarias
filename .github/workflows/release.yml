@@ -113,9 +113,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.erp_tag }}
         run: |
+          set -euo pipefail
           sha256sum -c --strict SHA256SUMS.txt
           { echo SHA256SUMS.txt; awk '{print $2}' SHA256SUMS.txt; } | while read -r arquivo; do
-            gh attestation verify "$arquivo" --repo "$GITHUB_REPOSITORY" --bundle "$TAG.intoto.jsonl" \
+            gh attestation verify "$arquivo" --repo "$GITHUB_REPOSITORY" --bundle "$TAG.intoto.jsonl" --source-digest "$GITHUB_SHA" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-mcpb.yml"
           done
       - name: Anexar à release
@@ -165,9 +166,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.core_tag }}
         run: |
+          set -euo pipefail
           sha256sum -c --strict SHA256SUMS.txt
           { echo SHA256SUMS.txt; awk '{print $2}' SHA256SUMS.txt; } | while read -r arquivo; do
-            gh attestation verify "$arquivo" --repo "$GITHUB_REPOSITORY" --bundle "$TAG.intoto.jsonl" \
+            gh attestation verify "$arquivo" --repo "$GITHUB_REPOSITORY" --bundle "$TAG.intoto.jsonl" --source-digest "$GITHUB_SHA" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-core.yml"
           done
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -209,9 +211,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.core_tag }}
         run: |
+          set -euo pipefail
           sha256sum -c --strict SHA256SUMS.txt
           { echo SHA256SUMS.txt; awk '{print $2}' SHA256SUMS.txt; } | while read -r arquivo; do
-            gh attestation verify "$arquivo" --repo "$GITHUB_REPOSITORY" --bundle "$TAG.intoto.jsonl" \
+            gh attestation verify "$arquivo" --repo "$GITHUB_REPOSITORY" --bundle "$TAG.intoto.jsonl" --source-digest "$GITHUB_SHA" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-core.yml"
           done
       - name: Anexar à release

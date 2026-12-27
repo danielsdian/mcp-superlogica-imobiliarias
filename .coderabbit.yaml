@@ -59,10 +59,11 @@ reviews:
         Sem DELETE. Operação com dinheiro tem trava própria e teto de valor.
     - path: ".github/workflows/**"
       instructions: |
-        Todo uses: é fixado no SHA completo do commit, com a versão em comentário. Única
-        exceção: workflows reutilizáveis do slsa-framework/slsa-github-generator, por tag.
-        permissions mínimas, persist-credentials: false nos checkouts, npm ci para instalar,
-        sem entrada não confiável interpolada em run: e sem [skip ci].
+        Todo uses: de terceiros é fixado no SHA completo do commit, com a versão em comentário
+        (os workflows do próprio repositório usam ./). Job que compila artefato de release não
+        recebe id-token: write nem attestations: write. permissions mínimas,
+        persist-credentials: false nos checkouts, npm ci para instalar, sem entrada não
+        confiável interpolada em run: e sem [skip ci].
     - path: "**/{Dockerfile,*.Dockerfile}"
       instructions: |
         Imagem base com tag estável e digest. Imagem final enxuta, sem npm, npx, corepack

@@ -138,6 +138,26 @@ describe("resumo do corpo para a auditoria", () => {
     const r = resumirCorpo({ ITENS: [{ ST_NOME: "abc", N: 1 }, 5 as never] } as never);
     expect(r.ITENS).toEqual([{ ST_NOME: { tamanho: 3, sha256: expect.any(String) }, N: 1 }, 5]);
   });
+
+  it("resume texto fora de ST_ e em listas; só IDs, datas e números sem letras ficam abertos", () => {
+    const r = resumirCorpo({
+      ID_IMOVEL_IMO: "12",
+      DT_INICIO_CON: "01/31/2027",
+      VL_ALUGUEL_CON: "1500.00",
+      ID_LIVRE: "texto em campo de ID",
+      OBSERVACAO: "observação privada",
+      ITENS: [{ TEXTO: "anotação privada", NM_PARCELA: "2" }, "recado privado"],
+    } as never);
+    const resumo = { tamanho: expect.any(Number), sha256: expect.any(String) };
+    expect(r).toEqual({
+      ID_IMOVEL_IMO: "12",
+      DT_INICIO_CON: "01/31/2027",
+      VL_ALUGUEL_CON: "1500.00",
+      ID_LIVRE: resumo,
+      OBSERVACAO: resumo,
+      ITENS: [{ TEXTO: resumo, NM_PARCELA: "2" }, resumo],
+    });
+  });
 });
 
 describe("valores e erros no corpo", () => {

@@ -4,7 +4,8 @@
  * OAuth 2.1 do servidor remoto: o conector é só *resource server*. Quem faz login, consentimento e
  * emissão de tokens é um provedor externo (Auth0, Keycloak, Authentik...). Aqui o access token (JWT)
  * é validado pela chave pública do provedor (JWKS): emissor, audiência (a URL pública do conector),
- * validade e escopos. Depois, só passa quem está na lista de usuários permitidos.
+ * validade e escopos. Depois, só passa quem está na lista de usuários permitidos: pelo `sub`, ou pelo
+ * e-mail quando o token traz `email_verified: true` (sem isso o e-mail não prova quem é o usuário).
  * Nada é guardado além da chave pública do provedor, que o jose mantém em memória.
  */
 
@@ -141,8 +142,11 @@ export class VerificadorJwt implements OAuthTokenVerifier {
       throw err;
     }
     const sub = String(payload.sub).toLowerCase();
-    const email = typeof payload.email === "string" ? payload.email.toLowerCase() : undefined;
-    if (!this.config.usuarios.includes(sub) && !(email && this.config.usuarios.includes(email))) {
+    const email =
+      payload.email_verified === true && typeof payload.email === "string" ? payload.email.toLowerCase() : undefined;
+    // Entrada com "@" é e-mail: só vale pelo claim verificado, nunca por um `sub` com cara de e-mail.
+    const porSub = !sub.includes("@") && this.config.usuarios.includes(sub);
+    if (!porSub && !(email && this.config.usuarios.includes(email))) {
       throw new UsuarioNaoPermitido();
     }
     const clientId =

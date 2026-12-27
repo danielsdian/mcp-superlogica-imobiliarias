@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.19.0](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.18.0...superlogica-erp-v0.19.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* quem está em MCP_OAUTH_USUARIOS por e-mail precisa de um access token com email_verified: true; o acesso pelo sub não muda.
+
+### Corrigido
+
+* exigir email_verified, mascarar segredo aninhado e resumir todo texto na auditoria ([#264](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/264)) ([dfd7175](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/dfd7175602c7c645a33a8da135a164cfa4913c38c0d65b5e7ba5bd56b598b3e9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.12.0 to 0.13.0
+
 ## [0.18.0](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.17.0...superlogica-erp-v0.18.0) (2026-12-23)
 
 

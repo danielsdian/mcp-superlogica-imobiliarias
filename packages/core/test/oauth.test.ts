@@ -158,6 +158,9 @@ describe("VerificadorJwt", () => {
       const token = await assinar({ email: "dono@exemplo.com.br", email_verified }, "x");
       await expect(v.verifyAccessToken(token)).rejects.toBeInstanceOf(UsuarioNaoPermitido);
     }
+    await expect(v.verifyAccessToken(await assinar({}, "dono@exemplo.com.br"))).rejects.toBeInstanceOf(
+      UsuarioNaoPermitido,
+    );
     const porSub = new VerificadorJwt(base, chaveLocal);
     await expect(porSub.verifyAccessToken(await assinar({ email_verified: false }))).resolves.toBeTruthy();
   });

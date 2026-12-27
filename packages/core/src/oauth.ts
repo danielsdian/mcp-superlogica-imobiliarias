@@ -144,7 +144,9 @@ export class VerificadorJwt implements OAuthTokenVerifier {
     const sub = String(payload.sub).toLowerCase();
     const email =
       payload.email_verified === true && typeof payload.email === "string" ? payload.email.toLowerCase() : undefined;
-    if (!this.config.usuarios.includes(sub) && !(email && this.config.usuarios.includes(email))) {
+    // Entrada com "@" é e-mail: só vale pelo claim verificado, nunca por um `sub` com cara de e-mail.
+    const porSub = !sub.includes("@") && this.config.usuarios.includes(sub);
+    if (!porSub && !(email && this.config.usuarios.includes(email))) {
       throw new UsuarioNaoPermitido();
     }
     const clientId =

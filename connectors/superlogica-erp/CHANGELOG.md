@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.0...superlogica-erp-v0.19.1) (2026-12-28)
+
+
+### Corrigido
+
+* **erp:** completar e filtrar as listas da API Imobiliárias ([#266](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/266)) ([ac42b80](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/ac42b80ed34db6dbd673d4dc1e66436a43681578d6c527162686ff624dbc5ff0))
+
 ## [0.19.0](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.18.0...superlogica-erp-v0.19.0) (2026-12-27)
 
 

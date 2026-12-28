@@ -90,6 +90,40 @@ describe("consultar_situacao_imovel", () => {
     });
   });
 
+  it("com um mês no teto de vistorias, devolve a do imóvel com aviso, ou erro se ela não apareceu", async () => {
+    const cheia = Array.from({ length: 50 }, (_, i) => ({
+      id_vistoria_vis: String(i + 1),
+      id_imovel_vis: i === 0 ? "183" : "900",
+      dt_vistoria_vis: "01/02/2026",
+    }));
+    const rotas = (vistorias: unknown[]) =>
+      routeFetch([
+        [/\/imoveis\?/, embrulhar([IMOVEL])],
+        [/\/contratos\?/, embrulhar([])],
+        [/\/imoveisdespesa\?/, embrulhar([])],
+        [/\/manutencoes\?/, embrulhar([])],
+        [/\/vistorias\?/, embrulhar(vistorias)],
+      ]);
+    const achou = await chamar(rotas(cheia), "consultar_situacao_imovel", { id: 183 });
+    expect(achou.ultimaVistoria).toMatchObject({
+      id_vistoria_vis: "1",
+      aviso: expect.stringContaining("atingidos em"),
+    });
+    const nao = await chamar(rotas(cheia.slice(1).concat(cheia[1])), "consultar_situacao_imovel", { id: 183 });
+    expect(nao.ultimaVistoria).toEqual({ erro: expect.stringContaining("Lista incompleta") });
+  });
+
+  it("as cobranças do resumo não levam chave de acesso, token nem Pix", async () => {
+    const boleto = { id_recebimento_recb: "1", st_accesskeycr_recb: "chave", st_token_recb: "t", st_pix_recb: "p" };
+    const fetch = routeFetch([
+      [/\/imoveis\?/, embrulhar([IMOVEL])],
+      [/\/contratos\?/, embrulhar([{ id_contrato_con: "7", id_imovel_imo: "183" }])],
+      [/\/cobrancas\?/, { status: "200", data: [[boleto]] }],
+    ]);
+    const r = await chamar(fetch, "consultar_situacao_imovel", { id: 183 });
+    expect(r.cobrancasPendentes).toEqual({ total: 1, itens: [{ id_recebimento_recb: "1" }] });
+  });
+
   it("vários contratos ativos, vistoria pelo id_imovel_imo e manutenção sem situação", async () => {
     const fetch = routeFetch([
       [/\/imoveis\?/, embrulhar([IMOVEL])],
@@ -110,7 +144,7 @@ describe("consultar_situacao_imovel", () => {
     expect(r.contratoAtivo).toMatchObject({ id_contrato_con: "1" });
     expect(r.contratoAtivo.inquilinos).toBeUndefined();
     expect(r.outrosContratosAtivos).toEqual([{ id_contrato_con: "2", id_imovel_imo: "183" }]);
-    expect(r.manutencoes.provavelmenteEmAberto.total).toBe(1);
+    expect(r.manutencoes.emAberto.total).toBe(1);
     expect(r.repassesPendentes.total).toBe(1);
     expect(r.ultimaVistoria).toMatchObject({ id_vistoria_vis: "3" });
   });
@@ -126,12 +160,48 @@ describe("consultar_situacao_imovel", () => {
     const r = await chamar(semContrato, "consultar_situacao_imovel", { codigo: "ap0038" });
     expect(r.contratoAtivo).toBe("nenhum contrato ativo");
     expect(r.cobrancasPendentes).toEqual({ total: 0 });
-    expect(r.ultimaVistoria).toBe("nenhuma vistoria encontrada");
+    expect(r.ultimaVistoria).toBe("nenhuma vistoria nos últimos 5 anos");
 
     const falhando = routeFetch([[/\/imoveis\?/, embrulhar([IMOVEL])]]);
     const f = await chamar(falhando, "consultar_situacao_imovel", { id: 183 });
     expect(f.contratoAtivo).toEqual({ erro: expect.any(String) });
     expect(f.outrosContratosAtivos).toBeUndefined();
     expect(f.cobrancasPendentes).toEqual({ total: 0 });
+  });
+});
+
+describe("listagem que o conector não lê", () => {
+  const rotas = (cobrancas: unknown) =>
+    routeFetch([
+      [/\/imoveis\?/, embrulhar([{ id_imovel_imo: "183", st_identificador_imo: "AP0038" }])],
+      [/\/contratos\?/, embrulhar([{ id_contrato_con: "1", id_imovel_imo: "183" }])],
+      [/\/cobrancas\?/, cobrancas],
+    ]);
+  const pendentes = async (cobrancas: unknown) =>
+    (await chamar(rotas(cobrancas), "consultar_situacao_imovel", { id: 183 })).cobrancasPendentes;
+
+  it.each([
+    ["registros num objeto", { status: "200", data: { "1": { id_recebimento_recb: "1" } } }],
+    ["duas listas dentro da lista", { status: "200", data: [[{ id_recebimento_recb: "1" }], []] }],
+    ["erro no corpo sem data", { status: "500", msg: "falhou" }],
+    ["erro no corpo com data vazia", { status: "500", data: [] }],
+    ["texto no lugar do envelope", "indisponível"],
+  ])("%s: avisa em vez de dizer zero cobranças", async (_caso, resposta) => {
+    const r = await pendentes(resposta);
+    expect(r.total).toBeUndefined();
+    expect(r.erro).toMatch(/\/cobrancas num formato que o conector não lê/);
+  });
+
+  it("lê os boletos que a API devolve numa lista dentro da lista", async () => {
+    const r = await pendentes({ status: "200", data: [[{ id_recebimento_recb: "1" }]] });
+    expect(r).toMatchObject({ total: 1, itens: [{ id_recebimento_recb: "1" }] });
+  });
+
+  it.each([
+    ["sem data", { status: "200" }],
+    ["data vazia", { status: "200", data: [] }],
+    ["lista interna vazia", { status: "200", data: [[]] }],
+  ])("resposta 2xx %s continua sendo zero", async (_caso, resposta) => {
+    expect(await pendentes(resposta)).toEqual({ total: 0 });
   });
 });

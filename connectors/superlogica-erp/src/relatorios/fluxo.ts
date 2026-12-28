@@ -44,7 +44,7 @@ export interface FluxoOpcoes {
 /** Função pura: agrupa os lançamentos do caixa por período e por conta bancária. */
 export function calcularFluxoCaixa(lancamentos: Registro[], opts: FluxoOpcoes) {
   const porPeriodo = new Map<string, Movimento>();
-  const porConta = new Map<string, Movimento & { conta?: string }>();
+  const porConta = new Map<string, Movimento & { nome?: string }>();
   const total = novoMovimento();
   const previstos = novoMovimento();
   let foraDoPeriodo = 0;
@@ -65,9 +65,10 @@ export function calcularFluxoCaixa(lancamentos: Registro[], opts: FluxoOpcoes) {
     somar(porPeriodo.get(chave)!, item);
 
     const idConta = String(item.id_conta_cb ?? "?");
-    if (!porConta.has(idConta))
-      porConta.set(idConta, { ...novoMovimento(), conta: item.st_descricao_cb as string | undefined });
-    somar(porConta.get(idConta)!, item);
+    if (!porConta.has(idConta)) porConta.set(idConta, novoMovimento());
+    const daConta = porConta.get(idConta)!;
+    daConta.nome ??= item.st_descricao_cb as string | undefined;
+    somar(daConta, item);
     somar(total, item);
   }
 
@@ -88,9 +89,10 @@ export function calcularFluxoCaixa(lancamentos: Registro[], opts: FluxoOpcoes) {
       ...(opts.saldoInicial !== undefined ? { saldoFinal: r2(opts.saldoInicial + liquidoDe(total)) } : {}),
     },
     periodos,
-    porConta: [...porConta.entries()]
+    // "porConta" e "conta" casariam com a máscara de dado bancário, que esconderia os totais.
+    porBanco: [...porConta.entries()]
       .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-      .map(([idConta, mov]) => ({ idConta, conta: mov.conta, ...arredondar(mov) })),
+      .map(([idConta, mov]) => ({ idConta, nome: mov.nome, ...arredondar(mov) })),
     ...(previstos.lancamentos > 0 ? { naoLiquidados: arredondar(previstos) } : {}),
     ...(foraDoPeriodo > 0 ? { ignoradosForaDoPeriodo: foraDoPeriodo } : {}),
   };

@@ -3,6 +3,7 @@
 /** Ferramentas da API Financeiro (mesmos tokens). */
 
 import { z } from "zod";
+import { comIdConta } from "../relatorios/coleta.js";
 import {
   CAMPOS_DE_PAGAMENTO,
   CAMPOS_PRINCIPAIS_CLIENTE,
@@ -111,7 +112,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_extrato_caixa",
     title: "Consultar extrato do caixa",
     description:
-      "Lista os lançamentos do caixa entre dataInicio e dataFim (DD/MM/AAAA ou AAAA-MM-DD), de todas as contas ou só da idConta de listar_contas_bancarias; tipo separa créditos e débitos. A API devolve o período inteiro e o conector pagina (itensPorPagina, com total e totalDePaginas): prefira períodos curtos. Saldo atual: consultar_saldo_caixa; totais por mês: calcular_fluxo_caixa; por categoria: calcular_dre.",
+      "Lista os lançamentos do caixa entre dataInicio e dataFim (DD/MM/AAAA ou AAAA-MM-DD), de todas as contas ou só da idConta de listar_contas_bancarias; tipo separa créditos e débitos. A API devolve o período inteiro e o conector pagina (itensPorPagina, com total e totalDePaginas): prefira períodos curtos. Saldo: consultar_saldo_caixa; totais por mês: calcular_fluxo_caixa; por categoria: calcular_dre.",
     api: "financeiro",
     path: "/caixa",
     outputShape: SAIDA_PAGINADA_LOCAL,
@@ -135,13 +136,17 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
       idConta: a.idConta as number | undefined,
       flcreditodebito: a.tipo === "creditos" ? 1 : a.tipo === "debitos" ? 2 : 0,
     }),
-    transform: (data, a) => paginarLocalmente(data, a),
+    transform: (data, a) =>
+      paginarLocalmente(
+        naLista(data, (lista) => (lista as Record<string, unknown>[]).map(comIdConta)),
+        a,
+      ),
   },
   {
     name: "consultar_saldo_caixa",
     title: "Consultar saldo do caixa",
     description:
-      "Consulta o saldo atual, lido na hora, do caixa geral (sem idConta) ou de uma conta (idConta, de listar_contas_bancarias). Não mostra movimentos: para eles, use consultar_extrato_caixa; para a evolução num período, calcular_fluxo_caixa.",
+      "Consulta o saldo até a véspera (dt_ordenacao) do caixa geral ou de uma conta (idConta, de listar_contas_bancarias). Para movimentos de hoje, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
     api: "financeiro",
     path: "/caixa/saldo",
     outputShape: saidaFinanceiro("Saldo: saldo, id_conta_cb e dt_ordenacao (data da posição)."),

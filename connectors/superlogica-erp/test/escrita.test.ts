@@ -443,6 +443,20 @@ describe("ferramentas de escrita no servidor", () => {
     expect(text(inexistente)).toContain("não encontrada");
   });
 
+  it("atualizar_manutencao diz que a lista veio incompleta em vez de 'não encontrada'", async () => {
+    const fetch = apiFetch();
+    const pagina = Array.from({ length: 50 }, (_, i) => ({ id_manutencao_man: String(i + 1) }));
+    fetch
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ status: "200", data: pagina })))
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ status: "500", msg: "erro" })));
+    const r = await (await connect(fetch, config())).callTool({
+      name: "atualizar_manutencao",
+      arguments: { idManutencao: 999, prioridade: 1 },
+    });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toContain("Lista incompleta");
+  });
+
   it("valida entradas antes de qualquer chamada", async () => {
     const fetch = apiFetch();
     const client = await connect(fetch, config());

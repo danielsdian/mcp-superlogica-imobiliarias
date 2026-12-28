@@ -40,21 +40,41 @@ const CAMPO_CODIGO = /^st_conta_cont$|^st_contacontabil|^st_conta_categoria|^st_
 const CAMPO_DESCRICAO = /^st_descricao_cont$|^st_nome_cont$|^st_categoria/;
 const CAMPO_VALOR = /^vl_valor|^st_valor|^vl_/;
 
+type Parte = Apropriacao & { desconto: boolean };
+
+const somar = (valores: number[]) => valores.reduce((s, v) => s + v, 0);
+
+/**
+ * Apropriações costumam vir positivas mesmo em débitos, e as de apropriacao_desconto (taxa de
+ * administração, IR retido) abatem o lançamento. Vale a primeira leitura dos sinais que fecha com o
+ * valor do lançamento; se nenhuma fechar, a dos descontos abatendo.
+ */
+function comSinais(partes: Parte[], valorTotal: number): number[] {
+  const sinal = valorTotal < 0 ? -1 : 1;
+  const abatendo = partes.map((p) => (p.desconto ? -sinal : sinal) * Math.abs(p.valor));
+  const leituras = [
+    abatendo,
+    partes.map((p) => p.valor),
+    partes.map((p) => -p.valor),
+    partes.map((p) => sinal * Math.abs(p.valor)),
+  ];
+  return leituras.find((l) => Math.abs(valorTotal - somar(l)) < 0.01) ?? abatendo;
+}
+
 /**
  * Lê as categorias de um lançamento. Procura, em listas ou objetos aninhados (apropriações,
  * composição do boleto), itens com o código da conta (st_conta_cont) e um valor. Se não houver,
  * usa st_conta_cont do próprio lançamento com o valor inteiro. O que não for apropriado fica sem código.
  */
 export function apropriacoesDe(item: Registro, valorTotal: number): Apropriacao[] {
-  const partes: Apropriacao[] = [];
-  const sinal = valorTotal < 0 ? -1 : 1;
+  const partes: Parte[] = [];
 
-  const visitar = (valor: unknown, profundidade: number) => {
+  const visitar = (valor: unknown, profundidade: number, desconto: boolean) => {
     if (profundidade > 3 || valor === null || typeof valor !== "object") return;
     const filhos = Array.isArray(valor) ? valor : Object.values(valor as Registro);
     for (const filho of filhos) {
       if (filho === null || typeof filho !== "object" || Array.isArray(filho)) {
-        if (Array.isArray(filho)) visitar(filho, profundidade + 1);
+        if (Array.isArray(filho)) visitar(filho, profundidade + 1, desconto);
         continue;
       }
       const reg = filho as Registro;
@@ -65,24 +85,31 @@ export function apropriacoesDe(item: Registro, valorTotal: number): Apropriacao[
         partes.push({
           codigo: textoLimpo(reg[campoCodigo]),
           descricao: campoDescricao ? textoLimpo(reg[campoDescricao]) : undefined,
-          // Apropriações costumam vir positivas mesmo em débitos: o sinal é o do lançamento.
-          valor: sinal * Math.abs(valorNumerico(reg[campoValor])),
+          valor: valorNumerico(reg[campoValor]),
+          desconto,
         });
       } else {
-        visitar(reg, profundidade + 1);
+        visitar(reg, profundidade + 1, desconto);
       }
     }
   };
-  for (const v of Object.values(item)) visitar(v, 0);
+  for (const [campo, v] of Object.entries(item)) visitar(v, 0, /desconto/i.test(campo));
 
   if (partes.length === 0) {
     const codigo = textoLimpo(item.st_conta_cont);
     if (codigo) return [{ codigo, descricao: textoLimpo(item.st_descricao_cont), valor: valorTotal }];
     return [{ valor: valorTotal }];
   }
-  const resto = valorTotal - partes.reduce((s, p) => s + p.valor, 0);
-  if (Math.abs(resto) >= 0.01) partes.push({ valor: resto });
-  return partes;
+  const valores = comSinais(partes, valorTotal);
+  const apropriacoes: Apropriacao[] = partes.map((p, i) => ({
+    codigo: p.codigo,
+    descricao: p.descricao,
+    valor: valores[i],
+  }));
+  // Arredonda antes de comparar: em ponto flutuante, um centavo de diferença vira 0,00999…
+  const resto = r2(valorTotal - somar(valores));
+  if (resto !== 0) apropriacoes.push({ valor: resto });
+  return apropriacoes;
 }
 
 /** Código no nível pedido: "2.1.3" no nível 2 vira "2.1". */

@@ -163,6 +163,13 @@ export interface OpcoesCliente {
   esperar?: (ms: number) => Promise<void>;
 }
 
+/** /cobrancas devolve a lista dentro de outra: { data: [[boletos]] } (visto na API real em 28/12/2026). */
+function semListaDupla(resposta: unknown): unknown {
+  const data = (resposta as { data?: unknown } | null)?.data;
+  if (!Array.isArray(data) || data.length !== 1 || !Array.isArray(data[0])) return resposta;
+  return { ...(resposta as object), data: data[0] };
+}
+
 export class SuperlogicaClient {
   private readonly limitador?: Limitador;
 
@@ -179,7 +186,8 @@ export class SuperlogicaClient {
     if (!(READ_ONLY_PATHS as readonly string[]).includes(path)) {
       throw new ApiError(`Rota não permitida: ${path}`);
     }
-    return this.request(this.config.baseUrl, path, params, "A Superlógica");
+    const resposta = await this.request(this.config.baseUrl, path, params, "A Superlógica");
+    return path === "/cobrancas" ? semListaDupla(resposta) : resposta;
   }
 
   /** GET na API Financeiro (mesmos tokens). */

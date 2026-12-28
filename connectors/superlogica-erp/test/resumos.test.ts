@@ -161,9 +161,9 @@ describe("consultar_situacao_imovel", () => {
     expect(s.manutencoes.total).toBe(2);
     expect(s.manutencoes.recentes.map((m: { id_manutencao_man: string }) => m.id_manutencao_man)).toEqual(["2", "1"]);
     expect(s.manutencoes.recentes[1].st_descricao_man.length).toBeLessThan(310);
-    // Situação 6 parece "concluída" na API real: as demais aparecem como provavelmente em aberto.
-    expect(s.manutencoes.provavelmenteEmAberto.total).toBe(1);
-    expect(s.manutencoes.provavelmenteEmAberto.itens[0].id_manutencao_man).toBe("1");
+    // Só 6 e os negativos encerram o chamado: as demais aparecem como provavelmente em aberto.
+    expect(s.manutencoes.emAberto.total).toBe(1);
+    expect(s.manutencoes.emAberto.itens[0].id_manutencao_man).toBe("1");
     // Links montados sem chamar a API (a rota de impressão registra uma impressão no ERP).
     expect(s.imovel.link_erp).toBe("https://api.exemplo.test/imobiliaria/imoveis/id/183");
     expect(s.contratoAtivo.link_erp).toBe("https://api.exemplo.test/imobiliaria/contratos/id/348");
@@ -208,7 +208,7 @@ describe("consultar_situacao_imovel", () => {
     expect(s.manutencoes.erro).toMatch(/404/);
     expect(s.contratoAtivo).toBe("nenhum contrato ativo");
     expect(s.cobrancasPendentes).toEqual({ total: 0 });
-    expect(s.ultimaVistoria).toBe("nenhuma vistoria encontrada");
+    expect(s.ultimaVistoria).toBe("nenhuma vistoria nos últimos 5 anos");
   });
 
   it("exige código ou ID e rejeita código com caracteres estranhos", async () => {

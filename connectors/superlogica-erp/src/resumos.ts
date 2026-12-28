@@ -12,7 +12,16 @@
 import type { ToolDefinition } from "@mcp-imobiliarias/core/tool.js";
 import { z } from "zod";
 import type { QueryParams, ReadOnlyPath, SuperlogicaClient } from "./client.js";
-import { CAMPOS_PRINCIPAIS_MANUTENCAO, ocultarCampos } from "./tools.js";
+import { buscarTodasPaginas, legivel } from "./paginas.js";
+import { somarMeses } from "./relatorios/datas.js";
+import {
+  CAMPOS_DE_PAGAMENTO,
+  CAMPOS_PRINCIPAIS_MANUTENCAO,
+  ocultarCampos,
+  removerCampos,
+  SITUACOES_MANUTENCAO,
+} from "./tools.js";
+import { hojeDia, lerVistorias, mesesDoPeriodo } from "./vistorias.js";
 
 type Registro = Record<string, unknown>;
 
@@ -144,30 +153,48 @@ function resumoContrato(c: Registro): Registro {
   return out;
 }
 
-/**
- * Situação das manutenções: a Superlógica não documenta fl_situacao_man. Na API real, 6 é o código
- * da grande maioria e parece "concluída"; por isso as demais aparecem como provavelmente em aberto.
- */
-const SITUACAO_CONCLUIDA_PROVAVEL = "6";
+/** Concluída (6), reprovada e canceladas (negativos) estão encerradas; as demais, em aberto. */
+const encerrada = (situacao: string) => situacao === "6" || situacao.startsWith("-");
 
 function resumoManutencoes(todas: Registro[], max: number) {
   const ativas = todas.filter((m) => String(m.fl_desativada_man ?? "0") !== "1");
   ativas.sort((a, b) => ordemData(b.dt_criacao_man) - ordemData(a.dt_criacao_man));
   const resumir = (m: Registro) => ({
     ...campos(m, CAMPOS_PRINCIPAIS_MANUTENCAO),
+    situacao: SITUACOES_MANUTENCAO[String(m.fl_situacao_man)],
     st_descricao_man: resumirTexto(m.st_descricao_man),
   });
-  const emAberto = ativas.filter((m) => String(m.fl_situacao_man ?? "") !== SITUACAO_CONCLUIDA_PROVAVEL);
+  const emAberto = ativas.filter((m) => !encerrada(String(m.fl_situacao_man ?? "")));
   return {
     total: ativas.length,
-    provavelmenteEmAberto: {
-      total: emAberto.length,
-      nota: "inferido: fl_situacao_man diferente de 6 (código não documentado pela Superlógica)",
-      itens: emAberto.slice(0, max).map(resumir),
-    },
+    emAberto: { total: emAberto.length, itens: emAberto.slice(0, max).map(resumir) },
     recentes: ativas.slice(0, max).map(resumir),
   };
 }
+
+/** Todos os registros de uma listagem. Falha em vez de resumir uma lista pela metade ou ilegível. */
+async function todos(
+  client: SuperlogicaClient,
+  rota: ReadOnlyPath,
+  params: QueryParams,
+  idCampo: string,
+  itensPorPagina?: number,
+): Promise<Registro[]> {
+  const resposta = await buscarTodasPaginas((pagina, n) => client.get(rota, { ...params, pagina, itensPorPagina: n }), {
+    idCampo,
+    itensPorPagina,
+  });
+  const aviso = (resposta as { avisoPaginacao?: string } | null)?.avisoPaginacao;
+  if (aviso) throw new Error(aviso);
+  if (!legivel(resposta))
+    throw new Error(
+      `A API respondeu ${rota} num formato que o conector não lê: não dá para afirmar que não há registros. Confira no ERP.`,
+    );
+  return lista(resposta);
+}
+
+/** Campos escalares, sem token, chave de acesso, cartão ou Pix. */
+const semPagamento = (r: Registro) => escalares(removerCampos(r, CAMPOS_DE_PAGAMENTO) as Registro);
 
 function resumoRepasses(itens: Registro[], max: number) {
   const pendentes = itens.filter(
@@ -179,15 +206,18 @@ function resumoRepasses(itens: Registro[], max: number) {
   );
   return {
     total: pendentes.length,
-    itens: pendentes.slice(0, max).map((r) => ocultarCampos(escalares(r), OCULTAR_REPASSE)),
+    itens: pendentes.slice(0, max).map((r) => ocultarCampos(semPagamento(r), OCULTAR_REPASSE)),
   };
 }
 
 async function cobrancasPendentes(client: SuperlogicaClient, filtro: QueryParams, max: number) {
-  const itens = lista(
-    await client.get("/cobrancas", { status: "pendentes", apenasColunasPrincipais: 1, itensPorPagina: max, ...filtro }),
+  const itens = await todos(
+    client,
+    "/cobrancas",
+    { status: "pendentes", apenasColunasPrincipais: 1, ...filtro },
+    "id_recebimento_recb",
   );
-  return { total: itens.length, itens: itens.map(escalares) };
+  return { total: itens.length, itens: itens.slice(0, max).map(semPagamento) };
 }
 
 /** Busca o imóvel pelo ID ou pelo código da imobiliária (st_identificador_imo). */
@@ -205,6 +235,26 @@ async function acharImovel(
   const achados = lista(await client.get("/imoveis", { pesquisa: codigo, comStatus: "todos", itensPorPagina: 50 }));
   const exato = achados.find((i) => String(i.st_identificador_imo ?? "").toUpperCase() === codigo.toUpperCase());
   return exato ? { imovel: exato } : { candidatos: achados.slice(0, 5).map((i) => campos(i, CAMPOS_IMOVEL)) };
+}
+
+/** Anos que o resumo recua, um de cada vez, atrás da última vistoria do imóvel. */
+const ANOS_DE_VISTORIAS = 5;
+
+/** A API não filtra vistorias por imóvel: o conector lê o período e procura em id_imovel_vis. */
+async function ultimaVistoria(client: SuperlogicaClient, idImovel: string | number) {
+  const hoje = hojeDia();
+  for (let ano = 0; ano < ANOS_DE_VISTORIAS; ano++) {
+    const fim = somarMeses(hoje, ano === 0 ? 2 : -12 * ano);
+    // A janela mais antiga leva também o mês de cinco anos atrás.
+    const recuo = -12 * (ano + 1) + (ano === ANOS_DE_VISTORIAS - 1 ? 0 : 1);
+    const meses = mesesDoPeriodo(somarMeses(hoje, recuo), fim, hoje);
+    const { vistorias, aviso } = await lerVistorias(client, meses);
+    const doImovel = vistorias.find((v) => mesmo(v.id_imovel_vis ?? v.id_imovel_imo, idImovel));
+    // Com a lista cortada, a achada segue valendo, com o aviso: pode haver outra mais recente.
+    if (doImovel) return { ...campos(doImovel, CAMPOS_VISTORIA), ...(aviso ? { aviso } : {}) };
+    if (aviso) throw new Error(aviso);
+  }
+  return `nenhuma vistoria nos últimos ${ANOS_DE_VISTORIAS} anos`;
 }
 
 async function situacaoImovel(client: SuperlogicaClient, baseUrl: string, args: Registro): Promise<unknown> {
@@ -234,29 +284,26 @@ async function situacaoImovel(client: SuperlogicaClient, baseUrl: string, args: 
     ),
     parte(async () =>
       resumoRepasses(
-        lista(
-          await client.get("/imoveisdespesa", { apenasNaoRepassadas: 1, ID_IMOVEL_IMO: idImovel, itensPorPagina: 100 }),
+        (
+          await todos(
+            client,
+            "/imoveisdespesa",
+            { apenasNaoRepassadas: 1, ID_IMOVEL_IMO: idImovel },
+            "id_lancamento_imod",
+            100,
+          )
         ).filter((r) => r.id_imovel_imo === undefined || mesmo(r.id_imovel_imo, idImovel)),
         max,
       ),
     ),
-    // A API devolve todas as manutenções e ignora o filtro de imóvel: filtra aqui.
+    // A API ignora o filtro de imóvel: filtra aqui, depois de ler todas as páginas.
     parte(async () =>
       resumoManutencoes(
-        lista(await client.get("/manutencoes", { pagina: 1, itensPorPagina: 500 })).filter((m) =>
-          mesmo(m.id_imovel_imo, idImovel),
-        ),
+        (await todos(client, "/manutencoes", {}, "id_manutencao_man")).filter((m) => mesmo(m.id_imovel_imo, idImovel)),
         5,
       ),
     ),
-    // O filtro de imóvel das vistorias também é ignorado; o imóvel vem em id_imovel_vis.
-    parte(async () => {
-      const todas = lista(
-        await client.get("/vistorias", { id_imovel_imo: idImovel, pagina: 1, itensPorPagina: 500 }),
-      ).filter((v) => mesmo(v.id_imovel_vis ?? v.id_imovel_imo, idImovel));
-      todas.sort((a, b) => ordemData(b.dt_vistoria_vis) - ordemData(a.dt_vistoria_vis));
-      return todas.length ? campos(todas[0], CAMPOS_VISTORIA) : "nenhuma vistoria encontrada";
-    }),
+    parte(() => ultimaVistoria(client, idImovel)),
   ]);
 
   const contratoAtivo = Array.isArray(contratos) ? contratos[0] : undefined;
@@ -324,17 +371,20 @@ async function contratosDa(
   chave: "inquilinos" | "proprietarios_beneficiarios",
   status: string,
 ) {
-  const todos = lista(
-    await client.get("/contratos", {
+  const contratos = await todos(
+    client,
+    "/contratos",
+    {
       ...filtro,
       comStatus: status,
       comDadosDosInquilinos: chave === "inquilinos" ? 1 : 0,
       comDadosDosProprietarios: chave === "proprietarios_beneficiarios" ? 1 : 0,
       comDadosDosImoveis: 0,
-    }),
+    },
+    "id_contrato_con",
   );
   // Confere no conector que a pessoa está mesmo no contrato (caso a API ignore o filtro).
-  const itens = todos
+  const itens = contratos
     .filter((c) => !Array.isArray(c[chave]) || (c[chave] as Registro[]).some((p) => mesmo(p.id_pessoa_pes, idPessoa)))
     .map((c) => campos(c, CAMPOS_CONTRATO));
   return { total: itens.length, itens };
@@ -361,8 +411,8 @@ async function situacaoPessoa(client: SuperlogicaClient, baseUrl: string, args: 
       contratosDa(client, { PROPRIETARIOS: String(idPessoa) }, idPessoa, "proprietarios_beneficiarios", status),
     ),
     parte(async () => {
-      const itens = lista(
-        await client.get("/imoveis", { PROPRIETARIOS: String(idPessoa), comStatus: "todos", itensPorPagina: 50 }),
+      const itens = (
+        await todos(client, "/imoveis", { PROPRIETARIOS: String(idPessoa), comStatus: "todos" }, "id_imovel_imo")
       )
         .filter(
           (i) =>
@@ -378,7 +428,7 @@ async function situacaoPessoa(client: SuperlogicaClient, baseUrl: string, args: 
     // A rota de repasses não filtra por proprietário com contrato: filtra aqui pelos IDs de crédito e débito.
     parte(async () =>
       resumoRepasses(
-        lista(await client.get("/imoveisdespesa", { apenasNaoRepassadas: 1, itensPorPagina: 500 })).filter(
+        (await todos(client, "/imoveisdespesa", { apenasNaoRepassadas: 1 }, "id_lancamento_imod", 100)).filter(
           (r) => mesmo(r.id_proprietariocredito_imod, idPessoa) || mesmo(r.id_proprietariodebito_imod, idPessoa),
         ),
         max,

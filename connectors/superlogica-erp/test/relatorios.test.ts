@@ -144,10 +144,10 @@ describe("calcularFluxoCaixa", () => {
     ]);
     expect(fluxo.totais).toMatchObject({ entradas: 500, saidas: 250, liquido: 250, saldoFinal: 1250 });
     // Transferências se anulam no consolidado, mas aparecem em cada conta.
-    expect(fluxo.porConta).toEqual([
+    expect(fluxo.porBanco).toEqual([
       {
         idConta: "1",
-        conta: "Conta corrente",
+        nome: "Conta corrente",
         entradas: 500,
         saidas: 200,
         transferencias: -300,
@@ -156,7 +156,7 @@ describe("calcularFluxoCaixa", () => {
       },
       {
         idConta: "2",
-        conta: "Caixa interno",
+        nome: "Caixa interno",
         entradas: 0,
         saidas: 50,
         transferencias: 300,
@@ -201,6 +201,44 @@ describe("apropriacoesDe", () => {
   it("aceita apropriações num objeto indexado e deixa a diferença sem categoria", () => {
     const item = { apropriacao: { "0": { st_conta_cont: "1.1.1", vl_valor: "80.00" } } };
     expect(apropriacoesDe(item, 100)).toEqual([{ codigo: "1.1.1", descricao: undefined, valor: 80 }, { valor: 20 }]);
+  });
+
+  it("abate do lançamento o que vem em apropriacao_desconto (taxa de administração no repasse)", () => {
+    const repasse = {
+      apropriacao: { "0": { st_conta_cont: "3.1", vl_valor: "1000.00" } },
+      apropriacao_desconto: { "0": { st_conta_cont: "1.1.1", vl_valor: "60.00" } },
+    };
+    expect(apropriacoesDe(repasse, -940)).toEqual([
+      { codigo: "3.1", descricao: undefined, valor: -1000 },
+      { codigo: "1.1.1", descricao: undefined, valor: 60 },
+    ]);
+  });
+
+  it("fecha o lançamento pelo sinal que veio da API quando o desconto está em apropriacao", () => {
+    const item = {
+      apropriacao: [
+        { st_conta_cont: "3.1", vl_valor: "1000.00" },
+        { st_conta_cont: "1.1.1", vl_valor: "-60.00" },
+      ],
+    };
+    expect(apropriacoesDe(item, -940).map((a) => a.valor)).toEqual([-1000, 60]);
+    expect(apropriacoesDe(item, 940).map((a) => a.valor)).toEqual([1000, -60]);
+  });
+
+  it("sem leitura que feche, mantém o desconto abatendo e deixa a diferença sem categoria", () => {
+    const item = {
+      apropriacao: [{ st_conta_cont: "3.1", vl_valor: "1000" }],
+      apropriacao_desconto: [{ st_conta_cont: "1.1.1", vl_valor: "60" }],
+    };
+    expect(apropriacoesDe(item, -900).map((a) => a.valor)).toEqual([-1000, 60, 40]);
+  });
+
+  it("não perde a diferença de um centavo no resto", () => {
+    const item = {
+      apropriacao: [{ st_conta_cont: "3.1", vl_valor: "1000.00" }],
+      apropriacao_desconto: [{ st_conta_cont: "1.1.1", vl_valor: "60.00" }],
+    };
+    expect(apropriacoesDe(item, -939.99).map((a) => a.valor)).toEqual([-1000, 60, 0.01]);
   });
 
   it("usa st_conta_cont do próprio lançamento ou deixa sem categoria", () => {

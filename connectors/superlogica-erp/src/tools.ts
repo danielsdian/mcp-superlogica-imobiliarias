@@ -10,6 +10,7 @@ import type { FinanceiroPath, QueryParams, ReadOnlyPath, SuperlogicaClient } fro
 import type { SuperlogicaToolSpec } from "./ferramentas/comum.js";
 import { FERRAMENTAS_FINANCEIRO } from "./ferramentas/financeiro.js";
 import { FERRAMENTAS_IMOBILIARIA } from "./ferramentas/imobiliaria.js";
+import { buscarTodasPaginas } from "./paginas.js";
 
 export * from "./ferramentas/campos.js";
 export {
@@ -40,10 +41,16 @@ export function superlogicaTools(client: SuperlogicaClient): ToolDefinition[] {
     run: async (args) => {
       const query = spec.toQuery ? spec.toQuery(args) : (args as QueryParams);
       const path = spec.pathFor ? spec.pathFor(args) : spec.path;
-      const data =
+      const paginas = spec.todasPaginas?.(args);
+      const buscar = (extra: QueryParams = {}) =>
         spec.api === "financeiro"
-          ? await client.getFinanceiro(path as FinanceiroPath, query)
-          : await client.get(path as ReadOnlyPath, query);
+          ? client.getFinanceiro(path as FinanceiroPath, { ...query, ...extra })
+          : client.get(path as ReadOnlyPath, { ...query, ...extra });
+      let data: unknown;
+      if (spec.ler) data = await spec.ler(client, args);
+      else if (paginas)
+        data = await buscarTodasPaginas((pagina, itensPorPagina) => buscar({ pagina, itensPorPagina }), paginas);
+      else data = await buscar();
       return spec.transform ? spec.transform(data, args) : data;
     },
   }));

@@ -141,7 +141,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
       name: "calcular_dre",
       title: "Calcular DRE do período",
       description:
-        "Calcula o DRE de até 366 dias por plano de contas, com totais, resultado, margem e diagnóstico. regime=caixa (padrão) usa os liquidados, inclui o aluguel a repassar e aceita idConta; competencia usa cobranças e contas a pagar do período. nivel agrupa pelo nível do plano (2 junta em 2.1, 2.2); sem idPlano, vale o plano que mais casa. Não serve para saldo atual (consultar_saldo_caixa), evolução do caixa (calcular_fluxo_caixa) nem títulos avulsos.",
+        "Calcula o DRE de até 366 dias por plano de contas, com totais, resultado, margem e diagnóstico. regime=caixa (padrão) usa os liquidados, inclui o aluguel a repassar e aceita idConta; competencia usa cobranças e contas a pagar do período. nivel agrupa pelo nível do plano (2 junta em 2.1, 2.2); sem idPlano, vale o plano que mais casa. Não serve para saldo (consultar_saldo_caixa), evolução do caixa (calcular_fluxo_caixa) nem títulos avulsos.",
       inputShape: {
         dataInicio: data("Início."),
         dataFim: data("Fim."),
@@ -181,7 +181,11 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
         const dre = montarDre(fonte.lancamentos, plano.contas, nivel);
 
         const semCategoria = fonte.lancamentos.find((l) => l.apropriacoes.every((ap) => !ap.codigo));
-        const observacoes = [...coleta.avisos];
+        const observacoes = [
+          ...coleta.avisos,
+          "Diferente do demonstrativo 111A do ERP: o aluguel e os encargos repassados entram nas receitas e despesas " +
+            "(o ERP os separa em transitórias). Compare só o resultado.",
+        ];
         if (dre.contagem.lancamentos > 0 && dre.contagem.comCategoria === 0) {
           observacoes.push(
             "Nenhum lançamento veio com categoria do plano de contas: o DRE mostra só o total de entradas e saídas. " +
@@ -237,7 +241,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
         saidas: z.number().optional(),
         transferencias: z.number().optional(),
         periodos: z.array(registro).optional(),
-        porConta: z.array(registro).optional(),
+        porBanco: z.array(registro).optional(),
         naoLiquidados: registro.optional(),
         chamadasAPI: z.number(),
         observacoes: z.array(z.string()).optional(),

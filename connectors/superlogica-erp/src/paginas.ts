@@ -18,6 +18,8 @@ export interface OpcoesPaginas {
   /** Só acima de 50 nas rotas conferidas com a API real. */
   itensPorPagina?: number;
   maxPaginas?: number;
+  /** Para assim que achar o registro procurado, sem depender das páginas seguintes. */
+  parar?: (item: unknown) => boolean;
 }
 
 function itensDe(resposta: unknown): unknown[] | undefined {
@@ -31,13 +33,24 @@ const idDe = (item: unknown, campo: string): string | undefined => {
   return v === undefined || v === null || v === "" ? undefined : String(v);
 };
 
+/** Itens de uma página seguinte: erro no corpo não vale como página; 2xx sem data é a página vazia. */
+function itensDaProxima(resposta: unknown): unknown[] | undefined {
+  if (Array.isArray(resposta)) return resposta;
+  if (!ehRegistro(resposta)) return undefined;
+  const { status, data } = resposta as { status?: unknown; data?: unknown };
+  const sucesso = String(status ?? "").startsWith("2");
+  if (status !== undefined && !sucesso) return undefined;
+  if (Array.isArray(data)) return data;
+  return sucesso && semNada(data) ? [] : undefined;
+}
+
 /**
  * Devolve a resposta no formato da primeira página, com os registros de todas. Se parar antes do fim,
  * acrescenta avisoPaginacao. Uma primeira resposta sem lista (erro no corpo) volta como veio.
  */
 export async function buscarTodasPaginas(
   buscar: (pagina: number, itensPorPagina: number) => Promise<unknown>,
-  { idCampo, itensPorPagina = ITENS_POR_PAGINA_API, maxPaginas = MAX_PAGINAS_API }: OpcoesPaginas,
+  { idCampo, itensPorPagina = ITENS_POR_PAGINA_API, maxPaginas = MAX_PAGINAS_API, parar }: OpcoesPaginas,
 ): Promise<unknown> {
   const primeira = await buscar(1, itensPorPagina);
   let pagina = itensDe(primeira);
@@ -53,12 +66,18 @@ export async function buscarTodasPaginas(
       const id = idDe(item, idCampo);
       if (id !== undefined) vistos.add(id);
     }
-    if (pagina.length < itensPorPagina || novos.length === 0) break;
+    if ((parar && novos.some(parar)) || pagina.length < itensPorPagina) break;
+    if (novos.length === 0) {
+      // Página cheia do tamanho pedido e nada novo: a rota não avançou. Maior que o pedido, veio tudo.
+      if (pagina.length === itensPorPagina)
+        aviso = `Lista incompleta: a API repetiu a página anterior na página ${numero}.`;
+      break;
+    }
     if (numero === maxPaginas) {
       aviso = `Lista incompleta: o conector parou em ${maxPaginas} páginas de ${itensPorPagina} registros.`;
       break;
     }
-    const proxima = itensDe(await buscar(numero + 1, itensPorPagina));
+    const proxima = itensDaProxima(await buscar(numero + 1, itensPorPagina));
     if (!proxima) {
       aviso = `Lista incompleta: a API não devolveu a página ${numero + 1}.`;
       break;

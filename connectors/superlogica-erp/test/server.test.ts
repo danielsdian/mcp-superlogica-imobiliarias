@@ -349,6 +349,12 @@ describe("ferramentas financeiras", () => {
     expect(r.structuredContent).toMatchObject({ data: { total: 2 } });
   });
 
+  it("listar_vistorias não transforma erro no corpo em total zero", async () => {
+    const fetch = mockFetch({ status: "500", data: [] });
+    const r = await (await connect(fetch)).callTool({ name: "listar_vistorias", arguments: {} });
+    expect(r.structuredContent).toEqual({ status: "500", avisoPaginacao: expect.stringContaining("não lê") });
+  });
+
   it("listar_vistorias com id consulta só a vistoria pedida", async () => {
     const fetch = mockFetch({ status: "200", data: [{ id_vistoria_vis: "300", id_imovel_vis: "183" }] });
     const r = await (await connect(fetch)).callTool({ name: "listar_vistorias", arguments: { id: 300 } });

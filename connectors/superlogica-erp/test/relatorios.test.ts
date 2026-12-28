@@ -233,6 +233,14 @@ describe("apropriacoesDe", () => {
     expect(apropriacoesDe(item, -900).map((a) => a.valor)).toEqual([-1000, 60, 40]);
   });
 
+  it("não perde a diferença de um centavo no resto", () => {
+    const item = {
+      apropriacao: [{ st_conta_cont: "3.1", vl_valor: "1000.00" }],
+      apropriacao_desconto: [{ st_conta_cont: "1.1.1", vl_valor: "60.00" }],
+    };
+    expect(apropriacoesDe(item, -939.99).map((a) => a.valor)).toEqual([-1000, 60, 0.01]);
+  });
+
   it("usa st_conta_cont do próprio lançamento ou deixa sem categoria", () => {
     expect(apropriacoesDe({ st_conta_cont: "1.1.1" }, 10)).toEqual([
       { codigo: "1.1.1", descricao: undefined, valor: 10 },

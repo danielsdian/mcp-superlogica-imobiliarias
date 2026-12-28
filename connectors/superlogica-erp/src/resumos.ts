@@ -14,7 +14,13 @@ import { z } from "zod";
 import type { QueryParams, ReadOnlyPath, SuperlogicaClient } from "./client.js";
 import { buscarTodasPaginas, legivel } from "./paginas.js";
 import { somarMeses } from "./relatorios/datas.js";
-import { CAMPOS_PRINCIPAIS_MANUTENCAO, ocultarCampos, SITUACOES_MANUTENCAO } from "./tools.js";
+import {
+  CAMPOS_DE_PAGAMENTO,
+  CAMPOS_PRINCIPAIS_MANUTENCAO,
+  ocultarCampos,
+  removerCampos,
+  SITUACOES_MANUTENCAO,
+} from "./tools.js";
 import { hojeDia, lerVistorias, mesesDoPeriodo } from "./vistorias.js";
 
 type Registro = Record<string, unknown>;
@@ -187,6 +193,9 @@ async function todos(
   return lista(resposta);
 }
 
+/** Campos escalares, sem token, chave de acesso, cartão ou Pix. */
+const semPagamento = (r: Registro) => escalares(removerCampos(r, CAMPOS_DE_PAGAMENTO) as Registro);
+
 function resumoRepasses(itens: Registro[], max: number) {
   const pendentes = itens.filter(
     (r) =>
@@ -197,7 +206,7 @@ function resumoRepasses(itens: Registro[], max: number) {
   );
   return {
     total: pendentes.length,
-    itens: pendentes.slice(0, max).map((r) => ocultarCampos(escalares(r), OCULTAR_REPASSE)),
+    itens: pendentes.slice(0, max).map((r) => ocultarCampos(semPagamento(r), OCULTAR_REPASSE)),
   };
 }
 
@@ -208,7 +217,7 @@ async function cobrancasPendentes(client: SuperlogicaClient, filtro: QueryParams
     { status: "pendentes", apenasColunasPrincipais: 1, ...filtro },
     "id_recebimento_recb",
   );
-  return { total: itens.length, itens: itens.slice(0, max).map(escalares) };
+  return { total: itens.length, itens: itens.slice(0, max).map(semPagamento) };
 }
 
 /** Busca o imóvel pelo ID ou pelo código da imobiliária (st_identificador_imo). */
@@ -236,7 +245,9 @@ async function ultimaVistoria(client: SuperlogicaClient, idImovel: string | numb
   const hoje = hojeDia();
   for (let ano = 0; ano < ANOS_DE_VISTORIAS; ano++) {
     const fim = somarMeses(hoje, ano === 0 ? 2 : -12 * ano);
-    const meses = mesesDoPeriodo(somarMeses(hoje, -12 * (ano + 1) + 1), fim, hoje);
+    // A janela mais antiga leva também o mês de cinco anos atrás.
+    const recuo = -12 * (ano + 1) + (ano === ANOS_DE_VISTORIAS - 1 ? 0 : 1);
+    const meses = mesesDoPeriodo(somarMeses(hoje, recuo), fim, hoje);
     const { vistorias, aviso } = await lerVistorias(client, meses);
     const doImovel = vistorias.find((v) => mesmo(v.id_imovel_vis ?? v.id_imovel_imo, idImovel));
     // Com a lista cortada, a achada segue valendo, com o aviso: pode haver outra mais recente.

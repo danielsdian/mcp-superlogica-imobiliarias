@@ -123,16 +123,15 @@ function lista(data: unknown): unknown[] {
 
 /** Lê o chamado atual. A rota ignora o filtro de ID, então filtra aqui (como listar_manutencoes). */
 async function lerManutencao(leitura: SuperlogicaClient, idManutencao: number): Promise<Record<string, unknown>> {
+  const procurado = (m: unknown) =>
+    m !== null &&
+    typeof m === "object" &&
+    String((m as Record<string, unknown>).id_manutencao_man) === String(idManutencao);
   const resposta = await buscarTodasPaginas(
     (pagina, itensPorPagina) => leitura.get("/manutencoes", { id: idManutencao, pagina, itensPorPagina }),
-    { idCampo: "id_manutencao_man" },
+    { idCampo: "id_manutencao_man", parar: procurado },
   );
-  const achado = lista(resposta).find(
-    (m) =>
-      m !== null &&
-      typeof m === "object" &&
-      String((m as Record<string, unknown>).id_manutencao_man) === String(idManutencao),
-  );
+  const achado = lista(resposta).find(procurado);
   if (!achado) {
     const aviso = (resposta as { avisoPaginacao?: string } | null)?.avisoPaginacao;
     throw new Error(aviso ?? `Manutenção ${idManutencao} não encontrada. Confira o ID com listar_manutencoes.`);

@@ -106,8 +106,9 @@ export function apropriacoesDe(item: Registro, valorTotal: number): Apropriacao[
     descricao: p.descricao,
     valor: valores[i],
   }));
-  const resto = valorTotal - somar(valores);
-  if (Math.abs(resto) >= 0.01) apropriacoes.push({ valor: resto });
+  // Arredonda antes de comparar: em ponto flutuante, um centavo de diferença vira 0,00999…
+  const resto = r2(valorTotal - somar(valores));
+  if (resto !== 0) apropriacoes.push({ valor: resto });
   return apropriacoes;
 }
 

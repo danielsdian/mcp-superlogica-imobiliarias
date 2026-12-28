@@ -113,6 +113,17 @@ describe("consultar_situacao_imovel", () => {
     expect(nao.ultimaVistoria).toEqual({ erro: expect.stringContaining("Lista incompleta") });
   });
 
+  it("as cobranças do resumo não levam chave de acesso, token nem Pix", async () => {
+    const boleto = { id_recebimento_recb: "1", st_accesskeycr_recb: "chave", st_token_recb: "t", st_pix_recb: "p" };
+    const fetch = routeFetch([
+      [/\/imoveis\?/, embrulhar([IMOVEL])],
+      [/\/contratos\?/, embrulhar([{ id_contrato_con: "7", id_imovel_imo: "183" }])],
+      [/\/cobrancas\?/, { status: "200", data: [[boleto]] }],
+    ]);
+    const r = await chamar(fetch, "consultar_situacao_imovel", { id: 183 });
+    expect(r.cobrancasPendentes).toEqual({ total: 1, itens: [{ id_recebimento_recb: "1" }] });
+  });
+
   it("vários contratos ativos, vistoria pelo id_imovel_imo e manutenção sem situação", async () => {
     const fetch = routeFetch([
       [/\/imoveis\?/, embrulhar([IMOVEL])],

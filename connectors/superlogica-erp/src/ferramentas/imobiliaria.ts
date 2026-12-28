@@ -298,7 +298,12 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
         const { vistorias, aviso } = await lerVistorias(client, mesesDoPeriodo(a.dataInicio, a.dataFim));
         return { data: vistorias, ...(aviso ? { avisoPaginacao: aviso } : {}) };
       } catch (erro) {
-        if (erro instanceof RespostaIlegivel) return erro.resposta;
+        // Sem a lista, para o filtro e a paginação não transformarem a falha em "total: 0".
+        if (erro instanceof RespostaIlegivel) {
+          const corpo = erro.resposta !== null && typeof erro.resposta === "object" ? erro.resposta : {};
+          const { data: _ilegivel, ...resto } = corpo as Record<string, unknown>;
+          return { ...resto, avisoPaginacao: erro.message };
+        }
         throw erro;
       }
     },

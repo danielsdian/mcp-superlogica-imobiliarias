@@ -216,7 +216,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_cidades_bairros",
     title: "Listar cidades ou bairros",
     description:
-      "Lista as cidades ou os bairros (tipo) que têm imóveis cadastrados, numa só resposta e sem ordem. Use para filtros geográficos; para os imóveis, listar_imoveis.",
+      "Lista cidades ou bairros com imóvel cadastrado, numa só resposta e sem ordem. Bairros vêm de todas as cidades, sem dizer qual, e podem repetir com outra grafia. Para os imóveis, listar_imoveis.",
     outputShape: { data: z.array(z.unknown()).optional().describe("Cidades ou bairros.") },
     path: "/imoveis/cidades",
     pathFor: (a) => (a.tipo === "bairros" ? "/imoveis/bairros" : "/imoveis/cidades"),
@@ -338,12 +338,12 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_vistoria",
     title: "Detalhes de vistorias",
     description:
-      "Consulta o histórico de eventos das vistorias (dado=historico) ou os modelos reutilizáveis (dado=modelos), sem total. idVistoria, de listar_vistorias, restringe o histórico a uma vistoria. Não lista vistorias: para isso, use listar_vistorias; para os eventos de manutenção, detalhar_manutencao.",
+      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos), sem total. idVistoria, de listar_vistorias, restringe o histórico; com modelos ele é lido como id_modelo_vmo e traz os itens (itens_modelo). Não lista vistorias: use listar_vistorias; eventos de manutenção, detalhar_manutencao.",
     outputShape: saidaImobiliaria("Eventos do histórico ou modelos."),
     path: "/vistorias/historico",
     inputShape: {
       dado: z.enum(["historico", "modelos"]).describe("O que consultar."),
-      idVistoria: id("ID da vistoria (para o histórico).").optional(),
+      idVistoria: id("ID da vistoria; com modelos, do modelo.").optional(),
       ...pagination,
     },
     pathFor: (a) => (a.dado === "modelos" ? "/vistorias/modelos" : "/vistorias/historico"),
@@ -447,7 +447,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_repasses",
     title: "Listar repasses aos proprietários",
     description:
-      "Lista os lançamentos de repasse aos proprietários (aluguel, descontos e créditos), sem total nem ordem garantida; avance pagina até vir vazia. id_repasse_rep preenchido indica item já repassado; em fl_status_imod, 0 é pendente e 2 é faturado. O período é a competência, e os nomes dos proprietários vêm ocultos. Para os boletos do inquilino, use listar_cobrancas.",
+      "Lista lançamentos de repasse aos proprietários (aluguel, descontos, créditos) por competência; sem datas, só a do mês atual. Sem total nem ordem: avance pagina até vir vazia; cada item é grande, use até 10 por página. id_repasse_rep preenchido é item já repassado; fl_status_imod: 0 pendente, 2 faturado. repasses[] traz o nome de quem recebe. Para boletos do inquilino, use listar_cobrancas.",
     outputShape: saidaImobiliaria(
       "Lançamentos: id_imovel_imo, id_repasse_rep, fl_status_imod, id_proprietariocredito_imod, id_proprietariodebito_imod.",
     ),

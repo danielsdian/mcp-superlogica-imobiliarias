@@ -238,13 +238,13 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_centros_custo",
     title: "Listar centros de custo",
     description:
-      "Lista os centros de custo do financeiro numa só resposta; pesquisa filtra pelo nome e id devolve um só. Para contas contábeis, use listar_plano_de_contas.",
+      "Lista os centros de custo numa só resposta; pesquisa casa um trecho de st_descricao_cc e id traz só um. A descrição pode repetir entre fl_tipo_cc: confira o id. Para contas contábeis, use listar_plano_de_contas.",
     outputShape: saidaFinanceiro("Centros de custo."),
     api: "financeiro",
     path: "/centrocustos",
     inputShape: {
       id: id("ID de um centro de custo.").optional(),
-      pesquisa: z.string().min(1).max(200).optional().describe("Nome do centro de custo."),
+      pesquisa: z.string().min(1).max(200).optional().describe("Trecho da descrição."),
     },
     toQuery: (a) => ({ id: a.id as number | undefined, pesquisa: a.pesquisa as string | undefined }),
   },
@@ -338,8 +338,8 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_formas_pagamento",
     title: "Listar formas de pagamento",
     description:
-      "Lista as formas de pagamento (id_forma_pag e nome), sem parâmetros. Use para traduzir o id_forma_pag de contas a pagar, cobranças e fornecedores.",
-    outputShape: saidaFinanceiro("Formas: id_forma_pag e nome."),
+      "Lista as formas de pagamento numa só resposta, com o nome em st_forma_pag; id 0 é forma válida, não campo vazio. Use para traduzir o id_forma_pag de contas a pagar, cobranças e fornecedores.",
+    outputShape: saidaFinanceiro("Formas: id_forma_pag e st_forma_pag."),
     api: "financeiro",
     path: "/formasdepagamento",
     inputShape: {},

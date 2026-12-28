@@ -12,8 +12,8 @@ import { createErpServer } from "../../../connectors/superlogica-erp/src/server.
 
 /**
  * Limite de caracteres da descrição de uma ferramenta (cerca de 130 tokens). Subiu de 350 para 450 em
- * 22/12/2026 para caber a sintaxe e a interação dos parâmetros que o TDQS pede. Descrições novas
- * devem caber em uma ou duas frases (regra 8 do AGENTS.md).
+ * 22/12/2026 para caber a sintaxe e a interação dos parâmetros que o TDQS pede. Cada frase deve
+ * trazer informação útil (regra 8 do AGENTS.md).
  */
 const MAX_DESCRICAO = 450;
 /** Limite de caracteres da descrição de um parâmetro (o maior é o `campos` das escritas de imóvel). */

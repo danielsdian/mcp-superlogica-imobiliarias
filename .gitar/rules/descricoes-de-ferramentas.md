@@ -9,10 +9,10 @@ type: check
 ## O que conferir
 
 - Nome em português no formato `verbo_objeto`.
-- Descrição em português, com uma ou duas frases: o que devolve e quando usar, sem repetir o que as instruções do servidor já dizem (máscara, formato de data).
+- Descrição em português, concisa, em que cada frase traz informação útil: o que a ferramenta faz e devolve, quando usar e quando não usar (com o nome da ferramenta certa) e o que no comportamento muda o uso (paginação, cortes, erros, o que não grava). Sem repetir o que o esquema dos parâmetros ou as instruções do servidor já dizem (máscara, formato de data). Não há teto de frases; o limite é o dos testes (450 caracteres por descrição e o orçamento da listagem).
 - Todo parâmetro tem `describe()` curto e esquema zod com limites.
 - Um parâmetro (`papel`, `tipo`, `detalhado`) é preferível a ferramentas quase iguais, e a resposta é enxuta por padrão.
-- Mudança de descrição ou de esquema atualiza `docs/INTERFACES.md` (`npm run interfaces`).
+- Mudança de nome, modo ou parâmetro atualiza `docs/INTERFACES.md` (`npm run interfaces`). O texto da descrição não entra nesse arquivo.
 - Ferramenta nova tem teste com `mockFetch` (rota, parâmetros, autenticação, máscara e entrada inválida).
 
 Fonte: `AGENTS.md` (regras 8 e 5 de validação) e `connectors/superlogica-erp/AGENTS.md` (Ferramentas).

@@ -12,8 +12,10 @@
 import type { ToolDefinition } from "@mcp-imobiliarias/core/tool.js";
 import { z } from "zod";
 import type { QueryParams, ReadOnlyPath, SuperlogicaClient } from "./client.js";
-import { buscarTodasPaginas } from "./paginas.js";
+import { buscarTodasPaginas, legivel } from "./paginas.js";
+import { somarMeses } from "./relatorios/datas.js";
 import { CAMPOS_PRINCIPAIS_MANUTENCAO, ocultarCampos, SITUACOES_MANUTENCAO } from "./tools.js";
+import { hojeDia, lerVistorias, mesesDoPeriodo } from "./vistorias.js";
 
 type Registro = Record<string, unknown>;
 
@@ -164,22 +166,6 @@ function resumoManutencoes(todas: Registro[], max: number) {
   };
 }
 
-const ehRegistro = (v: unknown) => v !== null && typeof v === "object" && !Array.isArray(v);
-const semNada = (v: unknown) =>
-  v === undefined || v === null || v === "" || (typeof v === "object" && Object.keys(v).length === 0);
-
-/**
- * Só dá para contar uma lista de registros, ou uma resposta 2xx sem registros. Qualquer outro formato
- * vira erro: lido como lista vazia, o resumo diria zero com boleto em atraso.
- */
-function legivel(resposta: unknown): boolean {
-  if (Array.isArray(resposta)) return resposta.every(ehRegistro);
-  if (!ehRegistro(resposta)) return false;
-  const { status, data } = resposta as { status?: unknown; data?: unknown };
-  if (!String(status ?? "").startsWith("2")) return false;
-  return Array.isArray(data) ? data.every(ehRegistro) : semNada(data);
-}
-
 /** Todos os registros de uma listagem. Falha em vez de resumir uma lista pela metade ou ilegível. */
 async function todos(
   client: SuperlogicaClient,
@@ -242,6 +228,23 @@ async function acharImovel(
   return exato ? { imovel: exato } : { candidatos: achados.slice(0, 5).map((i) => campos(i, CAMPOS_IMOVEL)) };
 }
 
+/** Anos que o resumo recua, um de cada vez, atrás da última vistoria do imóvel. */
+const ANOS_DE_VISTORIAS = 5;
+
+/** A API não filtra vistorias por imóvel: o conector lê o período e procura em id_imovel_vis. */
+async function ultimaVistoria(client: SuperlogicaClient, idImovel: string | number) {
+  const hoje = hojeDia();
+  for (let ano = 0; ano < ANOS_DE_VISTORIAS; ano++) {
+    const fim = somarMeses(hoje, ano === 0 ? 2 : -12 * ano);
+    const meses = mesesDoPeriodo(somarMeses(hoje, -12 * (ano + 1) + 1), fim, hoje);
+    const { vistorias, aviso } = await lerVistorias(client, meses);
+    if (aviso) throw new Error(aviso);
+    const doImovel = vistorias.find((v) => mesmo(v.id_imovel_vis ?? v.id_imovel_imo, idImovel));
+    if (doImovel) return campos(doImovel, CAMPOS_VISTORIA);
+  }
+  return `nenhuma vistoria nos últimos ${ANOS_DE_VISTORIAS} anos`;
+}
+
 async function situacaoImovel(client: SuperlogicaClient, baseUrl: string, args: Registro): Promise<unknown> {
   if (args.id === undefined && args.codigo === undefined)
     throw new Error("Informe o código do imóvel (ex.: AP0038) ou o ID.");
@@ -288,16 +291,7 @@ async function situacaoImovel(client: SuperlogicaClient, baseUrl: string, args: 
         5,
       ),
     ),
-    // O filtro de imóvel das vistorias também é ignorado; o imóvel vem em id_imovel_vis.
-    parte(async () => {
-      const todas = (await todos(client, "/vistorias", {}, "id_vistoria_vis")).filter((v) =>
-        mesmo(v.id_imovel_vis ?? v.id_imovel_imo, idImovel),
-      );
-      todas.sort((a, b) => ordemData(b.dt_vistoria_vis) - ordemData(a.dt_vistoria_vis));
-      return todas.length
-        ? campos(todas[0], CAMPOS_VISTORIA)
-        : "nenhuma vistoria na listagem da API, que nos testes não trouxe as finalizadas";
-    }),
+    parte(() => ultimaVistoria(client, idImovel)),
   ]);
 
   const contratoAtivo = Array.isArray(contratos) ? contratos[0] : undefined;

@@ -3,7 +3,7 @@
 /** Esquemas, paginação e recortes comuns às ferramentas de leitura. */
 
 import { z } from "zod";
-import type { FinanceiroPath, QueryParams, ReadOnlyPath } from "../client.js";
+import type { FinanceiroPath, QueryParams, ReadOnlyPath, SuperlogicaClient } from "../client.js";
 import type { OpcoesPaginas } from "../paginas.js";
 
 export const id = (desc: string) => z.number().int().positive().describe(desc);
@@ -153,6 +153,8 @@ export type SuperlogicaToolSpec = {
   outputShape?: z.ZodRawShape;
   /** Converte os argumentos validados nos parâmetros de query da API. */
   toQuery?: (args: Record<string, unknown>) => QueryParams;
+  /** Leitura própria, para rotas que um GET com a paginação comum não cobre; substitui toQuery. */
+  ler?: (client: SuperlogicaClient, args: Record<string, unknown>) => Promise<unknown>;
   /** Quando devolve opções, o conector busca todas as páginas antes do transform (filtros locais). */
   todasPaginas?: (args: Record<string, unknown>) => OpcoesPaginas | undefined;
   /** Pós-processamento da resposta (ex.: paginação local quando a API ignora itensPorPagina). */

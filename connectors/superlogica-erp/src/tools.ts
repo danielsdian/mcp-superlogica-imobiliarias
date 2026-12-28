@@ -46,9 +46,11 @@ export function superlogicaTools(client: SuperlogicaClient): ToolDefinition[] {
         spec.api === "financeiro"
           ? client.getFinanceiro(path as FinanceiroPath, { ...query, ...extra })
           : client.get(path as ReadOnlyPath, { ...query, ...extra });
-      const data = paginas
-        ? await buscarTodasPaginas((pagina, itensPorPagina) => buscar({ pagina, itensPorPagina }), paginas)
-        : await buscar();
+      let data: unknown;
+      if (spec.ler) data = await spec.ler(client, args);
+      else if (paginas)
+        data = await buscarTodasPaginas((pagina, itensPorPagina) => buscar({ pagina, itensPorPagina }), paginas);
+      else data = await buscar();
       return spec.transform ? spec.transform(data, args) : data;
     },
   }));

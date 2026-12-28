@@ -126,7 +126,7 @@ describe("consultar_situacao_imovel", () => {
     const r = await chamar(semContrato, "consultar_situacao_imovel", { codigo: "ap0038" });
     expect(r.contratoAtivo).toBe("nenhum contrato ativo");
     expect(r.cobrancasPendentes).toEqual({ total: 0 });
-    expect(r.ultimaVistoria).toBe("nenhuma vistoria na listagem da API, que nos testes não trouxe as finalizadas");
+    expect(r.ultimaVistoria).toBe("nenhuma vistoria nos últimos 5 anos");
 
     const falhando = routeFetch([[/\/imoveis\?/, embrulhar([IMOVEL])]]);
     const f = await chamar(falhando, "consultar_situacao_imovel", { id: 183 });

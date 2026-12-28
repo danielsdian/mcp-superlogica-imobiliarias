@@ -3,6 +3,7 @@
 /** Ferramentas da API Superlógica Imobiliárias. */
 
 import { z } from "zod";
+import { lerVistorias, mesesDoPeriodo, RespostaIlegivel } from "../vistorias.js";
 import {
   CAMPOS_DE_PAGAMENTO,
   CAMPOS_PRINCIPAIS_MANUTENCAO,
@@ -94,9 +95,11 @@ function vistoriasDoTipo(data: unknown, tipo: unknown): unknown {
   );
 }
 
-/** Filtros que a API das vistorias ignora e o conector aplica sobre todas as páginas. */
-const filtraVistorias = (a: Record<string, unknown>) =>
-  a.idImovel !== undefined || a.idContrato !== undefined || a.tipo !== undefined;
+/** Filtros que a API das vistorias não aplica: o conector filtra depois de ler o período. */
+function filtrarVistorias(data: unknown, a: Record<string, unknown>): unknown {
+  const doImovel = a.idImovel === undefined ? data : vistoriasDoImovel(data, a.idImovel);
+  return vistoriasDoTipo(filtrarPor(doImovel, "id_contrato_con", a.idContrato), a.tipo);
+}
 
 /** Rotas de cadastro de pessoas: mesmos filtros (ID, busca textual e paginação). */
 type PessoaPath = "/pessoas" | "/proprietarios" | "/locatarios" | "/fiadores" | "/corretores";
@@ -213,7 +216,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_cidades_bairros",
     title: "Listar cidades ou bairros",
     description:
-      "Lista as cidades (tipo=cidades) ou os bairros (tipo=bairros) que têm imóveis cadastrados, cada tipo numa rota própria da API, numa só resposta, sem paginação nem ordem garantida e sem tratamento do conector. Use só para montar filtros geográficos; os imóveis em si vêm de listar_imoveis, que busca pelo endereço. Se a Superlógica barrar uma rajada de chamadas, o conector espera e repete a consulta até duas vezes.",
+      "Lista as cidades (tipo=cidades) ou os bairros (tipo=bairros) que têm imóveis cadastrados, numa só resposta, sem paginação nem ordem. Use só para filtros geográficos; para os imóveis, listar_imoveis.",
     outputShape: { data: z.array(z.unknown()).optional().describe("Cidades ou bairros.") },
     path: "/imoveis/cidades",
     pathFor: (a) => (a.tipo === "bairros" ? "/imoveis/bairros" : "/imoveis/cidades"),
@@ -275,7 +278,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_vistorias",
     title: "Listar vistorias",
     description:
-      "Lista vistorias. Com idImovel, idContrato ou tipo, o conector lê todas as páginas, filtra e pagina (20, com total). Sem id, a API não trouxe finalizadas nos testes. fl_status_vis: 0 aguardando liberação, 1 pendente, 2 finalizada, 3 sincronizada, 4 pendente finalização, 5 recebendo dados, -1 excluída, -2 invalidada.",
+      "Lista vistorias pendentes e finalizadas, recentes primeiro (20, com total). Período por mês; padrão: 12 atrás a 2 à frente. fl_status_vis: 0 aguardando liberação, 1 pendente, 2 finalizada, 3 sincronizada, 4 pendente finalização, 5 recebendo, -1 excluída, -2 invalidada.",
     outputShape: saidaImobiliariaOuPaginada(
       "Vistorias: id_vistoria_vis, id_imovel_vis, dt_vistoria_vis, fl_tipo_vis, fl_status_vis.",
     ),
@@ -285,15 +288,23 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
       idImovel: id("ID do imóvel.").optional(),
       idContrato: id("ID do contrato.").optional(),
       tipo: z.enum(["entrada", "saida", "periodica"]).optional().describe("Tipo de vistoria."),
+      dataInicio: date("Início.").optional(),
+      dataFim: date("Fim.").optional(),
       ...pagination,
     },
-    toQuery: (a) => ({ id: a.id as number | undefined, ...(filtraVistorias(a) ? {} : paginaImobiliaria(a)) }),
-    todasPaginas: (a) => (filtraVistorias(a) ? { idCampo: "id_vistoria_vis" } : undefined),
+    ler: async (client, a) => {
+      if (a.id !== undefined) return client.get("/vistorias", { id: a.id as number });
+      try {
+        const { vistorias, aviso } = await lerVistorias(client, mesesDoPeriodo(a.dataInicio, a.dataFim));
+        return { data: vistorias, ...(aviso ? { avisoPaginacao: aviso } : {}) };
+      } catch (erro) {
+        if (erro instanceof RespostaIlegivel) return erro.resposta;
+        throw erro;
+      }
+    },
     transform: (data, a) => {
-      if (!filtraVistorias(a)) return data;
-      let out = a.idImovel === undefined ? data : vistoriasDoImovel(data, a.idImovel);
-      out = filtrarPor(out, "id_contrato_con", a.idContrato);
-      return paginarLocalmente(vistoriasDoTipo(out, a.tipo), a, 20);
+      if (a.id !== undefined) return filtrarVistorias(data, a);
+      return paginarLocalmente(filtrarVistorias(data, a), a, 20);
     },
   },
   {
@@ -340,7 +351,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_contrato",
     title: "Listar despesas de contrato",
     description:
-      "Lista despesas de contratos de locação. Com idContrato, o conector lê todas as páginas, filtra e pagina (50, com total). Nos testes, a API ignorou o período e só trouxe recentes. Imóveis vagos: listar_despesas_imoveis_vagos; fornecedores: listar_contas_a_pagar.",
+      "Lista despesas de contratos de locação. Com idContrato, o conector lê todas as páginas do contrato e pagina (50, com total). Nos testes, a API ignorou o período. Imóveis vagos: listar_despesas_imoveis_vagos; fornecedores: listar_contas_a_pagar.",
     outputShape: saidaImobiliariaOuPaginada("Despesas dos contratos."),
     path: "/despesas",
     inputShape: {
@@ -352,12 +363,12 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     },
     toQuery: (a) => ({
       id: a.id as number | undefined,
-      id_contrato_con: a.idContrato as number | undefined,
+      idContrato: a.idContrato as number | undefined,
       dtInicio: toSuperlogicaDate(a.dataInicio),
       dtFim: toSuperlogicaDate(a.dataFim),
       ...(a.idContrato === undefined ? paginaImobiliaria(a) : {}),
     }),
-    // A API ignora id_contrato_con. Esta rota aceitou 200 por página no teste, daí os 100.
+    // A API filtra por idContrato, não por id_contrato_con. Aceitou 200 por página no teste, daí os 100.
     todasPaginas: (a) => (a.idContrato === undefined ? undefined : { idCampo: "id_despesa", itensPorPagina: 100 }),
     transform: (data, a) =>
       a.idContrato === undefined ? data : paginarLocalmente(filtrarPor(data, "id_contrato_con", a.idContrato), a, 50),

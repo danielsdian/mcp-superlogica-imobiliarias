@@ -72,3 +72,19 @@ export async function buscarTodasPaginas(
     ? { data: completa, avisoPaginacao: aviso }
     : { ...(completa as object), avisoPaginacao: aviso };
 }
+
+const ehRegistro = (v: unknown) => v !== null && typeof v === "object" && !Array.isArray(v);
+const semNada = (v: unknown) =>
+  v === undefined || v === null || v === "" || (typeof v === "object" && Object.keys(v).length === 0);
+
+/**
+ * Só dá para contar uma lista de registros, ou uma resposta 2xx sem registros. Qualquer outro formato
+ * vira erro: lido como lista vazia, o resumo diria zero com boleto em atraso.
+ */
+export function legivel(resposta: unknown): boolean {
+  if (Array.isArray(resposta)) return resposta.every(ehRegistro);
+  if (!ehRegistro(resposta)) return false;
+  const { status, data } = resposta as { status?: unknown; data?: unknown };
+  if (!String(status ?? "").startsWith("2")) return false;
+  return Array.isArray(data) ? data.every(ehRegistro) : semNada(data);
+}

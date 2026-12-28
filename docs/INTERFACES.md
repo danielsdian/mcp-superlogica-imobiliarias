@@ -20,7 +20,7 @@ Referência das interfaces do conector: ferramentas MCP, rotas HTTP e variáveis
 | `listar_encargos_imovel` | leitura | `idImovel` |
 | `listar_lancamentos_iptu` | leitura | `pagina?`, `itensPorPagina?` |
 | `listar_manutencoes` | leitura | `id?`, `idImovel?`, `idContrato?`, `status?`, `completo?`, `pagina?`, `itensPorPagina?` |
-| `listar_vistorias` | leitura | `id?`, `idImovel?`, `idContrato?`, `tipo?`, `pagina?`, `itensPorPagina?` |
+| `listar_vistorias` | leitura | `id?`, `idImovel?`, `idContrato?`, `tipo?`, `dataInicio?`, `dataFim?`, `pagina?`, `itensPorPagina?` |
 | `detalhar_manutencao` | leitura | `dado`, `idManutencao?`, `pagina?`, `itensPorPagina?` |
 | `detalhar_vistoria` | leitura | `dado`, `idVistoria?`, `pagina?`, `itensPorPagina?` |
 | `listar_despesas_contrato` | leitura | `id?`, `idContrato?`, `dataInicio?`, `dataFim?`, `pagina?`, `itensPorPagina?` |

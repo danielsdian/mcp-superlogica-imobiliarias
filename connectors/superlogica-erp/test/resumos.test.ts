@@ -208,7 +208,7 @@ describe("consultar_situacao_imovel", () => {
     expect(s.manutencoes.erro).toMatch(/404/);
     expect(s.contratoAtivo).toBe("nenhum contrato ativo");
     expect(s.cobrancasPendentes).toEqual({ total: 0 });
-    expect(s.ultimaVistoria).toBe("nenhuma vistoria na listagem da API, que nos testes não trouxe as finalizadas");
+    expect(s.ultimaVistoria).toBe("nenhuma vistoria nos últimos 5 anos");
   });
 
   it("exige código ou ID e rejeita código com caracteres estranhos", async () => {

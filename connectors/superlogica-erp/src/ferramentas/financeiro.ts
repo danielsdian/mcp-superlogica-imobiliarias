@@ -65,7 +65,7 @@ const CLIENTES_POR_SITUACAO: SuperlogicaToolSpec = {
   name: "listar_clientes_por_situacao",
   title: "Listar clientes inadimplentes ou em dia numa data",
   description:
-    "Lista os clientes do financeiro inadimplentes ou em dia na data posicaoEm (DD/MM/AAAA ou AAAA-MM-DD; padrão: hoje). situacao troca a rota da API: inadimplentes trazem as cobranças em aberto em recebimento; adimplentes, só o cadastro. Nas duas, clientes restringe aos id_sacado_sac de listar_clientes_financeiro. Sem total. Só os atrasos de hoje, de todos os clientes: prefira listar_inadimplencia.",
+    "Lista os clientes do financeiro inadimplentes ou em dia na data posicaoEm (padrão: hoje), sem total e com 50 por página por padrão. Inadimplentes vêm com as cobranças em aberto em recebimento; adimplentes, só com o cadastro. clientes restringe aos id_sacado_sac de listar_clientes_financeiro. Para só os atrasos de hoje, de todos, use listar_inadimplencia.",
   outputShape: saidaFinanceiro(
     "Clientes: id_sacado_sac, st_nome_sac e contatos; inadimplentes com as cobranças em recebimento.",
   ),
@@ -112,7 +112,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_extrato_caixa",
     title: "Consultar extrato do caixa",
     description:
-      "Lista os lançamentos do caixa entre dataInicio e dataFim (DD/MM/AAAA ou AAAA-MM-DD), de todas as contas ou só da idConta de listar_contas_bancarias; tipo separa créditos e débitos. A API devolve o período inteiro e o conector pagina (itensPorPagina, com total e totalDePaginas): prefira períodos curtos. Saldo: consultar_saldo_caixa; totais por mês: calcular_fluxo_caixa; por categoria: calcular_dre.",
+      "Lista os lançamentos do caixa entre dataInicio e dataFim, de todas as contas ou só da idConta informada (de listar_contas_bancarias). A API devolve o período inteiro a cada chamada e o conector pagina (padrão 100, com total e totalDePaginas), então prefira períodos curtos. Para o saldo, use consultar_saldo_caixa; para totais por mês, calcular_fluxo_caixa; por categoria, calcular_dre.",
     api: "financeiro",
     path: "/caixa",
     outputShape: SAIDA_PAGINADA_LOCAL,
@@ -146,7 +146,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_saldo_caixa",
     title: "Consultar saldo do caixa",
     description:
-      "Consulta o saldo até a véspera (dt_ordenacao) do caixa geral ou de uma conta (idConta, de listar_contas_bancarias). Para movimentos de hoje, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
+      "Consulta o saldo até a véspera do caixa geral ou de uma conta (idConta, de listar_contas_bancarias); a data da posição volta em dt_ordenacao. Para os movimentos de hoje, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
     api: "financeiro",
     path: "/caixa/saldo",
     outputShape: saidaFinanceiro("Saldo: saldo, id_conta_cb e dt_ordenacao (data da posição)."),
@@ -159,7 +159,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_contas_bancarias",
     title: "Listar contas bancárias",
     description:
-      "Lista todas as contas bancárias e de caixa do financeiro com seus IDs, numa só resposta e sem parâmetros. Use os IDs em consultar_saldo_caixa, consultar_extrato_caixa e calcular_fluxo_caixa; para categorias contábeis, use listar_plano_de_contas.",
+      "Lista as contas bancárias e de caixa com seus IDs, numa só resposta e sem parâmetros. Use os IDs para filtrar por conta no caixa e nas cobranças; para categorias, listar_plano_de_contas.",
     outputShape: saidaFinanceiro("Contas bancárias e de caixa."),
     api: "financeiro",
     path: "/contabancos",
@@ -169,7 +169,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_cobrancas_financeiro",
     title: "Listar cobranças do financeiro",
     description:
-      "Lista as cobranças do financeiro com liquidação, crédito e link de segunda via; completo=true traz o resto, nunca tokens, cartão ou Pix. dataInicio e dataFim (DD/MM/AAAA ou AAAA-MM-DD) filtram o vencimento, ou o crédito com porDataDeCredito=true; sem datas, vale o mês atual. status, clientes (id_sacado_sac) e idConta vão juntos à API, e não há total. Para boletos de aluguel, use listar_cobrancas; para receitas avulsas, listar_receitas_avulsas.",
+      "Lista as cobranças do financeiro com liquidação, crédito e link de segunda via, sem total e com 50 por página por padrão; completo=true traz o resto, nunca tokens, cartão ou Pix. O período filtra o vencimento, ou o crédito com porDataDeCredito=true, e sem datas vale o mês atual. status, clientes (id_sacado_sac) e idConta filtram na API. Para boletos de aluguel, use listar_cobrancas; para receitas avulsas, listar_receitas_avulsas.",
     outputShape: saidaFinanceiro(
       "Cobranças: id_recebimento_recb, id_sacado_sac, dt_vencimento_recb, vl_total_recb, fl_status_recb, link_2via.",
     ),
@@ -225,7 +225,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_plano_de_contas",
     title: "Listar plano de contas",
     description:
-      "Sem id, lista os planos de contas do financeiro (id_planoconta_plc e nome); com id, lista as contas de receita e despesa desse plano (código st_conta_cont e descrição). Vem numa só resposta, sem paginação. Para centros de custo, use listar_centros_custo; para o DRE já calculado, calcular_dre.",
+      "Sem id, lista os planos de contas; com id, as contas de receita e despesa do plano (st_conta_cont e descrição), numa só resposta. Centros de custo: listar_centros_custo; DRE pronto: calcular_dre.",
     outputShape: saidaFinanceiro(
       "Planos (id_planoconta_plc, st_nome_plc) ou contas (st_conta_cont, st_descricao_cont).",
     ),
@@ -238,7 +238,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_centros_custo",
     title: "Listar centros de custo",
     description:
-      "Lista os centros de custo gerenciais do financeiro numa só resposta, sem paginação: sem filtro vêm todos, pesquisa busca pelo nome e id devolve um só. Para as contas contábeis de receita e despesa, use listar_plano_de_contas.",
+      "Lista os centros de custo do financeiro numa só resposta; pesquisa filtra pelo nome e id devolve um só. Para contas contábeis, use listar_plano_de_contas.",
     outputShape: saidaFinanceiro("Centros de custo."),
     api: "financeiro",
     path: "/centrocustos",
@@ -252,7 +252,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_fornecedores",
     title: "Listar fornecedores",
     description:
-      "Lista os fornecedores do financeiro com as colunas principais; completo=true traz todas. id e pesquisa filtram na API antes da paginação; pesquisa usa campo:valor, com nome, fantasia, razao ou email (ex.: nome:Silva). O id_favorecido_fav é o mesmo de listar_contas_a_pagar. Não há total nem ordem garantida. Para inquilinos e proprietários, use listar_pessoas; para o que a imobiliária deve a eles, listar_contas_a_pagar.",
+      "Lista os fornecedores do financeiro com as colunas principais (50 por página por padrão), sem total nem ordem garantida; completo=true traz todas. id e pesquisa filtram na API antes da paginação, e pesquisa usa campo:valor (nome, fantasia, razao ou email), como nome:Silva. O id_favorecido_fav é o mesmo de listar_contas_a_pagar. Para inquilinos e proprietários, use listar_pessoas.",
     outputShape: saidaFinanceiro(
       "Fornecedores: id_favorecido_fav, st_nome_fav, st_fantasia_fav, st_telefone_fav, st_email_fav, id_forma_pag.",
     ),
@@ -289,7 +289,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_receitas_avulsas",
     title: "Listar receitas avulsas (composições)",
     description:
-      "Lista as receitas avulsas (composições) do financeiro, como taxas e serviços: produto, valor, mês, vencimento e status. clientes restringe aos id_sacado_sac (sem ele, todos); apenasForaDeCobranca=true deixa as que ainda não viraram cobrança. Sem total. Não serve para boletos: use listar_cobrancas_financeiro ou, de aluguel, listar_cobrancas.",
+      "Lista as receitas avulsas (composições), como taxas e serviços, sem total (50 por página por padrão). clientes restringe aos id_sacado_sac; apenasForaDeCobranca=true traz só as que ainda não viraram cobrança. Para boletos, use listar_cobrancas_financeiro ou, de aluguel, listar_cobrancas.",
     outputShape: saidaFinanceiro(
       "Composições: id_composicao_comp, id_sacado_sac, st_descricao_prd, st_valor_comp, st_mesano_comp, fl_status_comp.",
     ),
@@ -312,7 +312,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_notas_fiscais",
     title: "Listar notas fiscais",
     description:
-      "Lista as NFS-e pela data de emissão, sempre sem o XML. status separa emitidas de canceladas; clientes restringe aos id_sacado_sac de listar_clientes_financeiro (sem ele, todos). Só consulta: não emite nota, e não informa total. Para a cobrança ligada à nota, use listar_cobrancas_financeiro; para receitas ainda sem cobrança, listar_receitas_avulsas.",
+      "Lista as NFS-e pela data de emissão, sem o XML e sem total (50 por página por padrão). status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
     outputShape: saidaFinanceiro(
       "Notas: id_nota_not, st_numero_not, dt_emissao_not, vl_valor_not, fl_status_not, st_urlnfse_not, id_recebimento_recb.",
     ),
@@ -338,7 +338,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_formas_pagamento",
     title: "Listar formas de pagamento",
     description:
-      "Lista as formas de pagamento do financeiro (id_forma_pag e nome) numa só resposta, sem parâmetros. Use só para traduzir o id_forma_pag que aparece em listar_contas_a_pagar, listar_cobrancas_financeiro e listar_fornecedores.",
+      "Lista as formas de pagamento (id_forma_pag e nome), sem parâmetros. Use para traduzir o id_forma_pag de contas a pagar, cobranças e fornecedores.",
     outputShape: saidaFinanceiro("Formas: id_forma_pag e nome."),
     api: "financeiro",
     path: "/formasdepagamento",

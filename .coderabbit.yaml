@@ -78,7 +78,8 @@ reviews:
         dados sem passar por formatResult() ou que mude esse padrão. Nenhuma ferramenta
         recebe URL, caminho ou método HTTP do modelo, e IDs usados em caminhos são validados.
         Leitura só por GET; escrita só em módulos escrita/. Descrições de ferramentas são
-        curtas, em português, e dizem o que volta e quando usar.
+        concisas, em português e sem teto de frases: cada frase diz o que volta, quando
+        usar ou não, ou o comportamento.
     - path: "connectors/*/src/escrita/**"
       instructions: |
         Toda ferramenta que cria, altera ou envia dados gera prévia e só grava com

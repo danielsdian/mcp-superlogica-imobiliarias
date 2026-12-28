@@ -141,7 +141,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
       name: "calcular_dre",
       title: "Calcular DRE do período",
       description:
-        "Calcula o DRE de até 366 dias por plano de contas, com totais, resultado, margem e diagnóstico. regime=caixa (padrão) usa os liquidados, inclui o aluguel a repassar e aceita idConta; competencia usa cobranças e contas a pagar do período. nivel agrupa pelo nível do plano (2 junta em 2.1, 2.2); sem idPlano, vale o plano que mais casa. Não serve para saldo (consultar_saldo_caixa), evolução do caixa (calcular_fluxo_caixa) nem títulos avulsos.",
+        "Calcula o DRE de até 366 dias por plano de contas, com totais, resultado, margem e diagnóstico. regime=caixa (padrão) usa os lançamentos liquidados, inclui o aluguel a repassar e aceita idConta; regime=competencia usa cobranças e contas a pagar do período. nivel agrupa pelo nível do plano (2 reúne em 2.1, 2.2), e sem idPlano vale o plano que mais casa. Para saldo, use consultar_saldo_caixa; para a evolução do caixa, calcular_fluxo_caixa.",
       inputShape: {
         dataInicio: data("Início."),
         dataFim: data("Fim."),
@@ -225,7 +225,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
       name: "calcular_fluxo_caixa",
       title: "Fluxo de caixa do período",
       description:
-        "Calcula o fluxo de caixa realizado de um período de até 366 dias: entradas, saídas, transferências e saldos por mês, semana ou dia, total por conta e não liquidados à parte. Período maior, ou por dia acima de 93 dias, devolve erro. Por categoria: calcular_dre; lançamentos: consultar_extrato_caixa.",
+        "Calcula o fluxo de caixa realizado de até 366 dias: entradas, saídas, transferências e saldos por mês, semana ou dia (agruparPor), com os não liquidados à parte. Sem idConta, soma todas as contas e traz o total de cada uma em porBanco. Período maior, ou por dia acima de 93 dias, devolve erro. Para categorias, use calcular_dre; para os lançamentos, consultar_extrato_caixa.",
       inputShape: {
         dataInicio: data("Início."),
         dataFim: data("Fim."),

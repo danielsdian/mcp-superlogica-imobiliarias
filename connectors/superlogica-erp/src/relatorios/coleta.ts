@@ -53,8 +53,9 @@ export async function buscarPaginas(
 
 /** O /caixa soma os boletos do dia numa linha cuja conta vem em "conta_banco.id_conta_cb". */
 export function comIdConta(item: Registro): Registro {
-  const { "conta_banco.id_conta_cb": agrupada, ...resto } = item ?? {};
-  return agrupada === undefined ? item : { id_conta_cb: agrupada, ...resto };
+  if (item === null || typeof item !== "object") return item;
+  const { "conta_banco.id_conta_cb": agrupada, ...resto } = item;
+  return agrupada === undefined ? item : { ...resto, id_conta_cb: agrupada };
 }
 
 export async function buscarCaixa(

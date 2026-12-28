@@ -61,9 +61,8 @@ function encargosDoImovel(resposta: unknown, idImovel: unknown): unknown {
   const filtrada = filtrarPor(resposta, "id_imovel_imo", idImovel);
   if (tamanho(filtrada) > 0 || tamanho(resposta) === 0) return filtrada;
   const aviso = `Nenhum dos ${tamanho(resposta)} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
-  return Array.isArray(filtrada)
-    ? { data: filtrada, avisoPaginacao: aviso }
-    : { ...(filtrada as object), avisoPaginacao: aviso };
+  const envelope = Array.isArray(filtrada) ? { data: filtrada } : (filtrada as object);
+  return { ...envelope, avisoPaginacao: aviso };
 }
 
 const semAcento = (v: unknown) =>

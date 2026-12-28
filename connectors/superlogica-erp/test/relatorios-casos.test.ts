@@ -2,7 +2,7 @@
 // Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
 import { describe, expect, it, vi } from "vitest";
 import type { SuperlogicaClient } from "../src/client.js";
-import { buscarCaixa, type Coleta, ehLiquidado } from "../src/relatorios/coleta.js";
+import { buscarCaixa, type Coleta, comIdConta, ehLiquidado } from "../src/relatorios/coleta.js";
 import { diaDaEntrada } from "../src/relatorios/datas.js";
 import { apropriacoesDe, carregarPlano, contasDoPlano, montarDre } from "../src/relatorios/dre.js";
 import { relatorioTools } from "../src/relatorios/ferramentas.js";
@@ -40,6 +40,11 @@ describe("datas e coleta: bordas", () => {
 
   it("ehLiquidado sem status é falso", () => {
     expect(ehLiquidado({})).toBe(false);
+  });
+
+  it("comIdConta prefere a conta da linha somada e não quebra com item nulo", () => {
+    expect(comIdConta({ id_conta_cb: "0", "conta_banco.id_conta_cb": "2" })).toEqual({ id_conta_cb: "2" });
+    expect(comIdConta(null as never)).toBeNull();
   });
 
   it("buscarCaixa conta uma vez o lançamento repetido entre fatias, mesmo sem conta", async () => {

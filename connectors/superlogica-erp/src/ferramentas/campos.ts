@@ -60,7 +60,7 @@ export const LEGENDA_SITUACAO_MANUTENCAO =
   "1 Aberta, 2 Em Análise, 3 Aprovada, 4 Orçando, 5 Em Execução, 6 Concluída, 7 Enviado Terceiro";
 
 /** Campos de pagamento que nunca saem nas cobranças do financeiro, nem com completo=true. */
-export const CAMPOS_DE_PAGAMENTO = /token|cartao|publickey|privatekey|pix|qrcode/i;
+export const CAMPOS_DE_PAGAMENTO = /token|cartao|publickey|privatekey|accesskey|pix|qrcode/i;
 
 /** Colunas principais de uma cobrança do financeiro (cada uma tem 182 campos e cerca de 6,5 KB). */
 export const CAMPOS_PRINCIPAIS_COBRANCA_FINANCEIRO = [

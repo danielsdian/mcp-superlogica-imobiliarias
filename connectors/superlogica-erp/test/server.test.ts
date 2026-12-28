@@ -110,6 +110,68 @@ describe("servidor MCP", () => {
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get("id_imovel_imo")).toBe("42");
   });
 
+  it("listar_encargos_imovel deixa só os do imóvel, porque a API ignora o filtro", async () => {
+    const corpo = { status: "200", data: [{ id_imovel_imo: "7", id_encargos_imoe: "1" }, { id_imovel_imo: "42" }] };
+    const client = await connect(mockFetch(corpo));
+    const r = await client.callTool({ name: "listar_encargos_imovel", arguments: { idImovel: 42 } });
+    expect(r.structuredContent).toEqual({ status: "200", data: [{ id_imovel_imo: "42" }] });
+
+    const nenhum = await client.callTool({ name: "listar_encargos_imovel", arguments: { idImovel: 9 } });
+    expect(text(nenhum)).toContain("Nenhum dos 2 encargos que a API devolveu é deste imóvel");
+  });
+
+  it("listar_historico_contrato traz só o evento, sem contrato repetido nem permissões", async () => {
+    const corpo = {
+      status: "200",
+      data: [
+        {
+          id_historico_hco: "1",
+          st_texto_hco: "Suspenso.",
+          st_apelido_usu: "Fulano",
+          vl_aluguel_con: "1000.00",
+          st_nome_usu: "login@example.com",
+          "acesso[1000]": "1",
+        },
+      ],
+    };
+    const client = await connect(mockFetch(corpo));
+    const r = await client.callTool({ name: "listar_historico_contrato", arguments: { id: 1 } });
+    expect(r.structuredContent).toEqual({
+      status: "200",
+      data: [{ id_historico_hco: "1", st_texto_hco: "Suspenso.", st_apelido_usu: "Fulano" }],
+    });
+    expect(text(r)).not.toContain("login@example.com");
+  });
+
+  it("os totais por conta do fluxo e a conta dos boletos somados passam pela máscara", async () => {
+    const corpo = [
+      {
+        "conta_banco.id_conta_cb": "1",
+        id_contabanco_mov: "0",
+        fl_status_mov: "1",
+        vl_valor_mov: "50.00",
+        dt_liquidacao_mov: "11/05/2026",
+      },
+      {
+        id_conta_cb: "1",
+        id_contabanco_mov: "8",
+        st_descricao_cb: "Banco de teste",
+        fl_status_mov: "1",
+        vl_valor_mov: "-20.00",
+        dt_liquidacao_mov: "11/06/2026",
+      },
+    ];
+    const client = await connect(mockFetch(corpo));
+    const periodo = { dataInicio: "01/11/2026", dataFim: "30/11/2026" };
+    const fluxo = await client.callTool({ name: "calcular_fluxo_caixa", arguments: periodo });
+    expect((fluxo.structuredContent as { porBanco: unknown }).porBanco).toEqual([
+      expect.objectContaining({ idConta: "1", nome: "Banco de teste", entradas: 50, saidas: 20 }),
+    ]);
+
+    const extrato = await client.callTool({ name: "consultar_extrato_caixa", arguments: periodo });
+    expect((extrato.structuredContent as { itens: unknown[] }).itens[0]).toMatchObject({ id_conta_cb: "1" });
+  });
+
   it("listar_despesas_contrato valida datas", async () => {
     const fetch = mockFetch([]);
     const client = await connect(fetch);

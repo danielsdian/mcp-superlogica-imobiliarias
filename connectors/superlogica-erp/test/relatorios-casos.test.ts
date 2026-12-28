@@ -23,7 +23,7 @@ interface Resultado {
   despesas: { total: number };
   diagnostico: { lancamentos?: number; camposDeUmLancamentoSemCategoria?: string[] };
   observacoes: string[];
-  porConta: unknown[];
+  porBanco: unknown[];
 }
 
 function ferramenta(client: SuperlogicaClient, nome: string) {
@@ -170,7 +170,7 @@ describe("calcular_fluxo_caixa: sem saldo anterior", () => {
     ]);
     const json = await ferramenta(client, "calcular_fluxo_caixa")({ dataInicio: "2026-11-01", dataFim: "2026-11-30" });
     expect(json.observacoes).toContain("A API não trouxe o saldo anterior: os saldos finais não foram calculados.");
-    expect(json.porConta).toEqual([expect.objectContaining({ entradas: 40 })]);
+    expect(json.porBanco).toEqual([expect.objectContaining({ entradas: 40 })]);
   });
 
   it("calcularFluxoCaixa agrupa por conta desconhecida quando falta id_conta_cb", () => {
@@ -178,6 +178,6 @@ describe("calcular_fluxo_caixa: sem saldo anterior", () => {
       [{ id_contabanco_mov: "1", fl_status_mov: "1", vl_valor_mov: "-10", dt_liquidacao_mov: "11/02/2026" }],
       { inicio: "2026-11-01", fim: "2026-11-30", agrupamento: "mes", saldoInicial: 100 },
     );
-    expect(fluxo.porConta).toHaveLength(1);
+    expect(fluxo.porBanco).toHaveLength(1);
   });
 });

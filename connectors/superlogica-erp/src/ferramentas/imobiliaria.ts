@@ -41,6 +41,31 @@ function vistoriasDoImovel(data: unknown, idImovel: unknown): unknown {
   );
 }
 
+const CAMPOS_DO_EVENTO = [
+  "id_historico_hco",
+  "id_contrato_con",
+  "dt_historico_hco",
+  "st_texto_hco",
+  "fl_manual_hco",
+  "id_usuario_usu",
+  "st_apelido_usu",
+] as const;
+
+const tamanho = (resposta: unknown): number => {
+  const lista = Array.isArray(resposta) ? resposta : (resposta as { data?: unknown } | null)?.data;
+  return Array.isArray(lista) ? lista.length : 0;
+};
+
+/** A API ignora id_imovel_imo em /imoveis/encargos (conferido em 28/12/2026). */
+function encargosDoImovel(resposta: unknown, idImovel: unknown): unknown {
+  const filtrada = filtrarPor(resposta, "id_imovel_imo", idImovel);
+  if (tamanho(filtrada) > 0 || tamanho(resposta) === 0) return filtrada;
+  const aviso = `Nenhum dos ${tamanho(resposta)} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
+  return Array.isArray(filtrada)
+    ? { data: filtrada, avisoPaginacao: aviso }
+    : { ...(filtrada as object), avisoPaginacao: aviso };
+}
+
 const semAcento = (v: unknown) =>
   String(v ?? "")
     .normalize("NFD")
@@ -153,9 +178,11 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     title: "Histórico de um contrato",
     description:
       "Lista os eventos registrados num contrato (reajustes, observações e alterações), todos numa resposta, sem paginação e sem ordem garantida. id é o id_contrato_con de listar_contratos. Os dados atuais do contrato vêm de listar_contratos com esse id.",
-    outputShape: saidaImobiliaria("Eventos do contrato."),
+    outputShape: saidaImobiliaria("Eventos: data, texto e autor."),
     path: "/contratos/historico",
     inputShape: { id: id("ID do contrato.") },
+    // A API repete o contrato inteiro e as permissões do usuário em cada evento.
+    transform: (data) => selecionarCampos(data, CAMPOS_DO_EVENTO),
   },
   {
     name: "listar_imoveis",
@@ -196,11 +223,12 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_encargos_imovel",
     title: "Listar encargos de um imóvel",
     description:
-      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta e sem paginação. idImovel é o id_imovel_imo de listar_imoveis. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU da imobiliária, use listar_lancamentos_iptu.",
+      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta e sem paginação. idImovel é o id_imovel_imo de listar_imoveis. O conector filtra pelo idImovel, que a API ignora. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU da imobiliária, use listar_lancamentos_iptu.",
     outputShape: saidaImobiliaria("Encargos do imóvel."),
     path: "/imoveis/encargos",
     inputShape: { idImovel: id("ID do imóvel.") },
     toQuery: (a) => ({ id_imovel_imo: a.idImovel as number }),
+    transform: (data, a) => encargosDoImovel(data, a.idImovel),
   },
   {
     name: "listar_lancamentos_iptu",

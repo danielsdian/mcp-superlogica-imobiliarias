@@ -51,6 +51,12 @@ export async function buscarPaginas(
   return todos;
 }
 
+/** O /caixa soma os boletos do dia numa linha cuja conta vem em "conta_banco.id_conta_cb". */
+export function comIdConta(item: Registro): Registro {
+  const { "conta_banco.id_conta_cb": agrupada, ...resto } = item ?? {};
+  return agrupada === undefined ? item : { id_conta_cb: agrupada, ...resto };
+}
+
 export async function buscarCaixa(
   client: SuperlogicaClient,
   inicio: Dia,
@@ -71,7 +77,7 @@ export async function buscarCaixa(
         ...extra,
       }),
     );
-    for (const item of itens) {
+    for (const item of itens.map(comIdConta)) {
       if (ehSaldoAnterior(item)) {
         if (i === 0 && item.saldo !== undefined) saldoInicial = valorNumerico(item.saldo);
         continue;

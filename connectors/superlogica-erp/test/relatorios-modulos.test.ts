@@ -241,7 +241,7 @@ describe("calcularFluxoCaixa: bordas", () => {
       { inicio: "2026-11-01", fim: "2026-11-30", agrupamento: "dia" },
     );
     expect(r.totais).toMatchObject({ entradas: 0, saidas: 0, transferencias: 0, liquido: 0 });
-    expect(r.porConta.map((c) => c.idConta)).toEqual(["2", "10"]);
+    expect(r.porBanco.map((c) => c.idConta)).toEqual(["2", "10"]);
   });
 });
 

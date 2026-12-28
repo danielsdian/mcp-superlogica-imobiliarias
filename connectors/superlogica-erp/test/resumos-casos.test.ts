@@ -135,3 +135,32 @@ describe("consultar_situacao_imovel", () => {
     expect(f.cobrancasPendentes).toEqual({ total: 0 });
   });
 });
+
+describe("listagem que o conector não lê", () => {
+  const rotas = (cobrancas: unknown) =>
+    routeFetch([
+      [/\/imoveis\?/, embrulhar([{ id_imovel_imo: "183", st_identificador_imo: "AP0038" }])],
+      [/\/contratos\?/, embrulhar([{ id_contrato_con: "1", id_imovel_imo: "183" }])],
+      [/\/cobrancas\?/, cobrancas],
+    ]);
+  const pendentes = async (cobrancas: unknown) =>
+    (await chamar(rotas(cobrancas), "consultar_situacao_imovel", { id: 183 })).cobrancasPendentes;
+
+  it.each([
+    ["registros num objeto", { status: "200", data: { "1": { id_recebimento_recb: "1" } } }],
+    ["listas dentro da lista", { status: "200", data: [[{ id_recebimento_recb: "1" }]] }],
+    ["erro no corpo sem data", { status: "500", msg: "falhou" }],
+    ["texto no lugar do envelope", "indisponível"],
+  ])("%s: avisa em vez de dizer zero cobranças", async (_caso, resposta) => {
+    const r = await pendentes(resposta);
+    expect(r.total).toBeUndefined();
+    expect(r.erro).toMatch(/\/cobrancas num formato que o conector não lê/);
+  });
+
+  it.each([
+    ["sem data", { status: "200" }],
+    ["data vazia", { status: "200", data: [] }],
+  ])("resposta 2xx %s continua sendo zero", async (_caso, resposta) => {
+    expect(await pendentes(resposta)).toEqual({ total: 0 });
+  });
+});

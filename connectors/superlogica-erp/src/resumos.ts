@@ -164,7 +164,23 @@ function resumoManutencoes(todas: Registro[], max: number) {
   };
 }
 
-/** Todos os registros de uma listagem. Falha em vez de resumir uma lista pela metade. */
+const ehRegistro = (v: unknown) => v !== null && typeof v === "object" && !Array.isArray(v);
+const semNada = (v: unknown) =>
+  v === undefined || v === null || v === "" || (typeof v === "object" && Object.keys(v).length === 0);
+
+/**
+ * Só dá para contar uma lista de registros, ou uma resposta 2xx sem registros. Qualquer outro formato
+ * (visto em /cobrancas) vira erro: lido como lista vazia, o resumo diria zero com boleto em atraso.
+ */
+function legivel(resposta: unknown): boolean {
+  if (Array.isArray(resposta)) return resposta.every(ehRegistro);
+  if (!ehRegistro(resposta)) return false;
+  const { status, data } = resposta as { status?: unknown; data?: unknown };
+  if (Array.isArray(data)) return data.every(ehRegistro);
+  return String(status ?? "").startsWith("2") && semNada(data);
+}
+
+/** Todos os registros de uma listagem. Falha em vez de resumir uma lista pela metade ou ilegível. */
 async function todos(
   client: SuperlogicaClient,
   rota: ReadOnlyPath,
@@ -178,6 +194,10 @@ async function todos(
   });
   const aviso = (resposta as { avisoPaginacao?: string } | null)?.avisoPaginacao;
   if (aviso) throw new Error(aviso);
+  if (!legivel(resposta))
+    throw new Error(
+      `A API respondeu ${rota} num formato que o conector não lê: não dá para afirmar que não há registros. Confira no ERP.`,
+    );
   return lista(resposta);
 }
 

@@ -181,7 +181,11 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
         const dre = montarDre(fonte.lancamentos, plano.contas, nivel);
 
         const semCategoria = fonte.lancamentos.find((l) => l.apropriacoes.every((ap) => !ap.codigo));
-        const observacoes = [...coleta.avisos];
+        const observacoes = [
+          ...coleta.avisos,
+          "Diferente do demonstrativo 111A do ERP: o aluguel e os encargos repassados entram nas receitas e despesas " +
+            "(o ERP os separa em transitórias). Compare só o resultado.",
+        ];
         if (dre.contagem.lancamentos > 0 && dre.contagem.comCategoria === 0) {
           observacoes.push(
             "Nenhum lançamento veio com categoria do plano de contas: o DRE mostra só o total de entradas e saídas. " +

@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import {
+  CAMPOS_DE_PAGAMENTO,
   CAMPOS_PRINCIPAIS_MANUTENCAO,
   CAMPOS_PRINCIPAIS_PESSOA,
   LEGENDA_SITUACAO_MANUTENCAO,
@@ -22,6 +23,7 @@ import {
   paginarLocalmente,
   pagination,
   principais,
+  removerCampos,
   SAIDA_PAGINADA_LOCAL,
   type SuperlogicaToolSpec,
   saidaImobiliaria,
@@ -222,7 +224,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_encargos_imovel",
     title: "Listar encargos de um imóvel",
     description:
-      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta e sem paginação. idImovel é o id_imovel_imo de listar_imoveis. O conector filtra pelo idImovel, que a API ignora. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU da imobiliária, use listar_lancamentos_iptu.",
+      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta e sem paginação. idImovel é o id_imovel_imo de listar_imoveis. A API ignora idImovel: o conector filtra. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU da imobiliária, use listar_lancamentos_iptu.",
     outputShape: saidaImobiliaria("Encargos do imóvel."),
     path: "/imoveis/encargos",
     inputShape: { idImovel: id("ID do imóvel.") },
@@ -391,11 +393,14 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_cobrancas",
     title: "Listar cobranças (boletos) de aluguel",
     description:
-      "Lista os boletos de aluguel emitidos aos inquilinos, cada um com a composição aninhada (aluguel e encargos), sem total. O período é o vencimento; idCliente (id_sacado_sac) traz todas as cobranças dele, de qualquer contrato. Prefira itensPorPagina pequeno. Liquidação no financeiro: listar_cobrancas_financeiro; atrasos de hoje: listar_inadimplencia.",
+      "Lista os boletos de aluguel dos inquilinos, com a composição, sem total. O período é o vencimento (sem datas nem idContrato, mês atual); idCliente (id_sacado_sac) traz todas as cobranças dele, de qualquer contrato. Prefira itensPorPagina pequeno. Liquidação no financeiro: listar_cobrancas_financeiro; atrasos de hoje: listar_inadimplencia.",
     outputShape: saidaImobiliaria("Boletos, cada um com a composição aninhada."),
     path: "/cobrancas",
     inputShape: {
-      status: z.enum(["pendentes", "liquidadas", "canceladas", "todos"]).optional().describe("Padrão: pendentes."),
+      status: z
+        .enum(["pendentes", "liquidadas", "canceladas", "todos"])
+        .optional()
+        .describe("Sem ele, vêm liquidados também."),
       dataInicio: date("Vencimento de.").optional(),
       dataFim: date("Vencimento até.").optional(),
       idContrato: id("ID do contrato.").optional(),
@@ -419,6 +424,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
       apenasColunasPrincipais: principais(a),
       ...paginaImobiliaria(a),
     }),
+    transform: (data) => removerCampos(data, CAMPOS_DE_PAGAMENTO),
   },
   PESSOAS,
   {

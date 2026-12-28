@@ -170,7 +170,7 @@ const semNada = (v: unknown) =>
 
 /**
  * Só dá para contar uma lista de registros, ou uma resposta 2xx sem registros. Qualquer outro formato
- * (visto em /cobrancas) vira erro: lido como lista vazia, o resumo diria zero com boleto em atraso.
+ * vira erro: lido como lista vazia, o resumo diria zero com boleto em atraso.
  */
 function legivel(resposta: unknown): boolean {
   if (Array.isArray(resposta)) return resposta.every(ehRegistro);

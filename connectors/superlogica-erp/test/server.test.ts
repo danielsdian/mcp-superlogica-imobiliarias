@@ -219,6 +219,13 @@ describe("servidor MCP", () => {
 });
 
 describe("ferramentas financeiras", () => {
+  it("listar_cobrancas abre a lista dupla e nunca devolve token, cartão ou Pix", async () => {
+    const boleto = { id_recebimento_recb: "1", nm_cartao_sac: "4111", st_pixqrcode_recb: "abc" };
+    const client = await connect(mockFetch({ status: "200", data: [[boleto]] }));
+    const r = await client.callTool({ name: "listar_cobrancas", arguments: {} });
+    expect(r.structuredContent).toEqual({ status: "200", data: [{ id_recebimento_recb: "1" }] });
+  });
+
   it("listar_cobrancas filtra por contrato e cliente na API Imobiliárias", async () => {
     const fetch = mockFetch([]);
     const client = await connect(fetch);

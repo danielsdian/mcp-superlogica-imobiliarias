@@ -148,7 +148,7 @@ describe("listagem que o conector não lê", () => {
 
   it.each([
     ["registros num objeto", { status: "200", data: { "1": { id_recebimento_recb: "1" } } }],
-    ["listas dentro da lista", { status: "200", data: [[{ id_recebimento_recb: "1" }]] }],
+    ["duas listas dentro da lista", { status: "200", data: [[{ id_recebimento_recb: "1" }], []] }],
     ["erro no corpo sem data", { status: "500", msg: "falhou" }],
     ["erro no corpo com data vazia", { status: "500", data: [] }],
     ["texto no lugar do envelope", "indisponível"],
@@ -158,9 +158,15 @@ describe("listagem que o conector não lê", () => {
     expect(r.erro).toMatch(/\/cobrancas num formato que o conector não lê/);
   });
 
+  it("lê os boletos que a API devolve numa lista dentro da lista", async () => {
+    const r = await pendentes({ status: "200", data: [[{ id_recebimento_recb: "1" }]] });
+    expect(r).toMatchObject({ total: 1, itens: [{ id_recebimento_recb: "1" }] });
+  });
+
   it.each([
     ["sem data", { status: "200" }],
     ["data vazia", { status: "200", data: [] }],
+    ["lista interna vazia", { status: "200", data: [[]] }],
   ])("resposta 2xx %s continua sendo zero", async (_caso, resposta) => {
     expect(await pendentes(resposta)).toEqual({ total: 0 });
   });

@@ -3,7 +3,12 @@
 /** Ferramentas da API Superlógica Imobiliárias. */
 
 import { z } from "zod";
-import { CAMPOS_PRINCIPAIS_MANUTENCAO, CAMPOS_PRINCIPAIS_PESSOA } from "./campos.js";
+import {
+  CAMPOS_PRINCIPAIS_MANUTENCAO,
+  CAMPOS_PRINCIPAIS_PESSOA,
+  LEGENDA_SITUACAO_MANUTENCAO,
+  SITUACOES_MANUTENCAO,
+} from "./campos.js";
 import {
   colunasPrincipais,
   completo,
@@ -35,6 +40,37 @@ function vistoriasDoImovel(data: unknown, idImovel: unknown): unknown {
     }),
   );
 }
+
+const semAcento = (v: unknown) =>
+  String(v ?? "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+
+/**
+ * A API ignora fl_tipo_vis e devolve o tipo como número não documentado: o nome vem no fim de
+ * pesquisa_vistoria ("AP0038/1 - Entrada").
+ */
+function vistoriasDoTipo(data: unknown, tipo: unknown): unknown {
+  if (tipo === undefined) return data;
+  const prefixo = tipo === "periodica" ? "periodic" : String(tipo);
+  return naLista(data, (lista) =>
+    lista.filter((v) => {
+      const r = v as Record<string, unknown> | null;
+      const nomes = [
+        r?.fl_tipo_vis,
+        String(r?.pesquisa_vistoria ?? "")
+          .split(" - ")
+          .pop(),
+      ];
+      return nomes.some((nome) => semAcento(nome).startsWith(prefixo));
+    }),
+  );
+}
+
+/** Filtros que a API das vistorias ignora e o conector aplica sobre todas as páginas. */
+const filtraVistorias = (a: Record<string, unknown>) =>
+  a.idImovel !== undefined || a.idContrato !== undefined || a.tipo !== undefined;
 
 /** Rotas de cadastro de pessoas: mesmos filtros (ID, busca textual e paginação). */
 type PessoaPath = "/pessoas" | "/proprietarios" | "/locatarios" | "/fiadores" | "/corretores";
@@ -179,31 +215,29 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_manutencoes",
     title: "Listar manutenções",
     description:
-      "Lista chamados de manutenção com descrição, categoria, prioridade, situação, datas e imóvel. O conector pede à API só a primeira página, com até 500 chamados; id, idImovel, idContrato e status vão à API, e o conector confere os três primeiros de novo na resposta. Depois divide em páginas de 20 por padrão, com total e totalDePaginas. Para eventos, prestadores e orçamentos de um chamado, use detalhar_manutencao; para vistorias, listar_vistorias.",
+      "Lista chamados de manutenção. O conector lê todas as páginas, filtra por id, imóvel, contrato e status e pagina (20, com total). Eventos, prestadores e orçamentos: detalhar_manutencao; vistorias: listar_vistorias.",
     path: "/manutencoes",
     outputShape: SAIDA_PAGINADA_LOCAL,
     inputShape: {
       id: id("ID da manutenção.").optional(),
       idImovel: id("ID do imóvel.").optional(),
       idContrato: id("ID do contrato.").optional(),
-      status: z.string().min(1).max(50).optional().describe("Status da manutenção."),
+      status: z
+        .enum(Object.keys(SITUACOES_MANUTENCAO) as [string, ...string[]])
+        .optional()
+        .describe(`${LEGENDA_SITUACAO_MANUTENCAO}; negativos: reprovada ou cancelada.`),
       completo: z.boolean().optional().describe("Todos os campos (padrão: só os principais)."),
       pagina: z.number().int().min(1).optional().describe("Página (desde 1)."),
       itensPorPagina: z.number().int().min(1).max(100).optional().describe("Itens por página (padrão: 20)."),
     },
-    // Sempre a primeira página da API, com o máximo de itens: a paginação é feita no conector.
-    toQuery: (a) => ({
-      id: a.id as number | undefined,
-      id_imovel_imo: a.idImovel as number | undefined,
-      id_contrato_con: a.idContrato as number | undefined,
-      comStatus: a.status as string | undefined,
-      pagina: 1,
-      itensPorPagina: 500,
-    }),
+    // A API ignora os filtros de imóvel, contrato e status: tudo é filtrado e paginado no conector.
+    toQuery: (a) => ({ id: a.id as number | undefined }),
+    todasPaginas: () => ({ idCampo: "id_manutencao_man" }),
     transform: (data, a) => {
       let out = filtrarPor(data, "id_manutencao_man", a.id);
       out = filtrarPor(out, "id_imovel_imo", a.idImovel);
       out = filtrarPor(out, "id_contrato_con", a.idContrato);
+      out = filtrarPor(out, "fl_situacao_man", a.status);
       if (a.completo !== true) out = selecionarCampos(out, CAMPOS_PRINCIPAIS_MANUTENCAO);
       return paginarLocalmente(out, a, 20);
     },
@@ -212,28 +246,26 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_vistorias",
     title: "Listar vistorias",
     description:
-      "Lista vistorias de entrada, saída ou periódicas, sem ordem garantida. Sem idImovel, pagina e itensPorPagina vão à API, sem total. Com idImovel, o conector busca até 500 vistorias, filtra pelo imóvel (a API não filtra) e pagina (padrão 20, com total e totalDePaginas). Histórico ou modelos: detalhar_vistoria.",
+      "Lista vistorias. Com idImovel, idContrato ou tipo, o conector lê todas as páginas, filtra e pagina (20, com total). Sem id, a API não trouxe finalizadas nos testes. fl_status_vis: 0 aguardando liberação, 1 pendente, 2 finalizada, 3 sincronizada, 4 pendente finalização, 5 recebendo dados, -1 excluída, -2 invalidada.",
     outputShape: saidaImobiliariaOuPaginada(
       "Vistorias: id_vistoria_vis, id_imovel_vis, dt_vistoria_vis, fl_tipo_vis, fl_status_vis.",
     ),
     path: "/vistorias",
     inputShape: {
       id: id("ID da vistoria.").optional(),
-      idImovel: id("ID do imóvel (filtrado no conector).").optional(),
+      idImovel: id("ID do imóvel.").optional(),
       idContrato: id("ID do contrato.").optional(),
       tipo: z.enum(["entrada", "saida", "periodica"]).optional().describe("Tipo de vistoria."),
       ...pagination,
     },
-    // A API ignora o filtro de imóvel: com idImovel, busca a primeira página com o máximo de itens,
-    // filtra e pagina no conector (como em listar_manutencoes).
-    toQuery: (a) => ({
-      id: a.id as number | undefined,
-      id_contrato_con: a.idContrato as number | undefined,
-      fl_tipo_vis: a.tipo as string | undefined,
-      ...(a.idImovel === undefined ? paginaImobiliaria(a) : { pagina: 1, itensPorPagina: 500 }),
-    }),
-    transform: (data, a) =>
-      a.idImovel === undefined ? data : paginarLocalmente(vistoriasDoImovel(data, a.idImovel), a, 20),
+    toQuery: (a) => ({ id: a.id as number | undefined, ...(filtraVistorias(a) ? {} : paginaImobiliaria(a)) }),
+    todasPaginas: (a) => (filtraVistorias(a) ? { idCampo: "id_vistoria_vis" } : undefined),
+    transform: (data, a) => {
+      if (!filtraVistorias(a)) return data;
+      let out = a.idImovel === undefined ? data : vistoriasDoImovel(data, a.idImovel);
+      out = filtrarPor(out, "id_contrato_con", a.idContrato);
+      return paginarLocalmente(vistoriasDoTipo(out, a.tipo), a, 20);
+    },
   },
   {
     name: "detalhar_manutencao",
@@ -245,7 +277,8 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     inputShape: {
       dado: z.enum(["historico", "fornecedores", "orcamentos"]).describe("O que consultar."),
       idManutencao: id("ID da manutenção.").optional(),
-      ...pagination,
+      pagina: pagination.pagina,
+      itensPorPagina: z.number().int().min(1).max(500).optional().describe("Itens por página (padrão: 50)."),
     },
     pathFor: (a) =>
       a.dado === "fornecedores"
@@ -278,8 +311,8 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_contrato",
     title: "Listar despesas de contrato",
     description:
-      "Lista despesas lançadas em contratos de locação, sem total nem ordem garantida. idContrato (id_contrato_con de listar_contratos), id e o período dataInicio e dataFim (DD/MM/AAAA ou AAAA-MM-DD) vão à API como na spec, que não diz qual data o período usa nem o que vem sem filtro: passe ao menos idContrato ou um período. Imóveis desocupados: listar_despesas_imoveis_vagos; contas da imobiliária a fornecedores: listar_contas_a_pagar.",
-    outputShape: saidaImobiliaria("Despesas dos contratos."),
+      "Lista despesas de contratos de locação. Com idContrato, o conector lê todas as páginas, filtra e pagina (50, com total). Nos testes, a API ignorou o período e só trouxe recentes. Imóveis vagos: listar_despesas_imoveis_vagos; fornecedores: listar_contas_a_pagar.",
+    outputShape: saidaImobiliariaOuPaginada("Despesas dos contratos."),
     path: "/despesas",
     inputShape: {
       id: id("ID da despesa.").optional(),
@@ -293,29 +326,35 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
       id_contrato_con: a.idContrato as number | undefined,
       dtInicio: toSuperlogicaDate(a.dataInicio),
       dtFim: toSuperlogicaDate(a.dataFim),
-      ...paginaImobiliaria(a),
+      ...(a.idContrato === undefined ? paginaImobiliaria(a) : {}),
     }),
+    // A API ignora id_contrato_con. Esta rota aceitou 200 por página no teste, daí os 100.
+    todasPaginas: (a) => (a.idContrato === undefined ? undefined : { idCampo: "id_despesa", itensPorPagina: 100 }),
+    transform: (data, a) =>
+      a.idContrato === undefined ? data : paginarLocalmente(filtrarPor(data, "id_contrato_con", a.idContrato), a, 50),
   },
   {
     name: "listar_despesas_imoveis_vagos",
     title: "Listar despesas de imóveis vagos",
     description:
-      "Lista despesas lançadas em imóveis desocupados, sem total. idImovel (de listar_imoveis), id, o período e a página vão juntos à API. Com detalhado=true, a consulta usa outra rota, que traz mais campos por lançamento e não aceita id. Os nomes de proprietários vêm ocultos. Para despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista despesas lançadas em imóveis desocupados, sem total. idImovel, id, período (competência) e página vão à API. Com detalhado=true, a consulta usa outra rota, que traz mais campos por lançamento e não aceita id. Os nomes de proprietários vêm ocultos. Para despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliaria("Despesas dos imóveis vagos."),
     path: "/imoveisdespesa",
     pathFor: (a) => (a.detalhado === true ? "/imoveisdespesa/listar" : "/imoveisdespesa"),
     inputShape: {
       id: id("ID da despesa (ignorado com detalhado).").optional(),
       idImovel: id("ID do imóvel.").optional(),
-      dataInicio: date("Início.").optional(),
-      dataFim: date("Fim.").optional(),
+      dataInicio: date("Competência de.").optional(),
+      dataFim: date("Competência até.").optional(),
       detalhado: z.boolean().optional().describe("Mais campos por lançamento."),
       ...pagination,
     },
-    transform: (data) => ocultarCampos(data, /^nome_proprietario(credito|debito)/),
+    transform: (data, a) =>
+      ocultarCampos(filtrarPor(data, "id_imovel_imo", a.idImovel), /^nome_proprietario(credito|debito)/),
+    // Os nomes em snake_case são ignorados por esta rota: valem os mesmos de listar_repasses.
     toQuery: (a) => ({
-      id: a.detalhado === true ? undefined : (a.id as number | undefined),
-      id_imovel_imo: a.idImovel as number | undefined,
+      idLancamento: a.detalhado === true ? undefined : (a.id as number | undefined),
+      ID_IMOVEL_IMO: a.idImovel as number | undefined,
       dtInicio: toSuperlogicaDate(a.dataInicio),
       dtFim: toSuperlogicaDate(a.dataFim),
       ...paginaImobiliaria(a),
@@ -359,7 +398,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_repasses",
     title: "Listar repasses aos proprietários",
     description:
-      "Lista lançamentos de repasse aos proprietários (aluguel, descontos e créditos), sem total e sem ordem garantida. id_repasse_rep preenchido indica item já repassado, e fl_status_imod 0 é pendente e 2 é faturado. O período pode não filtrar, e nomes de proprietários vêm ocultos. Não serve para boletos do inquilino: para eles, use listar_cobrancas.",
+      "Lista lançamentos de repasse aos proprietários (aluguel, descontos e créditos), sem total e sem ordem garantida. id_repasse_rep preenchido indica item já repassado, e fl_status_imod 0 é pendente e 2 é faturado. O período é a competência, e nomes de proprietários vêm ocultos. Não serve para boletos do inquilino: para eles, use listar_cobrancas.",
     outputShape: saidaImobiliaria(
       "Lançamentos: id_imovel_imo, id_repasse_rep, fl_status_imod, id_proprietariocredito_imod, id_proprietariodebito_imod.",
     ),
@@ -377,8 +416,8 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
         .max(50)
         .optional()
         .describe("Proprietários de imóveis sem contrato."),
-      dataInicio: date("Início (efeito não confirmado).").optional(),
-      dataFim: date("Fim (efeito não confirmado).").optional(),
+      dataInicio: date("Competência de.").optional(),
+      dataFim: date("Competência até.").optional(),
       pagina: z.number().int().min(1).optional().describe("Página (desde 1)."),
       itensPorPagina: z.number().int().min(1).max(100).optional().describe("Itens por página."),
     },

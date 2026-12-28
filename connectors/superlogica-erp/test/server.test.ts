@@ -205,27 +205,84 @@ describe("ferramentas financeiras", () => {
     expect(recusa.isError).toBe(true);
   });
 
-  it("listar_vistorias com idImovel busca 500, filtra pelo imóvel e pagina no conector", async () => {
-    const vistorias = [
-      ...Array.from({ length: 25 }, (_, i) => ({ id_vistoria_vis: String(i + 1), id_imovel_vis: "183" })),
-      { id_vistoria_vis: "90", id_imovel_vis: "322" },
-      { id_vistoria_vis: "91", id_imovel_imo: "183" },
-    ];
-    const fetch = mockFetch({ status: "200", session: "abc", data: vistorias });
+  it("listar_vistorias com idImovel lê as páginas de 50, filtra pelo imóvel e pagina no conector", async () => {
+    const vistoria = (i: number, imovel = "183", tipo = "Entrada") => ({
+      id_vistoria_vis: String(i),
+      id_imovel_vis: imovel,
+      fl_tipo_vis: "1",
+      pesquisa_vistoria: `AP0038/1 - ${tipo}`,
+    });
+    const primeira = Array.from({ length: 50 }, (_, i) => vistoria(i + 1, i < 25 ? "183" : "322"));
+    const fetch = mockFetch({});
+    fetch.mockImplementation(async (url: string) => {
+      const pagina = new URL(url).searchParams.get("pagina");
+      const data = pagina === "1" ? primeira : [vistoria(91), vistoria(92, "183", "Saída")];
+      return new Response(JSON.stringify({ status: "200", session: "abc", data }));
+    });
     const r = await (await connect(fetch)).callTool({
       name: "listar_vistorias",
       arguments: { idImovel: 183, tipo: "entrada", pagina: 2 },
     });
+    expect(fetch.mock.calls.map((c) => new URL(c[0]).searchParams.get("pagina"))).toEqual(["1", "2"]);
     const url = new URL(fetch.mock.calls[0][0]);
     expect(url.searchParams.get("id_imovel_imo")).toBeNull();
-    expect(url.searchParams.get("fl_tipo_vis")).toBe("entrada");
-    expect(url.searchParams.get("pagina")).toBe("1");
-    expect(url.searchParams.get("itensPorPagina")).toBe("500");
+    expect(url.searchParams.get("fl_tipo_vis")).toBeNull();
+    expect(url.searchParams.get("itensPorPagina")).toBe("50");
     expect(r.isError).toBeFalsy();
     const sc = r.structuredContent as { data: { total: number; totalDePaginas: number; itens: unknown[] } };
     expect(sc.data).toMatchObject({ total: 26, pagina: 2, itensPorPagina: 20, totalDePaginas: 2 });
     expect(sc.data.itens).toHaveLength(6);
     expect(JSON.stringify(sc)).not.toContain('"322"');
+    expect(JSON.stringify(sc)).not.toContain("Saída");
+  });
+
+  it.each([
+    ["saida", "2"],
+    ["periodica", "3"],
+  ])("listar_vistorias filtra tipo=%s pelo nome, porque a API ignora o filtro", async (tipo, esperado) => {
+    const data = [
+      { id_vistoria_vis: "1", pesquisa_vistoria: "CA0001/1 - Entrada", id_contrato_con: "7" },
+      { id_vistoria_vis: "2", pesquisa_vistoria: "CA0001/1 - Saída", id_contrato_con: "7" },
+      { id_vistoria_vis: "3", pesquisa_vistoria: "CA0001/1 - Periódica", id_contrato_con: "7" },
+    ];
+    const r = await (await connect(mockFetch({ status: "200", data }))).callTool({
+      name: "listar_vistorias",
+      arguments: { tipo, idContrato: 7 },
+    });
+    expect(r.structuredContent).toMatchObject({ data: { total: 1, itens: [{ id_vistoria_vis: esperado }] } });
+  });
+
+  it("listar_despesas_contrato filtra pelo contrato no conector, porque a API ignora o filtro", async () => {
+    const data = [
+      { id_despesa: "1_IMOD", id_contrato_con: "4" },
+      { id_despesa: "2_IMOD", id_contrato_con: "873" },
+    ];
+    const fetch = mockFetch({ status: "200", data });
+    const r = await (await connect(fetch)).callTool({
+      name: "listar_despesas_contrato",
+      arguments: { idContrato: 873 },
+    });
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.get("itensPorPagina")).toBe("100");
+    expect(r.structuredContent).toMatchObject({ data: { total: 1, itens: [{ id_despesa: "2_IMOD" }] } });
+  });
+
+  it("listar_despesas_imoveis_vagos usa os nomes de filtro que a rota respeita", async () => {
+    const fetch = mockFetch({
+      status: "200",
+      data: [
+        { id_lancamento_imod: "1", id_imovel_imo: "183" },
+        { id_lancamento_imod: "2", id_imovel_imo: "159" },
+      ],
+    });
+    const r = await (await connect(fetch)).callTool({
+      name: "listar_despesas_imoveis_vagos",
+      arguments: { idImovel: 183, id: 1 },
+    });
+    const url = new URL(fetch.mock.calls[0][0]);
+    expect(url.searchParams.get("ID_IMOVEL_IMO")).toBe("183");
+    expect(url.searchParams.get("idLancamento")).toBe("1");
+    expect(url.searchParams.get("id_imovel_imo")).toBeNull();
+    expect(JSON.stringify(r.structuredContent)).not.toContain("159");
   });
 
   it("listar_vistorias sem idImovel repassa a paginação e devolve a lista da API", async () => {
@@ -692,17 +749,32 @@ describe("listar_manutencoes", () => {
     detalhes_formatado: "<span>html</span>",
   });
 
-  it("pede sempre a página 1 com muitos itens e pagina no conector", async () => {
+  it("para na página incompleta e pagina no conector", async () => {
     const fetch = mockFetch({ status: "200", data: Array.from({ length: 45 }, (_, i) => chamado(i + 1)) });
     const client = await connect(fetch);
     const r = JSON.parse(text(await client.callTool({ name: "listar_manutencoes", arguments: { pagina: 3 } })));
 
     const url = new URL(fetch.mock.calls[0][0]);
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(url.searchParams.get("pagina")).toBe("1");
-    expect(url.searchParams.get("itensPorPagina")).toBe("500");
+    expect(url.searchParams.get("itensPorPagina")).toBe("50");
     expect(r.data).toMatchObject({ total: 45, pagina: 3, itensPorPagina: 20, totalDePaginas: 3 });
     expect(r.data.itens).toHaveLength(5);
     expect(r.data.itens[0]).toEqual({ id_manutencao_man: "41", id_imovel_imo: "183", st_descricao_man: "Chamado 41" });
+  });
+
+  it("filtra por status no conector, sem repassar filtros que a API ignora", async () => {
+    const fetch = mockFetch({
+      status: "200",
+      data: [chamado(1), { ...chamado(2), fl_situacao_man: "6" }, { ...chamado(3), fl_situacao_man: "-4" }],
+    });
+    const client = await connect(fetch);
+    const r = JSON.parse(text(await client.callTool({ name: "listar_manutencoes", arguments: { status: "6" } })));
+
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.get("comStatus")).toBeNull();
+    expect(r.data.itens.map((m: { id_manutencao_man: string }) => m.id_manutencao_man)).toEqual(["2"]);
+    const recusa = await client.callTool({ name: "listar_manutencoes", arguments: { status: "aberta" } });
+    expect(recusa.isError).toBe(true);
   });
 
   it("filtra por imóvel no conector, porque a API ignora o filtro, e traz tudo com completo=true", async () => {

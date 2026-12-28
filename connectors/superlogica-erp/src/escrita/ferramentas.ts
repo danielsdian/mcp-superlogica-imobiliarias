@@ -18,7 +18,8 @@
 import type { ToolAnnotations, ToolDefinition } from "@mcp-imobiliarias/core/tool.js";
 import { z } from "zod";
 import type { SuperlogicaClient } from "../client.js";
-import { toSuperlogicaDate } from "../tools.js";
+import { buscarTodasPaginas } from "../paginas.js";
+import { LEGENDA_SITUACAO_MANUTENCAO, toSuperlogicaDate } from "../tools.js";
 import { Auditoria, resumirCorpo } from "./auditoria.js";
 import { CATALOGO, type OperacaoCatalogo } from "./catalogo.js";
 import type { CorpoEscrita, MetodoEscrita, SuperlogicaEscritaClient, ValorEscrita } from "./cliente.js";
@@ -122,7 +123,10 @@ function lista(data: unknown): unknown[] {
 
 /** Lê o chamado atual. A rota ignora o filtro de ID, então filtra aqui (como listar_manutencoes). */
 async function lerManutencao(leitura: SuperlogicaClient, idManutencao: number): Promise<Record<string, unknown>> {
-  const resposta = await leitura.get("/manutencoes", { id: idManutencao, pagina: 1, itensPorPagina: 500 });
+  const resposta = await buscarTodasPaginas(
+    (pagina, itensPorPagina) => leitura.get("/manutencoes", { id: idManutencao, pagina, itensPorPagina }),
+    { idCampo: "id_manutencao_man" },
+  );
   const achado = lista(resposta).find(
     (m) =>
       m !== null &&
@@ -168,7 +172,7 @@ const OPERACOES: OperacaoSpec[] = [
         9,
       ).optional(),
       prioridade: codigo("Código da prioridade (fl_prioridade_man), ex.: 1 a 3.", 9).optional(),
-      situacao: codigo("Código da situação (fl_situacao_man).", 20).optional(),
+      situacao: codigo(`${LEGENDA_SITUACAO_MANUTENCAO}.`, 20).optional(),
       categoria: z.number().int().positive().max(9999).optional().describe("Código da categoria (fl_categoria_man)."),
       dataCriacao: data("Data de abertura do chamado (padrão da API: hoje).").optional(),
       previsaoEntrega: data("Previsão de conclusão.").optional(),
@@ -208,7 +212,7 @@ const OPERACOES: OperacaoSpec[] = [
         1000,
       ).optional(),
       prioridade: codigo("Novo código de prioridade (fl_prioridade_man).", 9).optional(),
-      situacao: codigo("Novo código de situação (fl_situacao_man).", 20).optional(),
+      situacao: codigo(`Nova: ${LEGENDA_SITUACAO_MANUTENCAO}.`, 20).optional(),
       categoria: z
         .number()
         .int()

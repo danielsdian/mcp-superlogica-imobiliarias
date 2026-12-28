@@ -16,11 +16,11 @@ Servidor MCP **somente leitura por padrão** (com [escrita opcional e desligada]
 | `listar_cidades_bairros` | Cidades ou bairros com imóveis (`tipo`) | `GET /imoveis/cidades`, `/imoveis/bairros` |
 | `listar_encargos_imovel` | Encargos (IPTU, condomínio etc.) de um imóvel | `GET /imoveis/encargos` |
 | `listar_lancamentos_iptu` | Lançamentos de IPTU | `GET /imoveis/lancamentosiptu` |
-| `listar_manutencoes` | Chamados de manutenção, com colunas principais por padrão (filtrados e paginados pelo conector, 20 por página) | `GET /manutencoes` |
+| `listar_manutencoes` | Chamados de manutenção, com colunas principais por padrão (o conector lê todas as páginas e filtra por `id`, imóvel, contrato e `status`; 20 por página) | `GET /manutencoes` |
 | `detalhar_manutencao` | Histórico, fornecedores ou orçamentos das manutenções (filtrados pelo ID no conector) | `GET /manutencoes/historico`, `/fornecedores`, `/orcamentos` |
-| `listar_vistorias` | Vistorias de entrada, saída ou periódicas (com `idImovel`, filtradas e paginadas pelo conector, 20 por página) | `GET /vistorias` |
+| `listar_vistorias` | Vistorias de entrada, saída ou periódicas (com `idImovel`, `idContrato` ou `tipo`, lidas em todas as páginas, filtradas e paginadas pelo conector, 20 por página) | `GET /vistorias` |
 | `detalhar_vistoria` | Histórico ou modelos das vistorias | `GET /vistorias/historico`, `/modelos` |
-| `listar_despesas_contrato` | Despesas de contratos por período | `GET /despesas` |
+| `listar_despesas_contrato` | Despesas de contratos (com `idContrato`, filtradas pelo conector) | `GET /despesas` |
 | `listar_despesas_imoveis_vagos` | Despesas de imóveis desocupados; `detalhado: true` usa a listagem com mais campos | `GET /imoveisdespesa`, `/imoveisdespesa/listar` |
 | `listar_cobrancas` | Cobranças de aluguel por status, período, contrato ou cliente | `GET /cobrancas` |
 | `listar_repasses` | Lançamentos de repasse aos proprietários: o que falta repassar (`apenasNaoRepassados`), por status, imóvel, contrato ou lançamento | `GET /imoveisdespesa` |
@@ -34,7 +34,7 @@ Juntam várias consultas numa resposta só, para as perguntas do dia a dia. Cada
 | `consultar_situacao_imovel` | Pelo código (ex.: `AP0038`) ou ID: imóvel e proprietários, contrato ativo com inquilinos, cobranças pendentes do contrato, repasses não feitos, as 5 manutenções mais recentes e a última vistoria | `GET /imoveis`, `/contratos`, `/cobrancas`, `/imoveisdespesa`, `/manutencoes`, `/vistorias` |
 | `consultar_situacao_pessoa` | Pelo nome, CPF/CNPJ ou ID: contatos, contratos como inquilino e como proprietário, imóveis, cobranças pendentes e repasses não feitos. Se o nome achar várias pessoas, lista as candidatas | `GET /pessoas`, `/contratos`, `/imoveis`, `/cobrancas`, `/imoveisdespesa` |
 
-- **Manutenções:** o significado de `fl_situacao_man` não está documentado. Na API real, `6` é o código da grande maioria e parece ser "concluída", então o resumo traz as mais recentes (sem as desativadas) e, à parte, as **provavelmente em aberto** (situação diferente de 6), com essa ressalva na resposta.
+- **Manutenções:** `fl_situacao_man` vai de 1 (Aberta) a 7 (Enviado Terceiro), e os negativos são reprovada ou cancelada (suporte da Superlógica, 28/12/2026). O resumo traz as mais recentes (sem as desativadas) e, à parte, as **em aberto** (todas menos 6, Concluída, e as negativas).
 - **Links do ERP:** imóvel, contrato e pessoa vêm com `link_erp`, a tela correspondente no Superlógica. O link só abre para quem está logado. O conector monta o link sem chamar a API.
 - **CPF/CNPJ:** o documento informado em `consultar_situacao_pessoa` só serve para a busca e nunca volta na resposta.
 
@@ -96,8 +96,11 @@ Rotas da [especificação oficial no SwaggerHub](https://portal.swaggerhub.com/a
 
 ### Dicas de uso
 
-- **Repasses:** `id_repasse_rep` preenchido indica item já repassado; `fl_status_imod` 0 é pendente e 2 é faturado. Os filtros foram conferidos com a API real, menos o período (`dataInicio`/`dataFim`), cujo efeito ainda não foi confirmado. Os nomes de proprietários de crédito e débito e o documento do pagador vêm ocultos; use o ID com `listar_pessoas`.
+- **Repasses:** `id_repasse_rep` preenchido indica item já repassado; `fl_status_imod` 0 é pendente e 2 é faturado. Os filtros foram conferidos com a API real, e o período (`dataInicio`/`dataFim`) é a competência. Os nomes de proprietários de crédito e débito e o documento do pagador vêm ocultos; use o ID com `listar_pessoas`.
 - **Código do imóvel:** o código usado na imobiliária (ex.: `AP0038`) é o campo `st_identificador_imo`. Para achar um imóvel pelo código, use `listar_imoveis` com `pesquisa`.
+- **Paginação do ERP:** a API Imobiliárias não informa o total e corta `itensPorPagina` entre 50 e 100, conforme a rota. Onde o conector filtra ou soma, ele lê todas as páginas; nas demais listagens, avance `pagina` até vir uma página vazia.
+- **Vistorias:** nos testes com a API real, a listagem sem `id` não trouxe as finalizadas; elas vêm pelo `id` (que aparece em `detalhar_vistoria`).
+- **Despesas de contrato:** nos testes, a API ignorou `dataInicio` e `dataFim` e devolveu só lançamentos recentes; confira `competencia` e `vencimento`.
 - **Respostas grandes:** cada contrato tem mais de 160 campos. Por padrão, `listar_contratos` não traz os dados embutidos de proprietários, inquilinos e imóveis (peça com `incluirProprietarios`, `incluirInquilinos` ou `incluirImoveis`), e cabem cerca de 10 contratos por resposta. O conector também remove campos vazios e envia JSON compacto.
 - **Extrato do caixa:** a API devolve o período inteiro de uma vez (um mês pode ter mais de 500 lançamentos), então o conector pagina a resposta (`pagina`, `itensPorPagina`, padrão 100).
 - **Despesas da imobiliária:** prefira `listar_contas_a_pagar`, que a API pagina. O extrato do caixa filtrado por categoria (`contasCategorias`) ignora a paginação e passa de 700 KB num mês.

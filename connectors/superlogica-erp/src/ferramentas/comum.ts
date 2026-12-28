@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import type { FinanceiroPath, QueryParams, ReadOnlyPath } from "../client.js";
+import type { OpcoesPaginas } from "../paginas.js";
 
 export const id = (desc: string) => z.number().int().positive().describe(desc);
 export const date = (desc: string) =>
@@ -35,7 +36,7 @@ export function toSuperlogicaDate(value: unknown): string | undefined {
   return value;
 }
 
-/** Paginação: padrão das APIs Superlógica, mas não descrita na spec v1.0.0. */
+/** Paginação: padrão das APIs Superlógica, mas não descrita na spec v1.0.0. A API corta em 50 a 100. */
 export const pagination = {
   pagina: z.number().int().min(1).optional().describe("Página (desde 1)."),
   itensPorPagina: z.number().int().min(1).max(500).optional().describe("Itens por página."),
@@ -152,6 +153,8 @@ export type SuperlogicaToolSpec = {
   outputShape?: z.ZodRawShape;
   /** Converte os argumentos validados nos parâmetros de query da API. */
   toQuery?: (args: Record<string, unknown>) => QueryParams;
+  /** Quando devolve opções, o conector busca todas as páginas antes do transform (filtros locais). */
+  todasPaginas?: (args: Record<string, unknown>) => OpcoesPaginas | undefined;
   /** Pós-processamento da resposta (ex.: paginação local quando a API ignora itensPorPagina). */
   transform?: (data: unknown, args: Record<string, unknown>) => unknown;
   /** Escolhe entre rotas fixas conforme os argumentos (ex.: histórico, fornecedores ou orçamentos). */

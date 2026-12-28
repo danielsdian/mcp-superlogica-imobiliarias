@@ -150,6 +150,7 @@ describe("listagem que o conector não lê", () => {
     ["registros num objeto", { status: "200", data: { "1": { id_recebimento_recb: "1" } } }],
     ["listas dentro da lista", { status: "200", data: [[{ id_recebimento_recb: "1" }]] }],
     ["erro no corpo sem data", { status: "500", msg: "falhou" }],
+    ["erro no corpo com data vazia", { status: "500", data: [] }],
     ["texto no lugar do envelope", "indisponível"],
   ])("%s: avisa em vez de dizer zero cobranças", async (_caso, resposta) => {
     const r = await pendentes(resposta);

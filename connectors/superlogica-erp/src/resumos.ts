@@ -176,8 +176,8 @@ function legivel(resposta: unknown): boolean {
   if (Array.isArray(resposta)) return resposta.every(ehRegistro);
   if (!ehRegistro(resposta)) return false;
   const { status, data } = resposta as { status?: unknown; data?: unknown };
-  if (Array.isArray(data)) return data.every(ehRegistro);
-  return String(status ?? "").startsWith("2") && semNada(data);
+  if (!String(status ?? "").startsWith("2")) return false;
+  return Array.isArray(data) ? data.every(ehRegistro) : semNada(data);
 }
 
 /** Todos os registros de uma listagem. Falha em vez de resumir uma lista pela metade ou ilegível. */

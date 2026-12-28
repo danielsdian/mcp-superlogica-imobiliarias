@@ -77,9 +77,11 @@ export async function lerVistorias(
   meses: Array<[Dia, Dia]>,
 ): Promise<{ vistorias: Registro[]; aviso?: string }> {
   const cheios = new Set<string>();
-  const porId = new Map<string, Registro>();
+  // Registro sem id entra por ele mesmo, para não sumir na deduplicação.
+  const porId = new Map<unknown, Registro>();
   for (const status of CONSULTAS) {
-    for (const v of await lerSituacao(client, status, meses, cheios)) porId.set(String(v.id_vistoria_vis), v);
+    for (const v of await lerSituacao(client, status, meses, cheios))
+      porId.set(v.id_vistoria_vis ? String(v.id_vistoria_vis) : v, v);
   }
   const vistorias = [...porId.values()].sort((a, b) => diaDaVistoria(b).localeCompare(diaDaVistoria(a)));
   if (cheios.size === 0) return { vistorias };

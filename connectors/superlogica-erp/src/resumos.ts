@@ -238,9 +238,10 @@ async function ultimaVistoria(client: SuperlogicaClient, idImovel: string | numb
     const fim = somarMeses(hoje, ano === 0 ? 2 : -12 * ano);
     const meses = mesesDoPeriodo(somarMeses(hoje, -12 * (ano + 1) + 1), fim, hoje);
     const { vistorias, aviso } = await lerVistorias(client, meses);
-    if (aviso) throw new Error(aviso);
     const doImovel = vistorias.find((v) => mesmo(v.id_imovel_vis ?? v.id_imovel_imo, idImovel));
-    if (doImovel) return campos(doImovel, CAMPOS_VISTORIA);
+    // Com a lista cortada, a achada segue valendo, com o aviso: pode haver outra mais recente.
+    if (doImovel) return { ...campos(doImovel, CAMPOS_VISTORIA), ...(aviso ? { aviso } : {}) };
+    if (aviso) throw new Error(aviso);
   }
   return `nenhuma vistoria nos últimos ${ANOS_DE_VISTORIAS} anos`;
 }

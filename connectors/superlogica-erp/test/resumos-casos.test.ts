@@ -90,6 +90,29 @@ describe("consultar_situacao_imovel", () => {
     });
   });
 
+  it("com um mês no teto de vistorias, devolve a do imóvel com aviso, ou erro se ela não apareceu", async () => {
+    const cheia = Array.from({ length: 50 }, (_, i) => ({
+      id_vistoria_vis: String(i + 1),
+      id_imovel_vis: i === 0 ? "183" : "900",
+      dt_vistoria_vis: "01/02/2026",
+    }));
+    const rotas = (vistorias: unknown[]) =>
+      routeFetch([
+        [/\/imoveis\?/, embrulhar([IMOVEL])],
+        [/\/contratos\?/, embrulhar([])],
+        [/\/imoveisdespesa\?/, embrulhar([])],
+        [/\/manutencoes\?/, embrulhar([])],
+        [/\/vistorias\?/, embrulhar(vistorias)],
+      ]);
+    const achou = await chamar(rotas(cheia), "consultar_situacao_imovel", { id: 183 });
+    expect(achou.ultimaVistoria).toMatchObject({
+      id_vistoria_vis: "1",
+      aviso: expect.stringContaining("atingidos em"),
+    });
+    const nao = await chamar(rotas(cheia.slice(1).concat(cheia[1])), "consultar_situacao_imovel", { id: 183 });
+    expect(nao.ultimaVistoria).toEqual({ erro: expect.stringContaining("Lista incompleta") });
+  });
+
   it("vários contratos ativos, vistoria pelo id_imovel_imo e manutenção sem situação", async () => {
     const fetch = routeFetch([
       [/\/imoveis\?/, embrulhar([IMOVEL])],

@@ -342,6 +342,13 @@ describe("ferramentas financeiras", () => {
     expect(JSON.stringify(sc)).toContain("atingidos em 10/2026");
   });
 
+  it("listar_vistorias não junta registros sem id", async () => {
+    const semId = (dia: string) => ({ dt_vistoria_vis: dia, id_imovel_vis: "183" });
+    const fetch = vistoriasPor((status) => (status === null ? [semId("11/01/2026"), semId("11/02/2026")] : []));
+    const r = await (await connect(fetch)).callTool({ name: "listar_vistorias", arguments: {} });
+    expect(r.structuredContent).toMatchObject({ data: { total: 2 } });
+  });
+
   it("listar_vistorias com id consulta só a vistoria pedida", async () => {
     const fetch = mockFetch({ status: "200", data: [{ id_vistoria_vis: "300", id_imovel_vis: "183" }] });
     const r = await (await connect(fetch)).callTool({ name: "listar_vistorias", arguments: { id: 300 } });

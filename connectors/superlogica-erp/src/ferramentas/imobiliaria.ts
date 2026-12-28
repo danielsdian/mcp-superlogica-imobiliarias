@@ -192,7 +192,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_imoveis",
     title: "Listar imóveis",
     description:
-      "Lista os imóveis da carteira com o cadastro completo, sem total nem ordem: avance pagina até vir vazia. pesquisa busca por endereço ou código (ex.: AP0038), e id, status e proprietarios também filtram. Para um imóvel com contrato e pendências, use consultar_situacao_imovel; para os encargos, listar_encargos_imovel.",
+      "Lista os imóveis da carteira com o cadastro completo, sem total nem ordem: avance pagina até vir vazia. pesquisa busca por endereço ou código (ex.: AP0038), e id, status e proprietarios (id_pessoa_pes de listar_pessoas) também filtram. Para um imóvel com contrato e pendências, use consultar_situacao_imovel; para os encargos, listar_encargos_imovel.",
     outputShape: saidaImobiliaria(
       "Imóveis: id_imovel_imo, st_identificador_imo, endereço, vl_aluguel_imo, fl_status_imo, proprietarios_beneficiarios e o resto do cadastro.",
     ),
@@ -247,7 +247,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_manutencoes",
     title: "Listar manutenções",
     description:
-      "Lista chamados de manutenção (20 por página, com total); use para achar os de um imóvel ou contrato. A API não filtra por imóvel, contrato nem status: o conector lê tudo a cada chamada e filtra. Eventos, prestadores e orçamentos de um chamado: detalhar_manutencao; vistorias: listar_vistorias.",
+      "Lista chamados de manutenção (20 por página por padrão, com total), só com os campos principais (completo=true traz todos); use para achar os de um imóvel ou contrato. A API não filtra por imóvel, contrato nem status: o conector lê tudo a cada chamada e filtra. Eventos, prestadores e orçamentos de um chamado: detalhar_manutencao; vistorias: listar_vistorias.",
     path: "/manutencoes",
     outputShape: SAIDA_PAGINADA_LOCAL,
     inputShape: {
@@ -278,7 +278,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_vistorias",
     title: "Listar vistorias",
     description:
-      "Lista vistorias pendentes e finalizadas, recentes primeiro, em páginas de 20 com total. O período conta por mês (padrão: 12 meses atrás a 2 à frente; máximo de 120), e avisoPaginacao avisa quando um mês não veio inteiro. Use para achar vistorias por imóvel, contrato ou tipo; para eventos ou modelos, use detalhar_vistoria; para chamados, listar_manutencoes.",
+      "Lista vistorias pendentes e finalizadas, recentes primeiro, com total e 20 por página por padrão. O período conta por mês (padrão: 12 meses atrás a 2 à frente; máximo de 120), e avisoPaginacao avisa quando um mês não veio inteiro. Use para achar vistorias por imóvel, contrato ou tipo; para eventos ou modelos, use detalhar_vistoria; para chamados, listar_manutencoes.",
     outputShape: saidaImobiliariaOuPaginada(
       "Vistorias: id_vistoria_vis, id_imovel_vis, dt_vistoria_vis, fl_tipo_vis, fl_status_vis (0 aguardando liberação, 1 pendente, 2 finalizada, 3 sincronizada, 4 pendente finalização, 5 recebendo, -1 excluída, -2 invalidada).",
     ),
@@ -316,7 +316,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_manutencao",
     title: "Detalhes de manutenções",
     description:
-      "Consulta os eventos, os prestadores ou os orçamentos das manutenções, conforme dado (historico, fornecedores ou orcamentos). Com idManutencao, de listar_manutencoes, vêm só os daquele chamado; sem ele, os de todos. O resultado vem em páginas de 50, com total e totalDePaginas. Os dados gerais do chamado ficam em listar_manutencoes, e as vistorias, em detalhar_vistoria.",
+      "Consulta os eventos, os prestadores ou os orçamentos das manutenções, conforme dado (historico, fornecedores ou orcamentos). Com idManutencao, de listar_manutencoes, vêm só os daquele chamado; sem ele, os de todos. O resultado tem total e totalDePaginas, com 50 por página por padrão. Os dados gerais do chamado ficam em listar_manutencoes, e as vistorias, em detalhar_vistoria.",
     path: "/manutencoes/historico",
     outputShape: SAIDA_PAGINADA_LOCAL,
     inputShape: {
@@ -356,7 +356,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_contrato",
     title: "Listar despesas de contrato",
     description:
-      "Lista despesas lançadas em contratos de locação; use id para uma despesa e idContrato para as de um contrato, que o conector lê por inteiro e pagina (50, com total). Sem idContrato, a página vem da API. Nos testes, a API ignorou o período. Para imóveis vagos, use listar_despesas_imoveis_vagos; para contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista despesas lançadas em contratos de locação; use id para uma despesa e idContrato para as de um contrato, que o conector lê por inteiro e pagina (padrão 50, com total). Sem idContrato, a página vem da API. Nos testes, a API ignorou o período. Para imóveis vagos, use listar_despesas_imoveis_vagos; para contas da própria imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliariaOuPaginada("Despesas dos contratos."),
     path: "/despesas",
     inputShape: {

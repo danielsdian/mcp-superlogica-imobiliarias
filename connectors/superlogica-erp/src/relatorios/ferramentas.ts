@@ -225,7 +225,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
       name: "calcular_fluxo_caixa",
       title: "Fluxo de caixa do período",
       description:
-        "Calcula o fluxo de caixa realizado de até 366 dias: entradas, saídas, transferências e saldos por mês, semana ou dia (agruparPor), com os não liquidados à parte. Sem idConta, soma todas as contas e traz o total de cada uma em porBanco. A resposta vem inteira; período maior, ou por dia acima de 93 dias, devolve erro. Para categorias, use calcular_dre; para os lançamentos, consultar_extrato_caixa.",
+        "Calcula o fluxo de caixa realizado de até 366 dias: entradas, saídas, transferências e saldos por mês, semana ou dia (agruparPor), com os não liquidados à parte. Sem idConta, soma todas as contas e traz o total de cada uma em porBanco. Período maior, ou por dia acima de 93 dias, devolve erro. Para categorias, use calcular_dre; para os lançamentos, consultar_extrato_caixa.",
       inputShape: {
         dataInicio: data("Início."),
         dataFim: data("Fim."),

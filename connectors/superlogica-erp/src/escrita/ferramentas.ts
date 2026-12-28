@@ -133,7 +133,10 @@ async function lerManutencao(leitura: SuperlogicaClient, idManutencao: number): 
       typeof m === "object" &&
       String((m as Record<string, unknown>).id_manutencao_man) === String(idManutencao),
   );
-  if (!achado) throw new Error(`Manutenção ${idManutencao} não encontrada. Confira o ID com listar_manutencoes.`);
+  if (!achado) {
+    const aviso = (resposta as { avisoPaginacao?: string } | null)?.avisoPaginacao;
+    throw new Error(aviso ?? `Manutenção ${idManutencao} não encontrada. Confira o ID com listar_manutencoes.`);
+  }
   return achado as Record<string, unknown>;
 }
 

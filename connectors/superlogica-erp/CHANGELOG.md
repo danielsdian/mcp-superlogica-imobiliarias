@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.19.2](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.1...superlogica-erp-v0.19.2) (2026-12-28)
+
+
+### Corrigido
+
+* **erp:** melhorar descrições das ferramentas (TDQS) ([#280](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/280)) ([5716735](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/5716735abdce125ea4cd81ba72c1809b94c8300b73c61e8d96be7c4c3cd841a0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.13.0 to 0.13.1
+
 ## [0.19.1](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.0...superlogica-erp-v0.19.1) (2026-12-28)
 
 

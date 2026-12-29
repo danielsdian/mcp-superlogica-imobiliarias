@@ -153,6 +153,10 @@ O que derrubou a nota:
   `detalhar_vistoria` caiu de 5 para 4 (ERP 0.1.2). A ferramenta citada nem existia e a versão com
   ela tinha tirado 4,6: o Glama não confere os nomes, então confira antes de publicar.
 
+Na releitura do ERP 0.1.20 e do WhatsApp 0.12.4, os descontos de Conciseness citaram parágrafo único
+com frases ligadas por ";", parágrafo que mistura regra de parâmetro com instrução de entrega e frase
+longa demais. No ERP, o extrato tirou 3 em Parameters porque a descrição quase só repetia o esquema.
+
 O que subiu a nota:
 
 - **Dizer o resultado de cada modo de chamada:** `listar_despesas_contrato` tinha 2,5 na 0.1.0 e 3,6
@@ -180,7 +184,8 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
   Os conectores com 4, 5 e 8 ferramentas tiraram 5.
 - **Completeness:** o comentário cita a superfície só de leitura, sem criar, alterar ou excluir.
 - A nota pode variar sem mudança nas ferramentas: de 28 para 29/12, com os mesmos 33 nomes, Naming
-  foi de 5 para 4 e Tool Count de 3 para 2.
+  foi de 5 para 4 e Tool Count de 3 para 2. No ERP 0.1.20, ainda com os mesmos nomes, Tool Count
+  voltou a 3 e Disambiguation caiu de 4 para 3.
 
 ### Observado sobre a releitura
 
@@ -220,3 +225,4 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 | 2026-12-29 | Google Contatos | 3.0.3 | 4,8 | 4,7 | A 4,8 | 5 / 5 / 5 / 4 | 7 |
 | 2026-12-29 | Scaza | 3.0.3 | 4,6 | 4,4 | A 4,5 | 4 / 5 / 5 / 4 | 13 |
 | 2026-12-29 | WhatsApp | 0.12.4 | 4,9 | 4,8 | A 4,8 | 4 / 5 / 5 / 4 | 11 |
+| 2026-12-29 | Superlógica ERP | Glama 0.1.20 (erp 0.19.5) | 4,7 | 4,4 | A 4,2 | 3 / 4 / 3 / 3 | 61 |

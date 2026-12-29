@@ -289,6 +289,13 @@ describe("VEX (OpenVEX)", () => {
     const cfg = JSON.parse(ler("release-please-config.json"));
     expect(cfg.draft).toBe(true);
     expect(cfg["force-tag-creation"]).toBe(true);
+    // Tag do ERP sem prefixo (vX.Y.Z), que o Glama usa como número. Os três campos andam juntos: só
+    // com include-component-in-tag=false o release-please deixa de criar a release de um PR só do ERP.
+    expect(cfg.packages["connectors/superlogica-erp"]).toMatchObject({
+      component: "",
+      "package-name": "",
+      "include-component-in-tag": false,
+    });
   });
 });
 

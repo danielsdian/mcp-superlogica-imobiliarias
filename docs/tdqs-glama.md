@@ -193,7 +193,8 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
   hora, e a opção Auto-Release. A página pública mostra "Scored <data e hora>", que precisa ser
   posterior à publicação da release.
 - A numeração do Glama pode não ser a da tag: no ERP, `superlogica-erp-v0.19.4` apareceu como 0.1.19.
-  Nos outros três, o número é o da tag.
+  Nos outros três, o número é o da tag. Depois da 0.19.6, a tag do ERP passa a ser `vX.Y.Z`, para o
+  Glama usar o mesmo número (inferido: ele só aproveita tags sem prefixo).
 - A demora varia: em 29/12, no primeiro levantamento (~04:50 UTC), só o ERP tinha a release nova. A
   página pública dos outros três marcou depois "Scored" às 05:00 (WhatsApp) e 05:10 UTC (Google Contatos
   e Scaza). Se a release não estiver lá, anote isso e releia depois, sem comparar a nota antiga.

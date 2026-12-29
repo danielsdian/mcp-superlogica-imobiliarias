@@ -3,7 +3,7 @@ name: Releases
 # Versionamento por conector com o release-please (modo monorepo):
 #   1. A cada push na main, mantém aberto um PR de release com as próximas versões
 #      (calculadas pelos Conventional Commits) e os CHANGELOGs de cada conector.
-#   2. Ao fazer merge desse PR, cria as tags (ex.: superlogica-erp-v0.5.0) e as
+#   2. Ao fazer merge desse PR, cria as tags (ex.: v0.20.0 no conector, core-v0.14.0 no núcleo) e as
 #      releases no GitHub, publica as imagens com as tags de versão e `latest` e
 #      anexa a extensão .mcpb do Claude Desktop às releases, com VEX (OpenVEX), SBOM (CycloneDX),
 #      SHA256SUMS.txt e proveniência SLSA Build Level 3. O núcleo (packages/core) sai no npm como

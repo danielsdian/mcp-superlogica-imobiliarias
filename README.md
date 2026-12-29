@@ -139,7 +139,7 @@ gh attestation verify superlogica-erp-<versão>.mcpb --repo danielsdian/mcp-supe
   --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/release-mcpb.yml
 ```
 
-`--signer-workflow` garante que o arquivo foi gerado pelo workflow de build deste repositório, e não por outro workflow qualquer do mesmo repo. O `.tgz` do núcleo (release `core-vX.Y.Z`) usa `release-core.yml`. A proveniência (SLSA Build Level 3) também vai na release, como `<tag>.intoto.jsonl`, para conferir sem consultar a API de atestados do GitHub (`--bundle superlogica-erp-v<versão>.intoto.jsonl`).
+`--signer-workflow` garante que o arquivo foi gerado pelo workflow de build deste repositório, e não por outro workflow qualquer do mesmo repo. O `.tgz` do núcleo (release `core-vX.Y.Z`) usa `release-core.yml`. A proveniência (SLSA Build Level 3) também vai na release, como `<tag>.intoto.jsonl`, para conferir sem consultar a API de atestados do GitHub (`--bundle v<versão>.intoto.jsonl`; até a 0.19.6, `superlogica-erp-v<versão>.intoto.jsonl`).
 
 As releases que trazem `<tag>.sigstore.json` são anteriores a essa forma de assinar: use `release.yml` como `--signer-workflow` e o `.sigstore.json` como `--bundle`; o `.intoto.jsonl` delas é do [slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator) e se confere com o [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) (`--source-uri github.com/danielsdian/mcp-superlogica-imobiliarias --source-branch main`). Nas releases de até `2026-12-18`, o pacote Sigstore está em `<tag>.intoto.jsonl`.
 

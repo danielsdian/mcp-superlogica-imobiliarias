@@ -556,7 +556,7 @@ describe("financeiro ampliado", () => {
       expect(body).not.toContain(segredo);
     }
     expect(body).not.toContain(CPF);
-    expect(body).toContain("https://exemplo.test/2via");
+    expect(body).toContain('"link_2via":"https://exemplo.test/2via"');
   });
 
   it("envia sempre a página 1 por padrão, porque sem ela a API devolve tudo", async () => {

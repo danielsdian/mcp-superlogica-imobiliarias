@@ -99,10 +99,11 @@ resumo da ferramenta não basta: o motivo de cada nota só aparece no comentári
 Em 29/12/2026 foram lidos os 300 comentários das 50 ferramentas dos quatro conectores, 202 deles com
 nota 5. A tabela é dessa leitura.
 
-Na tarde do mesmo dia, depois das correções, os 300 comentários das releases ERP 0.1.21, WhatsApp
-0.12.5, Scaza 3.0.4 e Google Contatos 3.0.4 foram relidos (a ferramenta com média 5,0 não foi aberta:
-as seis notas são 5). Ficaram 82 abaixo de 5. Ferramentas com 5 em cada dimensão: Purpose 50, Usage
-Guidelines 49, Completeness 49, Conciseness 36, Behavior 30 e Parameters 4.
+Na tarde do mesmo dia, depois das correções, foram relidos 294 dos 300 comentários das releases ERP
+0.1.21, WhatsApp 0.12.5, Scaza 3.0.4 e Google Contatos 3.0.4. A ferramenta com média 5,0 não foi
+aberta, e as seis notas dela contam como 5. Ficaram 82 abaixo de 5. Ferramentas com 5 em cada
+dimensão: Purpose 50, Usage Guidelines 49, Completeness 49, Conciseness 36, Behavior 30 e
+Parameters 4.
 
 | Dimensão | Ferramentas com 5 | O que os comentários com 5 citam | O que os comentários abaixo de 5 citam |
 | --- | --- | --- | --- |

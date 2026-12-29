@@ -9,7 +9,7 @@ Objetivo: saber, com dados de 10 PRs, quais revisores por IA acham erro real no 
 | CodeRabbit | [`.coderabbit.yaml`](../.coderabbit.yaml) |
 | Gitar | [`.gitar/`](../.gitar/) |
 | cubic | [`cubic.yaml`](../cubic.yaml) |
-| Sourcery | Painel do Sourcery (não lê arquivo de configuração do repositório) e `AGENTS.md` |
+| Sourcery | Painel do Sourcery (não lê arquivo de configuração do repositório) e os arquivos de instruções para agentes (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/instructions/`) |
 
 No painel do Sourcery, para este repositório:
 
@@ -24,17 +24,17 @@ No painel do Sourcery, para este repositório:
 
 1. Todo apontamento recebe correção ou uma resposta que explica por que não.
 2. Nenhum revisor faz commit: não use botões de correção automática.
-3. O portão não muda: verificações obrigatórias verdes, conversas resolvidas e commits assinados.
+3. O portão não muda: branch em dia com a `main`, verificações obrigatórias verdes, conversas resolvidas e commits assinados.
 
 ## Como contar
 
 Entram os PRs com código, workflow ou Docker abertos depois que os quatro revisores estiverem ativos. PRs de release e do Dependabot não entram.
 
-Cada apontamento cai em uma classe:
+Cada apontamento cai em uma só classe, testada nesta ordem:
 
-- **Real:** levou a uma mudança no PR, ou apontou um defeito confirmado que virou issue.
-- **Repetido:** o mesmo ponto que outro revisor já tinha apontado; o crédito é de quem apontou primeiro.
-- **Descartado:** errado ou irrelevante, com o motivo na conversa.
+1. **Repetido:** o mesmo ponto que outro revisor já tinha apontado; o crédito é de quem apontou primeiro.
+2. **Real:** levou a uma mudança no PR, ou apontou um defeito confirmado que virou issue.
+3. **Descartado:** errado ou irrelevante, com o motivo na conversa.
 
 A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das conversas de cada um.
 
@@ -48,4 +48,4 @@ Cada célula: `reais / repetidos / descartados`. Use `-` quando o revisor não r
 
 ## Decisão após 10 PRs
 
-Fica quem teve achado real que nenhum outro teve. Sai quem só repetiu ou gerou mais descarte que acerto. Vale também registrar quem esgotou a cota gratuita no meio do piloto.
+Fica quem somou ao menos um achado **Real**, mesmo que tenha mais descartes que acertos. Sai quem não somou nenhum, como quem só repetiu. Vale também registrar quem esgotou a cota gratuita no meio do piloto.

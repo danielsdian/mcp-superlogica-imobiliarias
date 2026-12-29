@@ -18,6 +18,7 @@ import {
   type RetryOptions,
 } from "@mcp-imobiliarias/core/http.js";
 import type { RitmoConfig, SuperlogicaConfig } from "./config.js";
+import { semDadosDeAcesso } from "./privacidade.js";
 
 export {
   ApiError as SuperlogicaApiError,
@@ -186,7 +187,7 @@ export class SuperlogicaClient {
     if (!(READ_ONLY_PATHS as readonly string[]).includes(path)) {
       throw new ApiError(`Rota não permitida: ${path}`);
     }
-    const resposta = await this.request(this.config.baseUrl, path, params, "A Superlógica");
+    const resposta = semDadosDeAcesso(await this.request(this.config.baseUrl, path, params, "A Superlógica"));
     return path === "/cobrancas" ? semListaDupla(resposta) : resposta;
   }
 
@@ -195,7 +196,8 @@ export class SuperlogicaClient {
     if (!(FINANCEIRO_PATHS as readonly string[]).includes(path)) {
       throw new ApiError(`Rota não permitida: ${path}`);
     }
-    return this.request(this.config.financeiroBaseUrl, path, params, "A API Financeiro da Superlógica");
+    const resposta = await this.request(this.config.financeiroBaseUrl, path, params, "A API Financeiro da Superlógica");
+    return semDadosDeAcesso(resposta);
   }
 
   private request(base: string, path: string, params: QueryParams, service: string): Promise<unknown> {

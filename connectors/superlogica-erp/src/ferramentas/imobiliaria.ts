@@ -54,6 +54,18 @@ const CAMPOS_DO_EVENTO = [
   "st_apelido_usu",
 ] as const;
 
+/** Eventos do histórico de vistorias: só o que descreve o evento e quem o fez. */
+const CAMPOS_DO_EVENTO_VISTORIA = [
+  "id_historico_hvi",
+  "id_vistoria_vis",
+  "codigo_contrato",
+  "dt_historico_hvi",
+  "st_texto_hvi",
+  "fl_manual_hvi",
+  "id_usuario_usu",
+  "st_apelido_usu",
+] as const;
+
 const tamanho = (resposta: unknown): number => {
   const lista = Array.isArray(resposta) ? resposta : (resposta as { data?: unknown } | null)?.data;
   return Array.isArray(lista) ? lista.length : 0;
@@ -351,6 +363,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
       id: a.idVistoria as number | undefined,
       ...paginaImobiliaria(a),
     }),
+    transform: (data, a) => (a.dado === "modelos" ? data : selecionarCampos(data, CAMPOS_DO_EVENTO_VISTORIA)),
   },
   {
     name: "listar_despesas_contrato",

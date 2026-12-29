@@ -86,7 +86,7 @@ sequenceDiagram
 | CWE | Tratamento |
 | :---- | :---- |
 | CWE-22 / CWE-918: travessia de caminho e SSRF | Rotas fixas, ids validados, hosts definidos por configuração com HTTPS obrigatório |
-| CWE-200 / CWE-359: exposição de informação pessoal | Máscara LGPD em todas as respostas e erros |
+| CWE-200 / CWE-359: exposição de informação pessoal | Máscara LGPD em todas as respostas e erros; no ERP, a sessão da API, o login e as permissões de usuários, o INSS/PIS e o link da foto saem já na leitura (`connectors/superlogica-erp/src/privacidade.ts`) |
 | CWE-532: dados sensíveis em logs | Logs só em stderr, sem conteúdo de respostas nem tokens |
 | CWE-798: credenciais no código | Credenciais só por variáveis de ambiente; `.env` no `.gitignore` |
 | CWE-20: validação de entrada | Esquemas zod com limites em todas as ferramentas |
@@ -212,3 +212,4 @@ Registro da revisão humana de segurança: cada linha abaixo é revisada e aprov
 | 2026-12-24 | Validações automáticas: zizmor no CI e Trivy semanal nas imagens publicadas | zizmor roda no job de estilo (obrigatório); `trivy.yml` varre `:latest` e `:nightly`, amd64 e arm64, pelo digest. Pendente: restringir o token da App do release-please |
 | 2026-12-27 | SLSA Build Level 3 com atestados do GitHub em workflows reutilizáveis, no lugar do `slsa-github-generator` (sem manutenção) | Seção [SLSA](#conformidade-slsa-build-level-3): build e atestado em `release-mcpb.yml`, `release-core.yml` e `docker.yml`; todas as Actions por SHA; publicação sem cache de build. A conferir na primeira release após o merge |
 | 2026-12-27 | Três achados do CodeRabbit Deep Scan: e-mail não verificado na lista OAuth (média), texto livre na auditoria de escrita e máscara enfraquecida por campo filho de um segredo (baixas) | E-mail só identifica com `email_verified: true`; a auditoria resume todo texto, menos IDs, datas e números sem letras; campo dentro de segredo é sempre oculto. Cada correção com teste de regressão |
+| 2026-12-29 | ERP: respostas da API traziam sessão, login e permissões de usuários, INSS/PIS e link de foto | Removidos na leitura, para todas as ferramentas; histórico de vistorias com lista de campos permitidos; testes em `privacidade.test.ts` |

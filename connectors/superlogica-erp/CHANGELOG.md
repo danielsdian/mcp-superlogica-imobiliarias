@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.19.7](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/v0.19.6...v0.19.7) (2026-12-29)
+
+
+### Corrigido
+
+* **core:** reduzir a complexidade apontada pelo CodeFactor sem mudar o comportamento ([#301](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/301)) ([2a6f0ea](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/2a6f0ea168e188bb9100e593db88417026da39becc513f2355e19a86c14262c6))
+* **erp:** ajustar três descrições apontadas pelo TDQS do Glama ([#299](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/299)) ([40a419c](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/40a419c51fa96a2a117921447419d2a9a8470a47b3679ee3188e821025b34492))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.13.2 to 0.13.3
+
 ## [0.19.6](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.5...superlogica-erp-v0.19.6) (2026-12-29)
 
 

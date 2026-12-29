@@ -22,11 +22,13 @@ const evento = {
   usuario_grupos: [{ st_nome_grpu: "Grupo", id_usuario_usu: "7" }],
 };
 
+/** Sai do filtro geral: o e-mail de quem fez a alteração passa inteiro. */
 const permitido = {
   id_historico_hvi: "1",
   st_texto_hvi: "Status alterado.",
   id_usuario_usu: "7",
   st_apelido_usu: "Fulano",
+  st_email_usu: "login@example.com",
 };
 
 describe("semDadosDeAcesso", () => {
@@ -52,6 +54,13 @@ describe("semDadosDeAcesso", () => {
     ]);
   });
 
+  it("mantém o e-mail de quem alterou a manutenção, sem máscara", () => {
+    const evento = { id_historico_mhis: "1", st_email_usu: "autor@example.com", st_nome_usu: "login@example.com" };
+    expect(semDadosDeAcesso({ data: [evento] })).toEqual({
+      data: [{ id_historico_mhis: "1", st_email_usu: "autor@example.com" }],
+    });
+  });
+
   it("devolve valores simples sem mudança", () => {
     expect(semDadosDeAcesso(null)).toBeNull();
     expect(semDadosDeAcesso("texto")).toBe("texto");
@@ -72,8 +81,9 @@ describe("detalhar_vistoria", () => {
   const ferramenta = FERRAMENTAS_IMOBILIARIA.find((t) => t.name === "detalhar_vistoria");
 
   it("no histórico, só devolve os campos permitidos", () => {
+    const { st_email_usu: _email, ...doEvento } = permitido;
     const data = { status: "200", data: [{ ...permitido, campo_novo_da_api: "x" }] };
-    expect(ferramenta?.transform?.(data, { dado: "historico" })).toEqual({ status: "200", data: [permitido] });
+    expect(ferramenta?.transform?.(data, { dado: "historico" })).toEqual({ status: "200", data: [doEvento] });
   });
 
   it("nos modelos, não recorta os campos", () => {

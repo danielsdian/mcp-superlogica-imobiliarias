@@ -251,7 +251,7 @@ A proveniência e o SBOM do BuildKit ficam na própria imagem: `docker buildx im
 
 ## 🔒 Segurança
 
-Somente leitura por padrão (escrita só com `SUPERLOGICA_ESCRITA`, com prévia, confirmação e auditoria), com máscara LGPD aplicada pelo núcleo compartilhado ([`packages/core`](../../packages/core)) antes de qualquer dado chegar ao Claude. O conector também não repassa a sessão da API, o login e as permissões de usuários do ERP, o INSS/PIS de favorecidos nem o link da foto de uma pessoa ([`privacidade.ts`](src/privacidade.ts)). Veja o [caso de segurança](../../ASSURANCE_CASE.md) e a [política de segurança](../../SECURITY.md).
+Somente leitura por padrão (escrita só com `SUPERLOGICA_ESCRITA`, com prévia, confirmação e auditoria), com máscara LGPD aplicada pelo núcleo compartilhado ([`packages/core`](../../packages/core)) antes de qualquer dado chegar ao Claude. O conector também não repassa a sessão da API, o login e as permissões de usuários do ERP (o e-mail de quem alterou uma manutenção continua visível), o INSS/PIS de favorecidos nem o link da foto de uma pessoa ([`privacidade.ts`](src/privacidade.ts)). Veja o [caso de segurança](../../ASSURANCE_CASE.md) e a [política de segurança](../../SECURITY.md).
 
 [⬅️ Voltar ao catálogo de conectores](../../README.md)
 

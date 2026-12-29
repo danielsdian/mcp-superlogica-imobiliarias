@@ -7,8 +7,11 @@
  * ferramenta, resumo ou relatório.
  */
 
-/** Único dado de usuário do ERP que passa: o ID e o apelido de quem fez a ação. */
-const CAMPOS_DE_USUARIO_PERMITIDOS = new Set(["id_usuario_usu", "st_apelido_usu"]);
+/**
+ * O que passa de um usuário do ERP: só quem fez a ação (ID, apelido e, no histórico de manutenção,
+ * o e-mail, que é a única identificação que a API dá ali).
+ */
+const CAMPOS_DE_USUARIO_PERMITIDOS = new Set(["id_usuario_usu", "st_apelido_usu", "st_email_usu"]);
 
 const CAMPO_OCULTO = [
   // Permissões: acesso[1060], acesso_geral e os grupos.

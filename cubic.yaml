@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://cubic.dev/schema/cubic-repository-config.schema.json
+# Revisor de PRs por IA (cubic), no piloto de docs/revisores-de-pr.md. Só comenta: não aprova,
+# não corrige nem faz commit. As regras do projeto vêm do AGENTS.md, que o cubic também lê.
+# O cubic lê este arquivo apenas na main.
+version: 1
+
+reviews:
+  enabled: true
+  sensitivity: high
+  # Os PRs ficam em rascunho até a assinatura: revisar antes evita assinar de novo.
+  check_drafts: true
+  incremental_commits: true
+  # Desligado: commits do bot não passam no DCO, e a aprovação não é dele.
+  auto_approve_behavior: disabled
+  auto_approve: disabled
+  ultrareview: disabled
+  custom_instructions: >-
+    Write every review comment in English (en-US). Prioritize security and LGPD data
+    masking over style, which Biome and markdownlint already enforce. When reporting a
+    secret or real personal data, give file and line without repeating the value.
+  ignore:
+    files:
+      - "package-lock.json"
+      - "**/CHANGELOG.md"
+      - "docs/INTERFACES.md"
+    head_branches:
+      - "release-please--*"
+      - "dependabot/**"
+    pr_titles:
+      - "chore: release*"
+
+pr_descriptions:
+  generate: false
+  cubic_review_link: false
+
+issues:
+  fix_with_cubic_buttons: false
+  pr_comment_fixes: false
+  auto_fix: "off"

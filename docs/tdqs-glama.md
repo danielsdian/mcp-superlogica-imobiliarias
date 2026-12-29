@@ -31,9 +31,9 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
 1. Em cada servidor, abra /score (ou /admin/tdqs, se eu já fiz o login no navegador).
    Anote a nota e as dimensões do servidor. Confirme que a avaliação é da release nova;
    se ainda for da anterior, diga isso e pare nesse servidor.
-2. Abra cada ferramenta e leia o comentário de toda dimensão com nota abaixo de 5.
-   Só a nota ou o resumo da ferramenta não basta. Diga quantos comentários leu e quais
-   não abriram.
+2. Abra cada ferramenta e leia o comentário de toda dimensão, inclusive as com nota 5,
+   que mostram o que manter e repetir. Só a nota ou o resumo da ferramenta não basta.
+   Diga quantos comentários leu (com 5 e abaixo de 5) e quais não abriram.
 3. Compare com a tabela "Rodadas" de docs/tdqs-glama.md.
 4. Para cada recomendação, confira no código ou numa leitura real (nunca escrita) antes
    de mudar a descrição. Não invente comportamento. Prefira descrições detalhadas, com o
@@ -42,7 +42,9 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
    (ver "O que mexe na nota").
 5. Rode os checks da stack (npm run check; pytest e Ruff no WhatsApp) e abra um PR em
    rascunho por repositório, só onde houver mudança.
-6. Acrescente a rodada na tabela "Rodadas" e relate antes e depois por servidor.
+6. Acrescente a rodada na tabela "Rodadas", atualize "O que mexe na nota" com o que os
+   comentários mostrarem de novo (separando observado de inferido) e relate antes e depois
+   por servidor.
 ```
 
 ## O que mexe na nota
@@ -56,24 +58,37 @@ leitura nossa e pode estar errado.
 São seis dimensões: Behavior, Conciseness, Completeness, Parameters, Purpose e Usage Guidelines. O
 resumo da ferramenta não basta: o motivo de cada nota só aparece no comentário da linha expandida.
 
-- **Behavior:** 5 quando a descrição diz como paginar e quando parar, o que é cortado, o que vem sem
-  total ou sem ordem e o que a API ignora. Comentários com 4 citam autenticação, limite de taxa,
-  comportamento em erro ou volume do resultado; autenticação e limite o conector não sabe.
-- **Conciseness:** descrições longas tiraram 5 quando cada frase traz um fato e o essencial vem
-  primeiro. Um comentário com 4 apontou frases telegráficas.
-- **Completeness:** 5 quando há o critério de parada da paginação e a indicação da ferramenta vizinha.
-- **Parameters:** com o schema 100% descrito, o comentário parte de 3. Chegou a 4 e a 5 quando a
-  descrição acrescentou o que o schema não diz (efeito de um parâmetro sobre outro, padrão aplicado,
-  parâmetro que a API ignora). Ferramenta sem parâmetros parte de 4.
-- **Purpose:** 5 com verbo, recurso, escopo e o que a diferencia das vizinhas.
-- **Usage Guidelines:** 5 quando nomeia a alternativa e quando não usar; 4 quando só diz para que
-  serve.
+Em 29/12/2026 foram lidos os 300 comentários das 50 ferramentas dos quatro conectores, 202 deles com
+nota 5.
+
+| Dimensão | Ferramentas com 5 | O que os comentários com 5 citam | O que os comentários abaixo de 5 citam |
+| --- | --- | --- | --- |
+| Purpose | 50 de 50 | verbo, recurso e escopo; o que volta; a ferramenta vizinha ou o que ela não faz | (nenhum) |
+| Usage Guidelines | 47 de 50 | a alternativa e a condição que leva a ela; quando não usar; de onde vem o id; o passo seguinte | falta dizer quando não usar, mesmo com a alternativa nomeada |
+| Completeness | 45 de 50 | o que o esquema e as anotações não dizem: como saber que acabou, filtro não aplicado, ferramenta vizinha | falta de ordem ou de volume numa lista sem paginação; parâmetro opcional ou não em cada modo |
+| Conciseness | 33 de 50 | cada frase com um fato; o essencial primeiro, depois o comportamento e as alternativas | tom telegráfico, ";" em cadeia, o que o esquema já diz repetido, frase quebrada no meio da linha |
+| Behavior | 23 de 50 | além das anotações: parada da paginação, total e ordem ausentes, corte e o que sobra, padrão aplicado, limite que faz falhar, filtro feito no conector, campo que nunca volta, erro visto | autenticação, limite de taxa, erro para id inexistente, volume do resultado |
+| Parameters | 4 de 50 | como o valor é interpretado e como um parâmetro muda o efeito de outro | parâmetro sem nada além do esquema |
+
+Detalhes vistos nos comentários:
+
+- **Behavior:** autenticação e limite de taxa o conector não sabe; não entram na descrição.
+- **Conciseness:** descrições longas tiraram 5. Três comentários do WhatsApp descontaram quebras de linha
+  no meio da frase. No código, as descrições daquele conector são docstrings quebradas em cerca de 120
+  colunas, e a quebra vai junto.
+- **Completeness:** vários comentários dizem que, com esquema de saída, o retorno não precisa ser
+  descrito.
+- **Parameters:** com o esquema 100% descrito, o comentário parte de 3; ferramenta sem parâmetros parte
+  de 4. Os quatro 5 explicam a interpretação do valor: com 6 dígitos ou mais o texto é lido como
+  telefone, e com menos, como parte do nome; um parâmetro faz o conector ler tudo, filtrar e paginar com
+  total; outro é ignorado pela API; o texto vai codificado no link.
 
 ### Observado na nota do servidor
 
 - São desambiguação, nomes, quantidade de ferramentas e completude, além da letra e da nota. Ela anda
   separada da média das ferramentas: no ERP, a média foi de 4,6 para 4,7 e a nota ficou em A 4,1.
 - **Tool Count:** o comentário cita as 33 ferramentas do ERP, com pares parecidos separados por rota.
+  Os conectores com 4, 5 e 8 ferramentas tiraram 5.
 - **Completeness:** o comentário cita a superfície só de leitura, sem criar, alterar ou excluir.
 - A nota pode variar sem mudança nas ferramentas: de 28 para 29/12, com os mesmos 33 nomes, Naming
   foi de 5 para 4 e Tool Count de 3 para 2.
@@ -85,13 +100,17 @@ resumo da ferramenta não basta: o motivo de cada nota só aparece no comentári
   posterior à publicação da release.
 - A numeração do Glama pode não ser a da tag: no ERP, `superlogica-erp-v0.19.4` apareceu como 0.1.19.
   Nos outros três, o número é o da tag.
-- A demora varia: o ERP foi avaliado cerca de 20 minutos depois da release de 29/12; WhatsApp, Google
-  Contatos e Scaza ainda não apareciam cerca de 45 minutos depois, com o Auto-Release ligado no
-  WhatsApp. Se a release não estiver lá, anote isso e releia depois, sem comparar a nota antiga.
+- A demora varia: em 29/12, no primeiro levantamento (~04:50 UTC), só o ERP tinha a release nova. A
+  página pública dos outros três marcou depois "Scored" às 05:00 (WhatsApp) e 05:10 UTC (Google Contatos
+  e Scaza). Se a release não estiver lá, anote isso e releia depois, sem comparar a nota antiga.
 - A tela diz que definições iguais compartilham a mesma avaliação.
 
 ### Inferido
 
+- Uma ordem que atende as seis dimensões: o que a ferramenta faz e devolve; como o resultado se comporta
+  (parada, corte, ordem, padrão, o que é ignorado); como o valor de cada parâmetro é interpretado; quando
+  usar outra. Frases completas, uma por fato, sem quebrar a frase no meio da linha.
+- Juntar as linhas das docstrings do WhatsApp pode subir Conciseness. Não foi testado.
 - Tool Count e Completeness do servidor não mudam só com texto: pedem menos ferramentas ou a escrita
   exposta. A escrita vem desligada por padrão, o que provavelmente explica o comentário de somente
   leitura. Nenhuma das duas mudanças se justifica só pela nota.
@@ -109,6 +128,6 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 | 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | A 4,6 | 5 / 4 / 4 / 4 | 8 |
 | 2026-12-28 | Scaza | 3.0.2 | 4,6 | A 4,4 | 4 / 5 / 4 / 3 | 17 |
 | 2026-12-29 | Superlógica ERP | Glama 0.1.19 (erp 0.19.4) | 4,7 | A 4,1 | 4 / 4 / 2 / 3 | 66 |
-
-Em 29/12/2026, o Glama ainda avaliava a release anterior do WhatsApp (0.12.2), do Google Contatos
-(3.0.2) e do Scaza (3.0.2), por isso eles não têm linha nesta rodada.
+| 2026-12-29 | WhatsApp | 0.12.3 | 4,8 | A 4,6 | 4 / 5 / 5 / 4 | 12 |
+| 2026-12-29 | Google Contatos | 3.0.3 | 4,8 | A 4,8 | 5 / 5 / 5 / 4 | 7 |
+| 2026-12-29 | Scaza | 3.0.3 | 4,6 | A 4,5 | 4 / 5 / 5 / 4 | 13 |

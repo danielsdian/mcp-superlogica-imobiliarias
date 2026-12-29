@@ -114,7 +114,13 @@ describe("consultar_situacao_imovel", () => {
   });
 
   it("as cobranças do resumo não levam chave de acesso, token nem Pix", async () => {
-    const boleto = { id_recebimento_recb: "1", st_accesskeycr_recb: "chave", st_token_recb: "t", st_pix_recb: "p" };
+    const boleto = {
+      id_recebimento_recb: "1",
+      st_accesskeycr_recb: "chave",
+      st_token_recb: "t",
+      st_pix_recb: "p",
+      link_2via_json: "j",
+    };
     const fetch = routeFetch([
       [/\/imoveis\?/, embrulhar([IMOVEL])],
       [/\/contratos\?/, embrulhar([{ id_contrato_con: "7", id_imovel_imo: "183" }])],

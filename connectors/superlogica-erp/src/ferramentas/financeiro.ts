@@ -107,6 +107,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
       // Sem pagina, a API Financeiro devolve a lista inteira: vai sempre, padrão 1 com 50.
       ...paginaQuery(a),
     }),
+    transform: (data) => removerCampos(data, CAMPOS_DE_PAGAMENTO),
   },
   {
     name: "consultar_extrato_caixa",

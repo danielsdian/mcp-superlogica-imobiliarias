@@ -1,6 +1,6 @@
 # Piloto de revisores de PR
 
-Objetivo: saber, com dados de 10 PRs, quais revisores por IA acham erro real no código antes do merge e quais só repetem.
+Objetivo: saber, com dados de 10 PRs, quais revisores automáticos acham erro real no código antes do merge e quais só repetem.
 
 ## Banca
 
@@ -10,6 +10,7 @@ Objetivo: saber, com dados de 10 PRs, quais revisores por IA acham erro real no 
 | Gitar | [`.gitar/`](../.gitar/) |
 | cubic | [`cubic.yaml`](../cubic.yaml) |
 | Sourcery | Painel do Sourcery (não lê arquivo de configuração do repositório) e os arquivos de instruções para agentes (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/instructions/`) |
+| CodeFactor | Site do CodeFactor (análise estática, sem IA) |
 
 No painel do Sourcery, para este repositório:
 
@@ -28,7 +29,7 @@ No painel do Sourcery, para este repositório:
 
 ## Como contar
 
-Entram os PRs com código, workflow ou Docker abertos depois que os quatro revisores estiverem ativos. PRs de release e do Dependabot não entram.
+Entram os PRs com código, workflow ou Docker abertos depois que os cinco revisores estiverem ativos. PRs de release e do Dependabot não entram.
 
 Cada apontamento cai em uma só classe, testada nesta ordem:
 
@@ -42,10 +43,10 @@ A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das convers
 
 Cada célula: `reais / repetidos / descartados`. Use `-` quando o revisor não revisou o PR (limite de uso, falha ou fora do ar).
 
-| PR | CodeRabbit | Gitar | cubic | Sourcery | Achado real mais importante |
-| :---- | :---- | :---- | :---- | :---- | :---- |
-| | | | | | |
+| PR | CodeRabbit | Gitar | cubic | Sourcery | CodeFactor | Achado real mais importante |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| | | | | | | |
 
 ## Decisão após 10 PRs
 
-Fica quem somou ao menos um achado **Real**, mesmo que tenha mais descartes que acertos. Sai quem não somou nenhum, como quem só repetiu. Vale também registrar quem esgotou a cota gratuita no meio do piloto.
+Fica quem somou ao menos um achado **Real**, mesmo que tenha mais descartes que acertos. Sai quem não somou nenhum, como quem só repetiu. Só entram planos gratuitos: registre quem esgotou a cota ou deixou de ser gratuito no meio do piloto.

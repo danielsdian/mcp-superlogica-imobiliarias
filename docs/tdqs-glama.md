@@ -212,7 +212,8 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
 
 ## Lições aprendidas
 
-Do que já foi tentado nas rodadas. São cuidados ao escrever e revisar, não regras do Glama.
+Estas lições vêm do que já foi tentado nas rodadas. São cuidados ao escrever e revisar, não regras do
+Glama.
 
 ### Ao levantar
 

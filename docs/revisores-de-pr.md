@@ -36,4 +36,4 @@ Ficam todos. Só sai quem deixar de ser gratuito ou ficar sem cota a ponto de tr
 
 Nenhum check de revisor é obrigatório no ruleset: nem todos rodam em PRs de release e do Dependabot, e um check ausente ou sem cota prenderia o merge. O que segura o merge é a conversa aberta ou o pedido de mudança deixado pelo revisor.
 
-Assine e marque o PR como pronto só depois que os revisores responderem, porque o auto-merge não espera por eles.
+Assine e marque o PR como pronto só depois que responderem os revisores que publicam naquele PR, porque o auto-merge não espera por eles.

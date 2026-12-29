@@ -28,7 +28,7 @@ Publicadas pelo workflow [`docker.yml`](.github/workflows/docker.yml):
 | `nightly` | A cada merge na `main` | Testar o que ainda não foi lançado |
 | `sha-<commit>` | A cada merge na `main` | Fixar exatamente um commit, ou voltar atrás |
 
-O conector tem versão e changelog próprios ([`CHANGELOG.md`](connectors/superlogica-erp/CHANGELOG.md)), e as releases aparecem na página **Releases** do GitHub com tags como `superlogica-erp-v0.17.0`.
+O conector tem versão e changelog próprios ([`CHANGELOG.md`](connectors/superlogica-erp/CHANGELOG.md)), e as releases aparecem na página **Releases** do GitHub com tags como `v0.20.0` (até a 0.19.6, `superlogica-erp-v0.19.6`).
 
 ### Fixar uma versão
 

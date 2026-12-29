@@ -350,7 +350,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_vistoria",
     title: "Detalhes de vistorias",
     description:
-      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). Não lista vistorias: para isso, use listar_vistorias.\n\nO idVistoria é opcional nos dois modos. No histórico, é o id de listar_vistorias e restringe os eventos; sem ele, vêm os de todas as vistorias. Com modelos, é lido como id_modelo_vmo e traz os itens (itens_modelo).\n\nO histórico vem dos eventos mais recentes aos mais antigos. Nele, pagina e itensPorPagina vão à API e não há total: avance pagina até vir vazia. Nos modelos, a API ignorou pagina nos testes (a mesma lista volta), então não os pagine.\n\nPara eventos de manutenção, use detalhar_manutencao.",
+      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). Não lista vistorias: para isso, use listar_vistorias.\n\nO idVistoria é opcional nos dois modos. No histórico, é o id de listar_vistorias e restringe os eventos; sem ele, vêm os de todas as vistorias. Com modelos, é lido como id_modelo_vmo e traz os itens (itens_modelo).\n\nO histórico vem dos eventos mais recentes aos mais antigos. Nele, pagina e itensPorPagina vão à API e não há total: avance pagina até vir vazia. Não pagine os modelos: a API pode ignorar pagina e devolver a mesma lista.\n\nPara eventos de manutenção, use detalhar_manutencao.",
     outputShape: saidaImobiliaria("Eventos do histórico ou modelos."),
     path: "/vistorias/historico",
     inputShape: {
@@ -395,7 +395,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_imoveis_vagos",
     title: "Listar despesas de imóveis vagos",
     description:
-      "Lista as despesas lançadas em imóveis desocupados. Não há total: avance pagina até vir vazia.\n\nAs datas dataInicio e dataFim são a competência. Os nomes de proprietários vêm ocultos.\n\nCom detalhado=true, o conector usa outra rota, que traz mais campos por lançamento e ignora id. No teste, essa rota recusou (403) um usuário sem perfil de suporte.\n\nPara despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista as despesas lançadas em imóveis desocupados. Não há total: avance pagina até vir vazia.\n\nAs datas dataInicio e dataFim são a competência. Os nomes de proprietários vêm ocultos.\n\nCom detalhado=true, o conector usa outra rota, que traz mais campos por lançamento e ignora id. Essa rota pode recusar (403) um usuário sem perfil de suporte.\n\nPara despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliaria("Despesas dos imóveis vagos."),
     path: "/imoveisdespesa",
     pathFor: (a) => (a.detalhado === true ? "/imoveisdespesa/listar" : "/imoveisdespesa"),

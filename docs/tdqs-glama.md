@@ -38,12 +38,65 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
 4. Para cada recomendação, confira no código ou numa leitura real (nunca escrita) antes
    de mudar a descrição. Não invente comportamento. Prefira descrições detalhadas, com o
    essencial primeiro: não corte informação para subir Conciseness. Descarte o que o conector não sabe
-   (autenticação, limite de taxa) e o que é teto da régua (Parameters com o schema já
-   100% descrito).
+   (autenticação, limite de taxa). Em Parameters, só acrescente o que o schema não traz
+   (ver "O que mexe na nota").
 5. Rode os checks da stack (npm run check; pytest e Ruff no WhatsApp) e abra um PR em
    rascunho por repositório, só onde houver mudança.
 6. Acrescente a rodada na tabela "Rodadas" e relate antes e depois por servidor.
 ```
+
+## O que mexe na nota
+
+Aprendizados das rodadas de 28 e 29/12/2026. O Glama não publica o critério completo nas páginas
+lidas: o que está em "Observado" foi visto nas telas e nos comentários; o que está em "Inferido" é
+leitura nossa e pode estar errado.
+
+### Observado na ficha da ferramenta
+
+São seis dimensões: Behavior, Conciseness, Completeness, Parameters, Purpose e Usage Guidelines. O
+resumo da ferramenta não basta: o motivo de cada nota só aparece no comentário da linha expandida.
+
+- **Behavior:** 5 quando a descrição diz como paginar e quando parar, o que é cortado, o que vem sem
+  total ou sem ordem e o que a API ignora. Comentários com 4 citam autenticação, limite de taxa,
+  comportamento em erro ou volume do resultado; autenticação e limite o conector não sabe.
+- **Conciseness:** descrições longas tiraram 5 quando cada frase traz um fato e o essencial vem
+  primeiro. Um comentário com 4 apontou frases telegráficas.
+- **Completeness:** 5 quando há o critério de parada da paginação e a indicação da ferramenta vizinha.
+- **Parameters:** com o schema 100% descrito, o comentário parte de 3. Chegou a 4 e a 5 quando a
+  descrição acrescentou o que o schema não diz (efeito de um parâmetro sobre outro, padrão aplicado,
+  parâmetro que a API ignora). Ferramenta sem parâmetros parte de 4.
+- **Purpose:** 5 com verbo, recurso, escopo e o que a diferencia das vizinhas.
+- **Usage Guidelines:** 5 quando nomeia a alternativa e quando não usar; 4 quando só diz para que
+  serve.
+
+### Observado na nota do servidor
+
+- São desambiguação, nomes, quantidade de ferramentas e completude, além da letra e da nota. Ela anda
+  separada da média das ferramentas: no ERP, a média foi de 4,6 para 4,7 e a nota ficou em A 4,1.
+- **Tool Count:** o comentário cita as 33 ferramentas do ERP, com pares parecidos separados por rota.
+- **Completeness:** o comentário cita a superfície só de leitura, sem criar, alterar ou excluir.
+- A nota pode variar sem mudança nas ferramentas: de 28 para 29/12, com os mesmos 33 nomes, Naming
+  foi de 5 para 4 e Tool Count de 3 para 2.
+
+### Observado sobre a releitura
+
+- `/admin/tdqs` mostra a release avaliada e a data de publicação dela; `/admin/releases`, a lista, com
+  hora, e a opção Auto-Release. A página pública mostra "Scored <data e hora>", que precisa ser
+  posterior à publicação da release.
+- A numeração do Glama pode não ser a da tag: no ERP, `superlogica-erp-v0.19.4` apareceu como 0.1.19.
+  Nos outros três, o número é o da tag.
+- A demora varia: o ERP foi avaliado cerca de 20 minutos depois da release de 29/12; WhatsApp, Google
+  Contatos e Scaza ainda não apareciam cerca de 45 minutos depois, com o Auto-Release ligado no
+  WhatsApp. Se a release não estiver lá, anote isso e releia depois, sem comparar a nota antiga.
+- A tela diz que definições iguais compartilham a mesma avaliação.
+
+### Inferido
+
+- Tool Count e Completeness do servidor não mudam só com texto: pedem menos ferramentas ou a escrita
+  exposta. A escrita vem desligada por padrão, o que provavelmente explica o comentário de somente
+  leitura. Nenhuma das duas mudanças se justifica só pela nota.
+- Um ponto de diferença numa dimensão do servidor, sem mudança nas ferramentas, pode ser variação do
+  avaliador.
 
 ## Rodadas
 
@@ -55,3 +108,7 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 | 2026-12-28 | WhatsApp | 0.12.2 | 4,8 | A 4,6 | 4 / 5 / 5 / 4 | 16 |
 | 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | A 4,6 | 5 / 4 / 4 / 4 | 8 |
 | 2026-12-28 | Scaza | 3.0.2 | 4,6 | A 4,4 | 4 / 5 / 4 / 3 | 17 |
+| 2026-12-29 | Superlógica ERP | Glama 0.1.19 (erp 0.19.4) | 4,7 | A 4,1 | 4 / 4 / 2 / 3 | 66 |
+
+Em 29/12/2026, o Glama ainda avaliava a release anterior do WhatsApp (0.12.2), do Google Contatos
+(3.0.2) e do Scaza (3.0.2), por isso eles não têm linha nesta rodada.

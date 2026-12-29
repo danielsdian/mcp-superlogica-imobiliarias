@@ -2,7 +2,7 @@
 
 Revisores automáticos que olham o código antes do merge. A banca está ativa: não há período de teste nem contagem de 10 PRs.
 
-Em 29/12, CodeRabbit, Gitar, cubic e CodeFactor publicavam nos PRs dos repositórios MCP; Codacy e Sourcery ainda não.
+Em 29/12, CodeRabbit, Gitar, cubic e CodeFactor publicavam nos PRs dos repositórios MCP; Codacy e Sourcery integram a banca, mas ainda não publicavam.
 
 ## Banca
 

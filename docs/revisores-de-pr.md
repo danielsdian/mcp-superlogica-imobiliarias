@@ -1,6 +1,8 @@
-# Piloto de revisores de PR
+# Banca de revisores de PR
 
-Objetivo: saber, com dados de 10 PRs, quais revisores automáticos acham erro real no código antes do merge e quais só repetem.
+Revisores automáticos que olham o código antes do merge. A banca está ativa: não há período de teste nem contagem de 10 PRs.
+
+Em 29/12, CodeRabbit, Gitar, cubic e CodeFactor publicavam nos PRs dos repositórios MCP; Codacy e Sourcery integram a banca, mas ainda não publicavam.
 
 ## Banca
 
@@ -11,6 +13,7 @@ Objetivo: saber, com dados de 10 PRs, quais revisores automáticos acham erro re
 | cubic | [`cubic.yaml`](../cubic.yaml) |
 | Sourcery | Painel do Sourcery (não lê arquivo de configuração do repositório) e os arquivos de instruções para agentes (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/instructions/`) |
 | CodeFactor | Site do CodeFactor (análise estática, sem IA) |
+| Codacy | Painel do Codacy (análise estática; o revisor por IA comenta só na primeira revisão) |
 
 No painel do Sourcery, para este repositório:
 
@@ -27,26 +30,10 @@ No painel do Sourcery, para este repositório:
 2. Nenhum revisor faz commit: não use botões de correção automática.
 3. O portão não muda: branch em dia com a `main`, verificações obrigatórias verdes, conversas resolvidas e commits assinados.
 
-## Como contar
+## Quem fica
 
-Entram os PRs com código, workflow ou Docker abertos depois que os cinco revisores estiverem ativos. PRs de release e do Dependabot não entram.
+Ficam todos. Só sai quem deixar de ser gratuito ou ficar sem cota a ponto de travar o merge.
 
-Cada apontamento cai em uma só classe, testada nesta ordem:
+Nenhum check de revisor é obrigatório no ruleset: nem todos rodam em PRs de release e do Dependabot, e um check ausente ou sem cota prenderia o merge. O que segura o merge é a conversa aberta ou o pedido de mudança deixado pelo revisor.
 
-1. **Repetido:** o mesmo ponto que outro revisor já tinha apontado; o crédito é de quem apontou primeiro.
-2. **Real:** levou a uma mudança no PR, ou apontou um defeito confirmado que virou issue.
-3. **Descartado:** errado ou irrelevante, com o motivo na conversa.
-
-A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das conversas de cada um. O CodeFactor pode publicar só o status, sem conversa: os apontamentos dele ficam no link **Details** do check e contam do mesmo jeito.
-
-## Registro
-
-Cada célula: `reais / repetidos / descartados`. Use `-` quando o revisor não revisou o PR (limite de uso, falha ou fora do ar).
-
-| PR | CodeRabbit | Gitar | cubic | Sourcery | CodeFactor | Achado real mais importante |
-| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| | | | | | | |
-
-## Decisão após 10 PRs
-
-Fica quem somou ao menos um achado **Real**, mesmo que tenha mais descartes que acertos. Sai quem não somou nenhum, como quem só repetiu. Só entram planos gratuitos: registre quem esgotou a cota ou deixou de ser gratuito no meio do piloto.
+Assine e marque o PR como pronto só depois que responderem os revisores que publicam naquele PR, porque o auto-merge não espera por eles.

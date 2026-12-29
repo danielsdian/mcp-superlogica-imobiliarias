@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://cubic.dev/schema/cubic-repository-config.schema.json
-# Revisor de PRs por IA (cubic), no piloto de docs/revisores-de-pr.md. Só comenta: não aprova,
+# Revisor de PRs por IA (cubic), na banca de docs/revisores-de-pr.md. Só comenta: não aprova,
 # não corrige nem faz commit. As regras do projeto vêm do AGENTS.md, que o cubic também lê.
 # O cubic lê este arquivo apenas na main.
 version: 1

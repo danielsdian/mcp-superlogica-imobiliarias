@@ -210,6 +210,38 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
 - Um ponto de diferença numa dimensão do servidor, sem mudança nas ferramentas, pode ser variação do
   avaliador.
 
+## Lições aprendidas
+
+Do que já foi tentado nas rodadas. São cuidados ao escrever e revisar, não regras do Glama.
+
+### Ao levantar
+
+- **Leia o comentário, não só a nota.** A linha precisa estar expandida: é nela que está o motivo.
+- **Não conclua de um ponto.** O avaliador varia com o mesmo texto e com os mesmos nomes de ferramenta.
+- **Não persiga o que texto não resolve:** autenticação e limite de taxa em Behavior, Tool Count e
+  Completeness do servidor, e Parameters na base quando o esquema já descreve tudo.
+
+### Ao escrever
+
+- **Confira numa leitura real, além do código.** A leitura do extrato do caixa mostrou a linha "Saldo
+  anterior", que conta no total, e o sinal dos valores. Nada disso estava na descrição.
+- **Diga a condição de cada afirmação.** "A primeira linha é o saldo anterior" só vale na página 1 e com
+  `tipo=todos`; a revisão do PR pegou a falta da página.
+- **Confira o que cada modo devolve.** Em `listar_cadastros_scaza`, os tipos de conta trazem `situacao`
+  e os grupos, `ativo`; a descrição dizia situação para os dois.
+- **Um assunto por parágrafo, em frases inteiras.** Frases ligadas por ";", parágrafo único que mistura
+  regra de parâmetro com instrução de entrega e fragmentos telegráficos custaram Conciseness. Um
+  parágrafo não começa com nome de parâmetro em minúscula.
+- **Repetir o esquema não sobe Parameters.** Acrescente como o valor é interpretado ou o que volta.
+
+### Ao servir a descrição
+
+- **Olhe o texto como o cliente o recebe, não como está no código.** A quebra de linha das docstrings do
+  WhatsApp chegava ao cliente (hoje `_descricao()` junta cada parágrafo), e um aviso acrescentado por
+  código no Google Contatos ficou colado no último parágrafo.
+- **Teste local do SBOM:** falha se o `node_modules` estiver atrás do `package-lock.json`; o CI instala o
+  do lock.
+
 ## Rodadas
 
 Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantidade de ferramentas, completude.

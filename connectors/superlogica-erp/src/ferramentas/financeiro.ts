@@ -113,7 +113,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_extrato_caixa",
     title: "Consultar extrato do caixa",
     description:
-      "Lista os lançamentos do caixa entre dataInicio e dataFim, de todas as contas ou só da idConta informada (de listar_contas_bancarias). A API devolve o período inteiro a cada chamada e o conector pagina (padrão 100, com total e totalDePaginas), então prefira períodos curtos. Para o saldo, use consultar_saldo_caixa; para totais por mês, calcular_fluxo_caixa; por categoria, calcular_dre.",
+      "Lista os lançamentos do caixa entre dataInicio e dataFim, de todas as contas ou só da idConta informada (de listar_contas_bancarias); tipo separa créditos e débitos. A API devolve o período inteiro a cada chamada e o conector pagina (padrão 100, com total e totalDePaginas), então prefira períodos curtos. Para o saldo, use consultar_saldo_caixa; para totais por mês, calcular_fluxo_caixa; por categoria, calcular_dre.",
     api: "financeiro",
     path: "/caixa",
     outputShape: SAIDA_PAGINADA_LOCAL,
@@ -253,7 +253,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_fornecedores",
     title: "Listar fornecedores",
     description:
-      "Lista os fornecedores do financeiro com as colunas principais (50 por página por padrão), sem total nem ordem garantida; completo=true traz todas. Com o id_favorecido_fav (o de listar_contas_a_pagar), use id; por nome, pesquisa em campo:valor (nome, fantasia, razao ou email), como nome:Silva. Os dois filtram na API antes da paginação. Para inquilinos e proprietários, use listar_pessoas.",
+      "Lista os fornecedores do financeiro com as colunas principais (50 por página por padrão), sem total nem ordem garantida; completo=true traz todas. Com o id_favorecido_fav (o de listar_contas_a_pagar), use id; por nome, pesquisa em campo:valor (nome, fantasia, razao ou email), como nome:Silva. Os dois filtram na API antes da paginação. Para inquilinos e proprietários, use listar_pessoas; para o que a imobiliária tem a pagar, listar_contas_a_pagar.",
     outputShape: saidaFinanceiro(
       "Fornecedores: id_favorecido_fav, st_nome_fav, st_fantasia_fav, st_telefone_fav, st_email_fav, id_forma_pag.",
     ),
@@ -290,7 +290,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_receitas_avulsas",
     title: "Listar receitas avulsas (composições)",
     description:
-      "Lista as receitas avulsas (composições), como taxas e serviços, sem total (50 por página por padrão). clientes restringe aos id_sacado_sac; apenasForaDeCobranca=true traz só as que ainda não viraram cobrança. Para boletos, use listar_cobrancas_financeiro ou, de aluguel, listar_cobrancas.",
+      "Lista as receitas avulsas (composições), como taxas e serviços, com produto, valor, mês, vencimento e status, sem total (50 por página por padrão). clientes restringe aos id_sacado_sac (sem ele, vêm todos); apenasForaDeCobranca=true traz só as que ainda não viraram cobrança. Para boletos, use listar_cobrancas_financeiro ou, de aluguel, listar_cobrancas.",
     outputShape: saidaFinanceiro(
       "Composições: id_composicao_comp, id_sacado_sac, st_descricao_prd, st_valor_comp, st_mesano_comp, fl_status_comp.",
     ),
@@ -313,7 +313,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_notas_fiscais",
     title: "Listar notas fiscais",
     description:
-      "Lista as NFS-e pela data de emissão, sem total (50 por página por padrão; ajuste com pagina e itensPorPagina). Sem completo, vêm as colunas principais; completo=true traz as demais, mas o XML nunca sai. status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
+      "Lista as NFS-e pela data de emissão, sem total (50 por página por padrão; ajuste com pagina e itensPorPagina). Sem completo, vêm as colunas principais; completo=true traz as demais, mas o XML nunca sai. status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro (sem ele, vêm todos). É só consulta: não emite nota. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
     outputShape: saidaFinanceiro(
       "Notas: id_nota_not, st_numero_not, dt_emissao_not, vl_valor_not, fl_status_not, st_urlnfse_not, id_recebimento_recb.",
     ),

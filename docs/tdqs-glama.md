@@ -18,7 +18,9 @@ Não há script que colete as páginas do Glama. Os [termos](https://glama.ai/po
 
 ## Como escrever as descrições
 
-Detalhar vale mais que encurtar. Não corte informação que muda o uso (paginação, erros, precedência entre parâmetros, o que volta) para ganhar nota em Conciseness ou para caber num limite; se o teste de tamanho estourar, aumente o limite no mesmo PR e diga por quê. Só entra fato conferido no código ou numa leitura real.
+Detalhar vale mais que encurtar. Não corte informação que muda o uso (paginação, erros, precedência entre parâmetros, o que volta) para ganhar nota em Conciseness. Só entra fato conferido no código ou numa leitura real.
+
+O TDQS não fixa número de caracteres: Conciseness (10% da nota da ferramenta no tdqs.dev) cobra que cada frase tenha função e que o essencial venha primeiro. O teto dos testes é de 2.000 caracteres por descrição, uma trava de segurança, porque há relatos de que o Claude Code corta a descrição em 2.048. Perto do teto, leve detalhe de parâmetro para o `describe()` do esquema, sem perder informação. O orçamento da listagem no teste conta só os esquemas.
 
 ## Prompt
 
@@ -34,8 +36,8 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
    não abriram.
 3. Compare com a tabela "Rodadas" de docs/tdqs-glama.md.
 4. Para cada recomendação, confira no código ou numa leitura real (nunca escrita) antes
-   de mudar a descrição. Não invente comportamento. Prefira descrições detalhadas: não
-   corte informação por tamanho nem para subir Conciseness. Descarte o que o conector não sabe
+   de mudar a descrição. Não invente comportamento. Prefira descrições detalhadas, com o
+   essencial primeiro: não corte informação para subir Conciseness. Descarte o que o conector não sabe
    (autenticação, limite de taxa) e o que é teto da régua (Parameters com o schema já
    100% descrito).
 5. Rode os checks da stack (npm run check; pytest e Ruff no WhatsApp) e abra um PR em

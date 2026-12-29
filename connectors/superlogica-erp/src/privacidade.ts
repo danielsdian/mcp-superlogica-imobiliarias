@@ -3,7 +3,7 @@
 /**
  * O que a API devolve e o modelo não precisa ver, além do que a máscara do núcleo cobre: o
  * identificador de sessão do envelope, o login e as permissões de usuários do ERP, o INSS/PIS de
- * favorecidos e o link com hash da foto de uma pessoa. Aplicado na leitura, antes de qualquer
+ * favorecidos e o link com hash para a foto de uma pessoa. Aplicado na leitura, antes de qualquer
  * ferramenta, resumo ou relatório.
  */
 
@@ -16,7 +16,7 @@ const CAMPO_OCULTO = [
   /^usuario_grupos$/i,
   // Número de INSS/PIS (identificador de governo).
   /^st_(inss|pis|nit)_/i,
-  // Endereço com hash que baixa a foto sem login.
+  // Endereço público de download da foto, com hash.
   /^st_fotourl_/i,
 ];
 

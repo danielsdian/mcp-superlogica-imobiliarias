@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.6](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.5...superlogica-erp-v0.19.6) (2026-12-29)
+
+
+### Corrigido
+
+* **erp:** deixar as descrições em parágrafos e completar extrato e contas (TDQS) ([#293](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/293)) ([b513578](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/b513578a1f27fef59e64ef800da8f2ff99da719ff1953fae2c4e953a5b0f0ee9))
+
 ## [0.19.5](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.4...superlogica-erp-v0.19.5) (2026-12-29)
 
 

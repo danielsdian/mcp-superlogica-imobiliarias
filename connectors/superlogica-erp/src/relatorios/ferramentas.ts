@@ -46,13 +46,13 @@ function periodo(args: Registro): { inicio: Dia; fim: Dia } {
 
 const PAGINAS = { itensPorPagina: 200, maxPaginas: 25 };
 
-async function lancamentosPorCompetencia(client: SuperlogicaClient, inicio: Dia, fim: Dia, coleta: Coleta) {
+/**
+ * Receitas: cobranças emitidas com competência no período. A API filtra por vencimento, que costuma
+ * vir depois da competência, então a busca vai até dois meses após o fim e o filtro é feito aqui.
+ */
+async function receitasPorCompetencia(client: SuperlogicaClient, inicio: Dia, fim: Dia, coleta: Coleta) {
   const lancamentos: Array<LancamentoDre & { origem: Registro }> = [];
-  let transferencias = 0;
-
-  // Receitas: cobranças emitidas com competência no período. A API filtra por vencimento, que costuma
-  // vir depois da competência, então a busca vai até dois meses após o fim e o filtro é feito aqui.
-  const vistasCobranca = new Set<string>();
+  const vistas = new Set<string>();
   for (const status of ["pendentes", "liquidadas"]) {
     const itens = await buscarPaginas(
       client,
@@ -63,8 +63,8 @@ async function lancamentosPorCompetencia(client: SuperlogicaClient, inicio: Dia,
     );
     for (const item of itens) {
       const id = String(item.id_recebimento_recb ?? "");
-      if (id !== "" && vistasCobranca.has(id)) continue;
-      vistasCobranca.add(id);
+      if (id !== "" && vistas.has(id)) continue;
+      vistas.add(id);
       const dia = diaDaApi(item.dt_competencia_recb) ?? diaDaApi(item.dt_vencimento_recb);
       if (!dia || dia < inicio || dia > fim) continue;
       const valor = valorNumerico(item.vl_emitido_recb ?? item.vl_total_recb);
@@ -72,36 +72,46 @@ async function lancamentosPorCompetencia(client: SuperlogicaClient, inicio: Dia,
       lancamentos.push({ valor, apropriacoes: apropriacoesDe(item, valor), origem: item });
     }
   }
+  return lancamentos;
+}
 
-  // Despesas: contas a pagar com vencimento no período. /despesas filtra por flstatus (0 = todas) e
-  // ignora "status"; só pagina quando "pagina" vai na consulta, o que buscarPaginas sempre faz.
-  const vistasDespesa = new Set<string>();
-  {
-    const itens = await buscarPaginas(
-      client,
-      "/despesas",
-      { flstatus: 0, dtInicio: diaParaApi(inicio), dtFim: diaParaApi(fim), comApropriacoes: 1 },
-      coleta,
-      { ...PAGINAS, idCampo: "id_contabanco_mov" },
-    );
-    for (const item of itens) {
-      const id = String(item.id_contabanco_mov ?? "");
-      if (id !== "" && vistasDespesa.has(id)) continue;
-      vistasDespesa.add(id);
-      if (ehTransferencia(item)) {
-        transferencias++;
-        continue;
-      }
-      const dia = diaDaApi(item.dt_vencimento_mov);
-      if (dia && (dia < inicio || dia > fim)) continue;
-      const bruto = valorNumerico(item.vl_valor_mov);
-      // Conta a pagar é saída: garante o sinal negativo mesmo se a API mandar o valor positivo.
-      const valor = -Math.abs(bruto);
-      if (valor === 0) continue;
-      lancamentos.push({ valor, apropriacoes: apropriacoesDe(item, valor), origem: item });
+/**
+ * Despesas: contas a pagar com vencimento no período. /despesas filtra por flstatus (0 = todas) e
+ * ignora "status"; só pagina quando "pagina" vai na consulta, o que buscarPaginas sempre faz.
+ */
+async function despesasPorCompetencia(client: SuperlogicaClient, inicio: Dia, fim: Dia, coleta: Coleta) {
+  const lancamentos: Array<LancamentoDre & { origem: Registro }> = [];
+  let transferencias = 0;
+  const vistas = new Set<string>();
+  const itens = await buscarPaginas(
+    client,
+    "/despesas",
+    { flstatus: 0, dtInicio: diaParaApi(inicio), dtFim: diaParaApi(fim), comApropriacoes: 1 },
+    coleta,
+    { ...PAGINAS, idCampo: "id_contabanco_mov" },
+  );
+  for (const item of itens) {
+    const id = String(item.id_contabanco_mov ?? "");
+    if (id !== "" && vistas.has(id)) continue;
+    vistas.add(id);
+    if (ehTransferencia(item)) {
+      transferencias++;
+      continue;
     }
+    const dia = diaDaApi(item.dt_vencimento_mov);
+    if (dia && (dia < inicio || dia > fim)) continue;
+    // Conta a pagar é saída: garante o sinal negativo mesmo se a API mandar o valor positivo.
+    const valor = -Math.abs(valorNumerico(item.vl_valor_mov));
+    if (valor === 0) continue;
+    lancamentos.push({ valor, apropriacoes: apropriacoesDe(item, valor), origem: item });
   }
   return { lancamentos, transferencias };
+}
+
+async function lancamentosPorCompetencia(client: SuperlogicaClient, inicio: Dia, fim: Dia, coleta: Coleta) {
+  const receitas = await receitasPorCompetencia(client, inicio, fim, coleta);
+  const despesas = await despesasPorCompetencia(client, inicio, fim, coleta);
+  return { lancamentos: [...receitas, ...despesas.lancamentos], transferencias: despesas.transferencias };
 }
 
 async function lancamentosPorCaixa(

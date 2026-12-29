@@ -186,41 +186,29 @@ function maskBankValue(value: unknown): unknown {
   return text.length > 4 ? `****${text.slice(-2)}` : MASK;
 }
 
+/** Máscara de um valor simples que está num campo classificado. */
+function maskByKind(value: unknown, kind: SensitiveKind): unknown {
+  if (kind === "document") return maskDocumentValue(value);
+  if (kind === "bank") return maskBankValue(value);
+  return value === null || value === "" ? value : MASK;
+}
+
+function maskObject(data: Record<string, unknown>, parentKind: SensitiveKind | null): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (FORBIDDEN_KEYS.has(key)) continue;
+    // Dentro de um campo secreto, o nome do campo filho não enfraquece a máscara.
+    const kind = parentKind === "secret" ? parentKind : (classifyField(key) ?? parentKind);
+    if (value !== null && typeof value === "object") out[key] = maskSensitive(value, kind);
+    else out[key] = kind ? maskByKind(value, kind) : maskSensitive(value, null);
+  }
+  return out;
+}
+
 /** Percorre recursivamente a resposta da API e devolve uma cópia mascarada. */
 export function maskSensitive(data: unknown, parentKind: SensitiveKind | null = null): unknown {
   if (Array.isArray(data)) return data.map((item) => maskSensitive(item, parentKind));
-
-  if (data !== null && typeof data === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
-      if (FORBIDDEN_KEYS.has(key)) continue;
-      // Dentro de um campo secreto, o nome do campo filho não enfraquece a máscara.
-      const kind = parentKind === "secret" ? parentKind : (classifyField(key) ?? parentKind);
-      if (value !== null && typeof value === "object") {
-        out[key] = maskSensitive(value, kind);
-      } else if (kind === "secret") {
-        out[key] = value === null || value === "" ? value : MASK;
-      } else if (kind === "document") {
-        out[key] = maskDocumentValue(value);
-      } else if (kind === "bank") {
-        out[key] = maskBankValue(value);
-      } else {
-        out[key] = maskSensitive(value, null);
-      }
-    }
-    return out;
-  }
-
-  if (typeof data === "string") {
-    if (parentKind === "secret") return data === "" ? data : MASK;
-    if (parentKind === "document") return maskDocumentValue(data);
-    if (parentKind === "bank") return maskBankValue(data);
-    return maskDocumentsInText(data);
-  }
-
-  if (typeof data === "number" && parentKind) {
-    return parentKind === "document" ? maskDocumentValue(data) : parentKind === "bank" ? maskBankValue(data) : MASK;
-  }
-
-  return data;
+  if (data !== null && typeof data === "object") return maskObject(data as Record<string, unknown>, parentKind);
+  if (parentKind && (typeof data === "string" || typeof data === "number")) return maskByKind(data, parentKind);
+  return typeof data === "string" ? maskDocumentsInText(data) : data;
 }

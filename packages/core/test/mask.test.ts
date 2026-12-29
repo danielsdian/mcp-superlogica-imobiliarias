@@ -261,3 +261,45 @@ describe("CNPJ alfanumérico", () => {
     expect(maskDocumentsInText(`${CNPJ} e ${CNPJ_RAW}`)).toBe("**.***.333/0001-** e **.***.333/0001-**");
   });
 });
+
+// Saídas capturadas antes da refatoração de maskSensitive: a máscara não pode mudar.
+describe("caracterização da travessia", () => {
+  it("mascara cada tipo de campo, em objetos e listas", () => {
+    const entrada = {
+      nome: "Fulano",
+      st_cpf_pes: CPF_RAW,
+      st_cnpj: CNPJ_RAW,
+      st_conta_cb: "1234567-8",
+      id_conta_cb: 42,
+      senha: "abc",
+      token: 0,
+      st_pix: "ab",
+      obs: `CPF ${CPF}`,
+      documento: { numero: CPF_RAW, ok: true, vazio: null },
+      st_agencia_cb: ["1234567", 98765, false, null],
+      password: { a: "x", b: "", c: null, d: false },
+    };
+    expect(maskSensitive(entrada)).toStrictEqual({
+      nome: "Fulano",
+      st_cpf_pes: "***.982.247-**",
+      st_cnpj: "**.***.333/0001-**",
+      st_conta_cb: "****-8",
+      id_conta_cb: 42,
+      senha: MASK,
+      token: MASK,
+      st_pix: MASK,
+      obs: "CPF ***.982.247-**",
+      documento: { numero: "***.982.247-**", ok: MASK, vazio: null },
+      st_agencia_cb: ["****67", "****65", false, null],
+      password: { a: MASK, b: "", c: null, d: MASK },
+    });
+  });
+
+  it.each([
+    ["document", ["***.982.247-**", "", null, true, MASK, MASK]],
+    ["bank", ["****25", "", null, true, MASK, MASK]],
+    ["secret", [MASK, "", null, true, MASK, MASK]],
+  ] as const)("itens soltos com a classe herdada %s", (classe, esperado) => {
+    expect(maskSensitive([CPF_RAW, "", null, true, 7, "ab"], classe)).toStrictEqual(esperado);
+  });
+});

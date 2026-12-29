@@ -253,7 +253,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_fornecedores",
     title: "Listar fornecedores",
     description:
-      "Lista os fornecedores do financeiro, sem total nem ordem garantida. Vêm 50 por página por padrão, só com as colunas principais; completo=true traz todas.\n\nPara um fornecedor pelo id_favorecido_fav (o de listar_contas_a_pagar), use id. Para buscar por nome, use pesquisa no formato campo:valor (nome, fantasia, razao ou email), como nome:Silva. Os dois filtros são aplicados pela API, antes da paginação.\n\nPara inquilinos e proprietários, use listar_pessoas. Para o que a imobiliária tem a pagar, listar_contas_a_pagar.",
+      "Lista os fornecedores do financeiro, sem total nem ordem garantida. Vêm 50 por página por padrão, só com as colunas principais; completo=true traz todas.\n\nPara um fornecedor pelo id_favorecido_fav (o de listar_contas_a_pagar), use id. Para buscar por nome, use pesquisa no formato campo:valor (nome, fantasia, razao ou email). Os dois filtros são aplicados pela API, antes da paginação.\n\nPara inquilinos e proprietários, use listar_pessoas. Para o que a imobiliária tem a pagar, listar_contas_a_pagar.",
     outputShape: saidaFinanceiro(
       "Fornecedores: id_favorecido_fav, st_nome_fav, st_fantasia_fav, st_telefone_fav, st_email_fav, id_forma_pag.",
     ),

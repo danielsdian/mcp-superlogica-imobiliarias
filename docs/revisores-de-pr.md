@@ -37,7 +37,7 @@ Cada apontamento cai em uma só classe, testada nesta ordem:
 2. **Real:** levou a uma mudança no PR, ou apontou um defeito confirmado que virou issue.
 3. **Descartado:** errado ou irrelevante, com o motivo na conversa.
 
-A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das conversas de cada um.
+A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das conversas de cada um. O CodeFactor pode publicar só o status, sem conversa: os apontamentos dele ficam no link **Details** do check e contam do mesmo jeito.
 
 ## Registro
 

@@ -11,6 +11,7 @@ Objetivo: saber, com dados de 10 PRs, quais revisores automáticos acham erro re
 | cubic | [`cubic.yaml`](../cubic.yaml) |
 | Sourcery | Painel do Sourcery (não lê arquivo de configuração do repositório) e os arquivos de instruções para agentes (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/instructions/`) |
 | CodeFactor | Site do CodeFactor (análise estática, sem IA) |
+| Codacy | Painel do Codacy (análise estática; o revisor por IA comenta só na primeira revisão) |
 
 No painel do Sourcery, para este repositório:
 
@@ -29,12 +30,12 @@ No painel do Sourcery, para este repositório:
 
 ## Como contar
 
-Entram os PRs com código, workflow ou Docker abertos depois que os cinco revisores estiverem ativos. PRs de release e do Dependabot não entram.
+Entram os PRs com código, workflow ou Docker abertos depois que os seis revisores estiverem ativos. PRs de release e do Dependabot não entram.
 
 Cada apontamento cai em uma só classe, testada nesta ordem:
 
 1. **Repetido:** o mesmo ponto que outro revisor já tinha apontado; o crédito é de quem apontou primeiro.
-2. **Real:** levou a uma mudança no PR, ou apontou um defeito confirmado que virou issue.
+2. **Real:** apontou um defeito confirmado, corrigido no PR ou registrado em issue. Sugestão de estilo aceita não conta.
 3. **Descartado:** errado ou irrelevante, com o motivo na conversa.
 
 A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das conversas de cada um. O CodeFactor pode publicar só o status, sem conversa: os apontamentos dele ficam no link **Details** do check e contam do mesmo jeito.
@@ -43,9 +44,9 @@ A tabela é preenchida em lote, depois do 5º e do 10º PR, a partir das convers
 
 Cada célula: `reais / repetidos / descartados`. Use `-` quando o revisor não revisou o PR (limite de uso, falha ou fora do ar).
 
-| PR | CodeRabbit | Gitar | cubic | Sourcery | CodeFactor | Achado real mais importante |
-| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| | | | | | | |
+| PR | CodeRabbit | Gitar | cubic | Sourcery | CodeFactor | Codacy | Achado real mais importante |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| | | | | | | | |
 
 ## Decisão após 10 PRs
 

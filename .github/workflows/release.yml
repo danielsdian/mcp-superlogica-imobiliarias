@@ -38,6 +38,8 @@ jobs:
   release-please:
     name: release-please
     runs-on: ubuntu-latest
+    # Chave da App só no environment, restrito à main (CONTRIBUTING.md).
+    environment: somente-main
     permissions:
       contents: write
       pull-requests: write

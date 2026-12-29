@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.3](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.13.2...core-v0.13.3) (2026-12-29)
+
+
+### Corrigido
+
+* **core:** reduzir a complexidade apontada pelo CodeFactor sem mudar o comportamento ([#301](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/301)) ([2a6f0ea](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/2a6f0ea168e188bb9100e593db88417026da39becc513f2355e19a86c14262c6))
+
 ## [0.13.2](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.13.1...core-v0.13.2) (2026-12-29)
 
 

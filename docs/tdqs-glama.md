@@ -117,32 +117,56 @@ Detalhes vistos nos comentários:
   telefone, e com menos, como parte do nome; um parâmetro faz o conector ler tudo, filtrar e paginar com
   total; outro é ignorado pela API; o texto vai codificado no link.
 
-### Observado nas releases antigas
+### Observado no histórico das releases
 
-Em 29/12/2026 foram abertas pelo seletor **Release** a primeira release avaliada dos quatro
-conectores e lidos os comentários de cinco ferramentas fracas delas (duas do ERP, duas do WhatsApp e
-uma da Scaza). Não foi uma leitura de todas as releases nem de todos os comentários.
+Em 29/12/2026 foram lidas, pelo seletor **Release**, as avaliações de todas as releases avaliadas:
+20 do ERP (Glama 0.1.0 a 0.1.19), 13 do WhatsApp, 7 da Scaza e 8 do Google Contatos. Definições
+iguais compartilham a avaliação, então cada avaliação diferente foi lida uma vez.
 
-| Conector (`v0.1.0`) | Média | Menor nota | Média em 29/12 |
-| --- | --- | --- | --- |
-| Superlógica ERP | 3,3 | 2,1 | 4,7 |
-| Scaza | 3,6 | 3,0 | 4,6 |
-| WhatsApp | 4,5 | 4,1 | 4,8 |
-| Google Contatos | 4,6 | 4,5 | 4,8 |
+Média das ferramentas, com a menor nota entre parênteses, nas releases em que mudou:
 
-- **Frase nominal sem verbo** ("Centros de custo do financeiro") tirou Purpose 2 ou 3 e foi tratada
-  em Conciseness como falta de conteúdo, não como economia (3 ou 4).
-- **Só recurso e filtros** ("Despesas lançadas em contratos, por contrato e período") tirou Behavior,
-  Completeness e Usage Guidelines 2. A mesma ferramenta, `listar_despesas_contrato`, foi de 2,5 para
-  5,0 depois de ganhar verbo, padrões, paginação, alternativas e esquema de saída.
-- **Sem esquema de saída**, os comentários cobraram o que volta: campos, ids, ordem, paginação e
-  volume aproximado. No WhatsApp, que tem esquema de saída, não cobraram.
-- **Repetir limites do esquema** (padrão e máximo de um número) e listar parâmetros como rótulos
-  soltos custaram ponto em Conciseness.
-- **Parameters subiu para 4** quando a descrição trouxe uma restrição que o esquema não expressa (não
-  incluir CPF/CNPJ no texto) e o que acontece com um valor ambíguo (devolve as opções).
-- O avaliador não segue as âncoras à risca: uma descrição sem orientação nenhuma tirou Usage
-  Guidelines 1, e não 2.
+| Conector | Evolução |
+| --- | --- |
+| Superlógica ERP | 0.1.0: 3,3 (2,1); 0.1.1: 4,3 (3,9); 0.1.4: 4,4 (3,5); 0.1.5: 4,6 (4,3); 0.1.11: 4,7 (4,3); 0.1.17: 4,6 (3,5); 0.1.19: 4,7 (4,3) |
+| WhatsApp | 0.1.0: 4,5 (4,1); 0.8.2: 4,7 (4,4); 0.9.1: 4,8 (4,6); 0.12.0: 4,7 (4,5); 0.12.1: 4,8 (4,6); 0.12.4: 4,9 (4,8) |
+| Scaza | 0.1.0: 3,6 (3,0); 2.0.0: 4,6 (4,3); 3.0.1: 4,6 (4,5); 3.0.3: 4,6 (4,4) |
+| Google Contatos | 0.1.0: 4,6 (4,5); 0.1.1: 4,5 (4,1); 2.4.1: 4,5 (4,2); 3.0.1: 4,8 (4,6); 3.0.3: 4,8 (4,7) |
+
+O que derrubou a nota:
+
+- **Documentar o que não é parâmetro:** `listar_vistorias` citou o filtro `fl_status_vis`, que não
+  estava no esquema, e foi a 3,5, com 3 em Behavior, Completeness e Usage Guidelines (ERP 0.1.17).
+- **Cortar filtros e limites:** sem a frase sobre o filtro por status e a paginação até 500 por
+  página, `listar_imoveis` caiu para 3,5, com Behavior 2 (ERP 0.1.4).
+- **Citar um campo sem dizer o que é:** `consultar_saldo_caixa` citou `dt_ordenacao` e perdeu em
+  Conciseness e Completeness (ERP 0.1.17). Explicado como a data que volta, virou elogio (0.1.18).
+- **Frase nominal, sem verbo:** Purpose 2 ou 3 nas primeiras releases.
+- **Texto telegráfico, ";" em cadeia, parênteses encadeados e jargão:** Conciseness 4.
+  `listar_pessoas` foi de 4,3 para 4,7 na reescrita que tirou "vão juntos a ela" (ERP 0.1.9).
+- **Parágrafo que começa com nome de parâmetro em minúscula** ("dias olha só a data..."): um
+  comentário leu como erro de pontuação (WhatsApp 0.12.4).
+- **Tirar uma alternativa:** sem a frase "use `atualizar_item_vistoria`", Usage Guidelines de
+  `detalhar_vistoria` caiu de 5 para 4 (ERP 0.1.2). A ferramenta citada nem existia e a versão com
+  ela tinha tirado 4,6: o Glama não confere os nomes, então confira antes de publicar.
+
+O que subiu a nota:
+
+- **Dizer o resultado de cada modo de chamada:** `listar_despesas_contrato` tinha 2,5 na 0.1.0 e 3,6
+  na 0.1.18; foi a 5,0 na 0.1.19, ao descrever o que volta em cada combinação de parâmetros, o que a
+  API ignora e as ferramentas vizinhas.
+- **Exclusão explícita com a alternativa:** "para imóveis use `listar_imoveis_scaza`" levou Usage
+  Guidelines de `listar_cadastros_scaza` a 5.
+- **Juntar as frases quebradas:** no WhatsApp 0.12.4, com o mesmo texto, os descontos por quebra de
+  linha sumiram; a média foi de 4,8 para 4,9 e a menor nota de 4,6 para 4,8.
+
+O avaliador varia, então não conclua de um ponto em uma dimensão:
+
+- `listar_mensagens_recentes` (WhatsApp) foi de 4,9 para 4,5 na 0.12.0, com Parameters e Behavior
+  menores, sem mudar descrição nem parâmetros: só o esquema de saída ganhou um campo.
+- `listar_conversas` (WhatsApp) perdeu um ponto em Conciseness na 0.12.4, por enumerar os campos de
+  retorno, com o mesmo texto que antes tirava 5.
+- `listar_inconsistencias_scaza` tinha Behavior 5 na 3.0.1 e, com conteúdo quase igual, 3 na 3.0.3, por
+  não falar de ordem nem de paginação.
 
 ### Observado na nota do servidor
 
@@ -171,7 +195,6 @@ uma da Scaza). Não foi uma leitura de todas as releases nem de todos os coment�
 - Uma ordem que atende as seis dimensões: o que a ferramenta faz e devolve; como o resultado se comporta
   (parada, corte, ordem, padrão, o que é ignorado); como o valor de cada parâmetro é interpretado; quando
   usar outra. Frases completas, uma por fato, sem quebrar a frase no meio da linha.
-- Juntar as linhas das docstrings do WhatsApp pode subir Conciseness. Não foi testado.
 - Tool Count e Completeness do servidor não mudam só com texto: pedem menos ferramentas ou a escrita
   exposta. A escrita vem desligada por padrão, o que provavelmente explica o comentário de somente
   leitura. Nenhuma das duas mudanças se justifica só pela nota.
@@ -184,11 +207,14 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 
 | Data | Servidor | Release | Média das ferramentas | Menor nota | Servidor | Dimensões | Comentários abaixo de 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-28 | Superlógica ERP | 0.1.18 | 4,6 | não anotada | A 4,1 | 4 / 5 / 3 / 3 | 84 |
-| 2026-12-28 | WhatsApp | 0.12.2 | 4,8 | não anotada | A 4,6 | 4 / 5 / 5 / 4 | 16 |
-| 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | não anotada | A 4,6 | 5 / 4 / 4 / 4 | 8 |
-| 2026-12-28 | Scaza | 3.0.2 | 4,6 | não anotada | A 4,4 | 4 / 5 / 4 / 3 | 17 |
+| 2026-12-28 | Superlógica ERP | 0.1.18 | 4,6 | 3,6 | A 4,1 | 4 / 5 / 3 / 3 | 84 |
+| 2026-12-28 | WhatsApp | 0.12.2 | 4,8 | 4,6 | A 4,6 | 4 / 5 / 5 / 4 | 16 |
+| 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | 4,6 | A 4,6 | 5 / 4 / 4 / 4 | 8 |
+| 2026-12-28 | Scaza | 3.0.2 | 4,6 | 4,5 | A 4,4 | 4 / 5 / 4 / 3 | 17 |
 | 2026-12-29 | Superlógica ERP | Glama 0.1.19 (erp 0.19.4) | 4,7 | 4,3 | A 4,1 | 4 / 4 / 2 / 3 | 66 |
 | 2026-12-29 | WhatsApp | 0.12.3 | 4,8 | 4,6 | A 4,6 | 4 / 5 / 5 / 4 | 12 |
 | 2026-12-29 | Google Contatos | 3.0.3 | 4,8 | 4,7 | A 4,8 | 5 / 5 / 5 / 4 | 7 |
 | 2026-12-29 | Scaza | 3.0.3 | 4,6 | 4,4 | A 4,5 | 4 / 5 / 5 / 4 | 13 |
+| 2026-12-29 | WhatsApp | 0.12.4 | 4,9 | 4,8 | ainda não recalculada | não recalculadas | 11 |
+
+A nota do servidor do WhatsApp na página pública era a de 05:00 UTC, anterior à release 0.12.4 (05:33 UTC).

@@ -342,7 +342,9 @@ function deCatalogo(op: OperacaoCatalogo): OperacaoSpec {
 function lerCampos(op: OperacaoCatalogo, bruto: unknown): CorpoEscrita {
   const validos = camposValidos.safeParse(bruto);
   if (!validos.success)
-    throw new Error(`campos inválidos: ${validos.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+    throw new Error(
+      `campos inválidos: ${validos.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`,
+    );
   const campos = normalizarCampos(validos.data);
   const fora = op.campos ? Object.keys(campos).filter((k) => !op.campos!.includes(k)) : [];
   if (fora.length)

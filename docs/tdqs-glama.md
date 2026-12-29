@@ -8,7 +8,8 @@ Roteiro para repetir, a cada release, a revisão das notas do [Glama](https://gl
 | --- | --- | --- | --- |
 | `https://glama.ai/mcp/servers/danielsdian/<repo>/score` | não | nota e quatro dimensões do servidor, links das ferramentas | leitura sob demanda |
 | `.../<repo>/tools/<nome>` | não | seis dimensões da ferramenta, cada uma com comentário | leitura sob demanda |
-| `.../<repo>/admin/tdqs` | sim | todas as ferramentas numa tela, com a média | leitura sob demanda |
+| `.../<repo>/admin/tdqs` | sim | todas as ferramentas numa tela, com a média; o seletor **Release** mostra as notas e os comentários de releases anteriores | leitura sob demanda |
+| `https://tdqs.dev/spec` e `/dimensions` | não | pesos, fórmulas e parte das âncoras de nota | leitura sob demanda |
 | [API do Glama](https://glama.ai/mcp/reference), `GET /v1/servers/{namespace}/{slug}` | chave (`Bearer`) | só o `qualityScore` do servidor, sem dimensões nem notas por ferramenta (conforme o OpenAPI; não testada com chave) | possível |
 | [tdqs.dev](https://tdqs.dev), via [`tdqs.yml`](../.github/workflows/tdqs.yml) | `TDQS_API_KEY` | nota por ferramenta e dimensão, com comparação | já automatizada: cada repositório tem o seu `tdqs.yml` |
 
@@ -34,7 +35,10 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
 2. Abra cada ferramenta e leia o comentário de toda dimensão, inclusive as com nota 5,
    que mostram o que manter e repetir. Só a nota ou o resumo da ferramenta não basta.
    Diga quantos comentários leu (com 5 e abaixo de 5) e quais não abriram.
-3. Compare com a tabela "Rodadas" de docs/tdqs-glama.md.
+3. Compare com a tabela "Rodadas" de docs/tdqs-glama.md e anote a menor nota de ferramenta
+   de cada servidor. Se a nota de uma ferramenta caiu, abra a mesma ferramenta na release
+   anterior pelo seletor Release do /admin/tdqs e compare os dois comentários.
+   Comece a correção pela ferramenta de menor nota.
 4. Para cada recomendação, confira no código ou numa leitura real (nunca escrita) antes
    de mudar a descrição. Não invente comportamento. Prefira descrições detalhadas, com o
    essencial primeiro: não corte informação para subir Conciseness. Descarte o que o conector não sabe
@@ -47,11 +51,41 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
    por servidor.
 ```
 
+## Como a nota é calculada
+
+Publicado em [tdqs.dev](https://tdqs.dev/spec), lido em 29/12/2026. Pode mudar: confira o
+[changelog](https://tdqs.dev/changelog) se a conta deixar de fechar.
+
+- **Ferramenta:** média ponderada de Purpose (25%), Usage Guidelines (20%), Behavior (20%),
+  Parameters (15%), Conciseness (10%) e Completeness (10%), de 1 a 5, com uma casa decimal.
+- **Letras:** A a partir de 3,5; B, 3,0; C, 2,0; D, 1,0.
+- **Qualidade das definições:** `0,6 × média + 0,4 × menor nota` das ferramentas. Uma ferramenta fraca
+  puxa o servidor inteiro.
+- **Coerência:** média das quatro dimensões do servidor (desambiguação, nomes, quantidade de
+  ferramentas, completude).
+- **Nota do servidor:** `0,7 × qualidade + 0,3 × coerência`.
+
+As notas do Glama das quatro releases de 29/12 fecham com essa conta (ERP 4,1; WhatsApp 4,6;
+Google Contatos 4,8; Scaza 4,5).
+
+Regras por dimensão publicadas:
+
+| Dimensão | Regra |
+| --- | --- |
+| Purpose | 5 pede verbo e recurso específicos e a diferença para as ferramentas vizinhas; sem a diferença, 4; vago, 3; só repetir o nome, 2 |
+| Usage Guidelines | 5 pede quando usar, quando não usar e a alternativa pelo nome; contexto claro sem exclusões, 4; uso implícito, 3; sem orientação, 2 |
+| Behavior | julgada em relação às anotações; contradizê-las dá 1 |
+| Parameters | com mais de 80% do esquema descrito, a base é 3; sem parâmetros, 4; abaixo de 50%, a descrição precisa compensar |
+| Conciseness | cada frase com função e o essencial primeiro; repetir o esquema não conta; descrição curta demais também perde |
+| Completeness | proporcional à complexidade; com esquema de saída, a descrição não precisa explicar o retorno |
+
+Descrição vazia dá 1 em tudo. Toda dimensão abaixo de 3 é registrada como *smell*. O tamanho não
+tem regra própria: só pesa por Conciseness.
+
 ## O que mexe na nota
 
-Aprendizados das rodadas de 28 e 29/12/2026. O Glama não publica o critério completo nas páginas
-lidas: o que está em "Observado" foi visto nas telas e nos comentários; o que está em "Inferido" é
-leitura nossa e pode estar errado.
+Aprendizados das rodadas de 28 e 29/12/2026. O que está em "Observado" foi visto nas telas e nos
+comentários do Glama; o que está em "Inferido" é leitura nossa e pode estar errado.
 
 ### Observado na ficha da ferramenta
 
@@ -82,6 +116,33 @@ Detalhes vistos nos comentários:
   de 4. Os quatro 5 explicam a interpretação do valor: com 6 dígitos ou mais o texto é lido como
   telefone, e com menos, como parte do nome; um parâmetro faz o conector ler tudo, filtrar e paginar com
   total; outro é ignorado pela API; o texto vai codificado no link.
+
+### Observado nas releases antigas
+
+Em 29/12/2026 foram abertas pelo seletor **Release** a primeira release avaliada dos quatro
+conectores e lidos os comentários de cinco ferramentas fracas delas (duas do ERP, duas do WhatsApp e
+uma da Scaza). Não foi uma leitura de todas as releases nem de todos os comentários.
+
+| Conector (`v0.1.0`) | Média | Menor nota | Média em 29/12 |
+| --- | --- | --- | --- |
+| Superlógica ERP | 3,3 | 2,1 | 4,7 |
+| Scaza | 3,6 | 3,0 | 4,6 |
+| WhatsApp | 4,5 | 4,1 | 4,8 |
+| Google Contatos | 4,6 | 4,5 | 4,8 |
+
+- **Frase nominal sem verbo** ("Centros de custo do financeiro") tirou Purpose 2 ou 3 e foi tratada
+  em Conciseness como falta de conteúdo, não como economia (3 ou 4).
+- **Só recurso e filtros** ("Despesas lançadas em contratos, por contrato e período") tirou Behavior,
+  Completeness e Usage Guidelines 2. A mesma ferramenta, `listar_despesas_contrato`, foi de 2,5 para
+  5,0 depois de ganhar verbo, padrões, paginação, alternativas e esquema de saída.
+- **Sem esquema de saída**, os comentários cobraram o que volta: campos, ids, ordem, paginação e
+  volume aproximado. No WhatsApp, que tem esquema de saída, não cobraram.
+- **Repetir limites do esquema** (padrão e máximo de um número) e listar parâmetros como rótulos
+  soltos custaram ponto em Conciseness.
+- **Parameters subiu para 4** quando a descrição trouxe uma restrição que o esquema não expressa (não
+  incluir CPF/CNPJ no texto) e o que acontece com um valor ambíguo (devolve as opções).
+- O avaliador não segue as âncoras à risca: uma descrição sem orientação nenhuma tirou Usage
+  Guidelines 1, e não 2.
 
 ### Observado na nota do servidor
 
@@ -121,13 +182,13 @@ Detalhes vistos nos comentários:
 
 Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantidade de ferramentas, completude.
 
-| Data | Servidor | Release | Média das ferramentas | Servidor | Dimensões | Comentários abaixo de 5 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-28 | Superlógica ERP | 0.1.18 | 4,6 | A 4,1 | 4 / 5 / 3 / 3 | 84 |
-| 2026-12-28 | WhatsApp | 0.12.2 | 4,8 | A 4,6 | 4 / 5 / 5 / 4 | 16 |
-| 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | A 4,6 | 5 / 4 / 4 / 4 | 8 |
-| 2026-12-28 | Scaza | 3.0.2 | 4,6 | A 4,4 | 4 / 5 / 4 / 3 | 17 |
-| 2026-12-29 | Superlógica ERP | Glama 0.1.19 (erp 0.19.4) | 4,7 | A 4,1 | 4 / 4 / 2 / 3 | 66 |
-| 2026-12-29 | WhatsApp | 0.12.3 | 4,8 | A 4,6 | 4 / 5 / 5 / 4 | 12 |
-| 2026-12-29 | Google Contatos | 3.0.3 | 4,8 | A 4,8 | 5 / 5 / 5 / 4 | 7 |
-| 2026-12-29 | Scaza | 3.0.3 | 4,6 | A 4,5 | 4 / 5 / 5 / 4 | 13 |
+| Data | Servidor | Release | Média das ferramentas | Menor nota | Servidor | Dimensões | Comentários abaixo de 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 | Superlógica ERP | 0.1.18 | 4,6 | não anotada | A 4,1 | 4 / 5 / 3 / 3 | 84 |
+| 2026-12-28 | WhatsApp | 0.12.2 | 4,8 | não anotada | A 4,6 | 4 / 5 / 5 / 4 | 16 |
+| 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | não anotada | A 4,6 | 5 / 4 / 4 / 4 | 8 |
+| 2026-12-28 | Scaza | 3.0.2 | 4,6 | não anotada | A 4,4 | 4 / 5 / 4 / 3 | 17 |
+| 2026-12-29 | Superlógica ERP | Glama 0.1.19 (erp 0.19.4) | 4,7 | 4,3 | A 4,1 | 4 / 4 / 2 / 3 | 66 |
+| 2026-12-29 | WhatsApp | 0.12.3 | 4,8 | 4,6 | A 4,6 | 4 / 5 / 5 / 4 | 12 |
+| 2026-12-29 | Google Contatos | 3.0.3 | 4,8 | 4,7 | A 4,8 | 5 / 5 / 5 / 4 | 7 |
+| 2026-12-29 | Scaza | 3.0.3 | 4,6 | 4,4 | A 4,5 | 4 / 5 / 5 / 4 | 13 |

@@ -313,7 +313,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_notas_fiscais",
     title: "Listar notas fiscais",
     description:
-      "Lista as NFS-e pela data de emissão, sem total (50 por página); completo=true traz todas as colunas, menos o XML. status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
+      "Lista as NFS-e pela data de emissão, sem total (padrão: 50 por página); completo=true traz todas as colunas, menos o XML. status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
     outputShape: saidaFinanceiro(
       "Notas: id_nota_not, st_numero_not, dt_emissao_not, vl_valor_not, fl_status_not, st_urlnfse_not, id_recebimento_recb.",
     ),

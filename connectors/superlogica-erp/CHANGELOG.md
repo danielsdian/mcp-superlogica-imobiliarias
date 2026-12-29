@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.19.4](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.3...superlogica-erp-v0.19.4) (2026-12-29)
+
+
+### Corrigido
+
+* **erp:** explicar paginação, erros e precedência nas descrições (TDQS) ([#285](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/285)) ([2a07c35](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/2a07c35099ea4ce8211b1b0d0ae696bd9e23ebe0e4fe7aa77766cb9bb4b11c24))
+* **erp:** não devolver o link do boleto em JSON (link_2via_json) ([#286](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/286)) ([e7d67bc](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/e7d67bcc6c5d360a91f89c13ccdd2e35f225be067e8c235898776e20e6a390ea))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.13.1 to 0.13.2
+
 ## [0.19.3](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.2...superlogica-erp-v0.19.3) (2026-12-29)
 
 

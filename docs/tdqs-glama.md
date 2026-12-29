@@ -237,7 +237,8 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
 ### O que os comentários ainda apontam
 
 Candidatas vistas na tarde de 29/12, ainda não aplicadas. Tire daqui o que entrar numa release.
-Todas estão em PR desde a mesma tarde: mcp-whatsapp#64, mcp-scaza#52 e #299 neste repositório.
+Todas estão em PR desde a mesma tarde: danielsdian/mcp-whatsapp#64, danielsdian/mcp-scaza#52 e #299
+neste repositório.
 
 | Onde | Ajuste | Conferido em |
 | --- | --- | --- |

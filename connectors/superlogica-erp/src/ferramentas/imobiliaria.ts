@@ -181,7 +181,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_historico_contrato",
     title: "Histórico de um contrato",
     description:
-      "Lista os eventos de um contrato (reajustes, observações, alterações), todos numa resposta, sem paginação e sem ordem garantida. Use para saber o que já mudou; id é o id_contrato_con de listar_contratos, que traz os dados atuais.",
+      "Lista os eventos de um contrato (reajustes, observações, alterações), todos numa resposta, sem paginação e sem ordem garantida. Use para saber o que já mudou; id é o id_contrato_con de listar_contratos, que traz os dados atuais. Um id que não existe não dá erro: a resposta vem sem a chave data.",
     outputShape: saidaImobiliaria("Eventos: data, texto e autor."),
     path: "/contratos/historico",
     inputShape: { id: id("ID do contrato.") },
@@ -227,7 +227,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_encargos_imovel",
     title: "Listar encargos de um imóvel",
     description:
-      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta, sem paginação. idImovel é o id_imovel_imo de listar_imoveis; a API o ignora e o conector filtra. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU, use listar_lancamentos_iptu.",
+      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta, sem paginação. idImovel é o id_imovel_imo de listar_imoveis; a API o ignora e o conector filtra. Um imóvel que não existe não dá erro: vem o mesmo avisoPaginacao de um imóvel sem encargo entre os devolvidos. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU, use listar_lancamentos_iptu.",
     outputShape: saidaImobiliaria("Encargos do imóvel."),
     path: "/imoveis/encargos",
     inputShape: { idImovel: id("ID do imóvel.") },
@@ -338,7 +338,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_vistoria",
     title: "Detalhes de vistorias",
     description:
-      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). O histórico não informa total: avance pagina até vir vazia. idVistoria, de listar_vistorias, restringe o histórico; com modelos ele é lido como id_modelo_vmo e traz os itens (itens_modelo). Não lista vistorias: use listar_vistorias; eventos de manutenção, detalhar_manutencao.",
+      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). idVistoria é opcional nos dois modos: de listar_vistorias, restringe o histórico (sem ele, vêm os eventos de todas as vistorias); com modelos, é lido como id_modelo_vmo e traz os itens (itens_modelo). O histórico vem dos eventos mais recentes aos mais antigos, pagina e itensPorPagina vão à API e não há total: avance pagina até vir vazia. Nos modelos, a API ignorou pagina nos testes (a mesma lista volta), então não os pagine. Não lista vistorias: use listar_vistorias; eventos de manutenção, detalhar_manutencao.",
     outputShape: saidaImobiliaria("Eventos do histórico ou modelos."),
     path: "/vistorias/historico",
     inputShape: {

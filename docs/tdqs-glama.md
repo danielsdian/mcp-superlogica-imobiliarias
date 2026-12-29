@@ -55,3 +55,7 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 | 2026-12-28 | WhatsApp | 0.12.2 | 4,8 | A 4,6 | 4 / 5 / 5 / 4 | 16 |
 | 2026-12-28 | Google Contatos | 3.0.2 | 4,8 | A 4,6 | 5 / 4 / 4 / 4 | 8 |
 | 2026-12-28 | Scaza | 3.0.2 | 4,6 | A 4,4 | 4 / 5 / 4 / 3 | 17 |
+| 2026-12-29 | Superlógica ERP | Glama 0.1.19 (erp 0.19.4) | 4,7 | A 4,1 | 4 / 4 / 2 / 3 | 66 |
+
+Em 29/12/2026, o Glama ainda avaliava a release anterior do WhatsApp (0.12.2), do Google Contatos
+(3.0.2) e do Scaza (3.0.2), por isso eles não têm linha nesta rodada.

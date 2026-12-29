@@ -160,7 +160,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_contas_bancarias",
     title: "Listar contas bancárias",
     description:
-      "Lista as contas bancárias e de caixa numa só resposta, sem parâmetros nem paginação. Cada uma traz id_conta_cb, st_descricao_cb, banco, agência, conta e os marcadores fl_principal_cb e fl_desativar_cb. Use o id_conta_cb para filtrar por conta no caixa e nas cobranças; para categorias, listar_plano_de_contas.",
+      "Lista as contas bancárias e de caixa numa só resposta, sem parâmetros, paginação nem ordem garantida. Cada uma traz id_conta_cb, st_descricao_cb, banco, agência, conta e os marcadores fl_principal_cb e fl_desativar_cb. Use o id_conta_cb para filtrar por conta no caixa e nas cobranças; para categorias, listar_plano_de_contas.",
     outputShape: saidaFinanceiro("Contas bancárias e de caixa."),
     api: "financeiro",
     path: "/contabancos",
@@ -339,7 +339,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_formas_pagamento",
     title: "Listar formas de pagamento",
     description:
-      "Lista as formas de pagamento numa só resposta, com o nome em st_forma_pag; id 0 é forma válida, não campo vazio. Use para traduzir o id_forma_pag de contas a pagar, cobranças e fornecedores.",
+      "Lista as formas de pagamento numa só resposta, com o nome em st_forma_pag; id 0 é forma válida, não campo vazio. Use para traduzir o id_forma_pag de contas a pagar, cobranças e fornecedores; não traz contas bancárias, que vêm de listar_contas_bancarias.",
     outputShape: saidaFinanceiro("Formas: id_forma_pag e st_forma_pag."),
     api: "financeiro",
     path: "/formasdepagamento",

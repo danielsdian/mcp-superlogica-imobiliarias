@@ -29,6 +29,31 @@ export function separarTelefones(texto: string): string[] {
     .filter((t) => t.replace(/\D/g, "").length >= 8);
 }
 
+/**
+ * Número escrito sem DDI: devolve o resultado, quando não há o que completar (0800 e afins, ou sem DDD),
+ * ou os dígitos, com o 55 na frente quando têm DDD.
+ */
+function semDdi(digitos: string): TelefoneNormalizado | string {
+  // 0800 e afins: compara pelo número inteiro, sem virar DDD 80.
+  if (NAO_GEOGRAFICO.test(digitos)) return { chave: digitos, semDdd: false };
+  // Zero de tronco ("019 99999-0000").
+  const limpo = digitos.length >= 11 && digitos.startsWith("0") ? digitos.replace(/^0+/, "") : digitos;
+  if (limpo.length === 8 || limpo.length === 9) return { chave: limpo.slice(-8), semDdd: true };
+  return limpo.length === 10 || limpo.length === 11 ? `55${limpo}` : limpo;
+}
+
+/** Recebe os dígitos já com o DDI e monta o E.164 quando são 55 + DDD (2) + 8 ou 9 dígitos. */
+function comDdi(digitos: string): TelefoneNormalizado {
+  if (!digitos.startsWith("55") || (digitos.length !== 12 && digitos.length !== 13)) {
+    return { chave: digitos, semDdd: false };
+  }
+  const ddd = digitos.slice(2, 4);
+  const assinante = digitos.slice(4);
+  // Celular antigo sem o nono dígito (começa com 6 a 9 e tem 8 dígitos): completa no E.164.
+  const completo = assinante.length === 8 && /^[6-9]/.test(assinante) ? `9${assinante}` : assinante;
+  return { e164: `+55${ddd}${completo}`, chave: `55${ddd}${assinante.slice(-8)}`, semDdd: false };
+}
+
 /** Normaliza um número (formato brasileiro por padrão). Devolve undefined se não parecer telefone. */
 export function normalizarTelefone(texto: string): TelefoneNormalizado | undefined {
   const bruto = texto.trim();
@@ -38,31 +63,13 @@ export function normalizarTelefone(texto: string): TelefoneNormalizado | undefin
   const internacional = bruto.startsWith("+") || digitos.startsWith("00");
   if (digitos.startsWith("00")) digitos = digitos.slice(2);
 
-  if (internacional && !digitos.startsWith("55")) {
-    // Número de outro país: compara pelo número inteiro.
-    return { e164: `+${digitos}`, chave: digitos, semDdd: false };
-  }
-
   if (!internacional) {
-    // 0800 e afins: compara pelo número inteiro, sem virar DDD 80.
-    if (NAO_GEOGRAFICO.test(digitos)) return { chave: digitos, semDdd: false };
-    // Zero de tronco ("019 99999-0000").
-    if (digitos.length >= 11 && digitos.startsWith("0")) digitos = digitos.replace(/^0+/, "");
-    if (digitos.length === 8 || digitos.length === 9) {
-      return { chave: digitos.slice(-8), semDdd: true };
-    }
-    if (digitos.length === 10 || digitos.length === 11) digitos = `55${digitos}`;
+    const nacional = semDdi(digitos);
+    return typeof nacional === "string" ? comDdi(nacional) : nacional;
   }
-
-  // Aqui o número deve ser 55 + DDD (2) + 8 ou 9 dígitos.
-  if (!digitos.startsWith("55") || (digitos.length !== 12 && digitos.length !== 13)) {
-    return { chave: digitos, semDdd: false };
-  }
-  const ddd = digitos.slice(2, 4);
-  const assinante = digitos.slice(4);
-  // Celular antigo sem o nono dígito (começa com 6 a 9 e tem 8 dígitos): completa no E.164.
-  const completo = assinante.length === 8 && /^[6-9]/.test(assinante) ? `9${assinante}` : assinante;
-  return { e164: `+55${ddd}${completo}`, chave: `55${ddd}${assinante.slice(-8)}`, semDdd: false };
+  // Número de outro país: compara pelo número inteiro.
+  if (!digitos.startsWith("55")) return { e164: `+${digitos}`, chave: digitos, semDdd: false };
+  return comDdi(digitos);
 }
 
 /** true se os dois números são o mesmo (pela chave, ou pelos 8 últimos dígitos quando um não tem DDD). */

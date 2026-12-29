@@ -330,46 +330,65 @@ function deCatalogo(op: OperacaoCatalogo): OperacaoSpec {
     financeira,
     inputShape: shapeCatalogo(op),
     montar: async (a, ctx) => {
-      const validos = camposValidos.safeParse(a.campos);
-      if (!validos.success)
-        throw new Error(
-          `campos inválidos: ${validos.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`,
-        );
-      const campos = normalizarCampos(validos.data);
-      if (op.campos) {
-        const fora = Object.keys(campos).filter((k) => !op.campos!.includes(k));
-        if (fora.length)
-          throw new Error(
-            `Campos não aceitos por ${op.metodo} ${op.rota}: ${fora.join(", ")}. Aceitos: ${op.campos.join(", ")}.`,
-          );
-      }
-      let corpo = campos;
-      let antes: CorpoEscrita | undefined;
-      if (op.mesclar) {
-        const id = campos[op.mesclar.campoId];
-        if (id === undefined || !/^\d+$/.test(String(id)))
-          throw new Error(`Informe ${op.mesclar.campoId} (número) em campos.`);
-        const atual = await lerRegistro(ctx.leitura, op.mesclar.leitura, op.mesclar.campoId.toLowerCase(), String(id));
-        const base: CorpoEscrita = {};
-        for (const campo of op.campos ?? []) {
-          const v = atual[campo.toLowerCase()];
-          if (v !== undefined && v !== null && v !== "" && typeof v !== "object")
-            base[campo] = typeof v === "number" ? v : String(v);
-        }
-        corpo = { ...base, ...campos };
-        antes = {};
-        for (const k of Object.keys(campos)) {
-          const igual = Array.isArray(corpo[k]) ? false : String(base[k] ?? "") === String(corpo[k]);
-          if (!igual) antes[k] = base[k] ?? "";
-        }
-        if (Object.keys(antes).length === 0) throw new Error("Os valores pedidos já são os atuais: nada para gravar.");
-      }
-      const faltando = (op.obrigatorios ?? []).filter((k) => corpo[k] === undefined || corpo[k] === "");
-      if (faltando.length)
-        throw new Error(`Faltam campos obrigatórios para ${op.metodo} ${op.rota}: ${faltando.join(", ")}.`);
-      return { corpo, antes };
+      const campos = lerCampos(op, a.campos);
+      const montagem = op.mesclar ? await mesclarComAtual(op, op.mesclar, campos, ctx) : { corpo: campos };
+      conferirObrigatorios(op, montagem.corpo);
+      return { corpo: montagem.corpo, antes: montagem.antes };
     },
   };
+}
+
+/** Valida o objeto `campos` de uma operação do catálogo e recusa o que a rota não aceita. */
+function lerCampos(op: OperacaoCatalogo, bruto: unknown): CorpoEscrita {
+  const validos = camposValidos.safeParse(bruto);
+  if (!validos.success)
+    throw new Error(`campos inválidos: ${validos.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+  const campos = normalizarCampos(validos.data);
+  const fora = op.campos ? Object.keys(campos).filter((k) => !op.campos!.includes(k)) : [];
+  if (fora.length)
+    throw new Error(
+      `Campos não aceitos por ${op.metodo} ${op.rota}: ${fora.join(", ")}. Aceitos: ${op.campos!.join(", ")}.`,
+    );
+  return campos;
+}
+
+/** Campos preenchidos do registro atual, só entre os que a rota aceita. */
+function camposAtuais(op: OperacaoCatalogo, atual: Record<string, unknown>): CorpoEscrita {
+  const base: CorpoEscrita = {};
+  for (const campo of op.campos ?? []) {
+    const v = atual[campo.toLowerCase()];
+    if (v !== undefined && v !== null && v !== "" && typeof v !== "object")
+      base[campo] = typeof v === "number" ? v : String(v);
+  }
+  return base;
+}
+
+/** PUT de cadastro inteiro: parte do registro atual e muda só os campos pedidos. */
+async function mesclarComAtual(
+  op: OperacaoCatalogo,
+  mesclar: NonNullable<OperacaoCatalogo["mesclar"]>,
+  campos: CorpoEscrita,
+  ctx: Contexto,
+): Promise<Montagem> {
+  const idRegistro = campos[mesclar.campoId];
+  if (idRegistro === undefined || !/^\d+$/.test(String(idRegistro)))
+    throw new Error(`Informe ${mesclar.campoId} (número) em campos.`);
+  const atual = await lerRegistro(ctx.leitura, mesclar.leitura, mesclar.campoId.toLowerCase(), String(idRegistro));
+  const base = camposAtuais(op, atual);
+  const corpo = { ...base, ...campos };
+  const antes: CorpoEscrita = {};
+  for (const k of Object.keys(campos)) {
+    const igual = Array.isArray(corpo[k]) ? false : String(base[k] ?? "") === String(corpo[k]);
+    if (!igual) antes[k] = base[k] ?? "";
+  }
+  if (Object.keys(antes).length === 0) throw new Error("Os valores pedidos já são os atuais: nada para gravar.");
+  return { corpo, antes };
+}
+
+function conferirObrigatorios(op: OperacaoCatalogo, corpo: CorpoEscrita): void {
+  const faltando = (op.obrigatorios ?? []).filter((k) => corpo[k] === undefined || corpo[k] === "");
+  if (faltando.length)
+    throw new Error(`Faltam campos obrigatórios para ${op.metodo} ${op.rota}: ${faltando.join(", ")}.`);
 }
 
 /** Lê um registro por ID e confere o ID (algumas rotas ignoram o filtro). */

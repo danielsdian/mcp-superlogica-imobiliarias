@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.3](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.2...superlogica-erp-v0.19.3) (2026-12-29)
+
+
+### Corrigido
+
+* **erp:** detalhar parâmetros nas descrições (TDQS) ([#283](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/283)) ([c6ee86a](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/c6ee86aac8b318c427833cfa9f4e1f04a2275f9b12328647e185762c9dc2f994))
+
 ## [0.19.2](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.1...superlogica-erp-v0.19.2) (2026-12-28)
 
 

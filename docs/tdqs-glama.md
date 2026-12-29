@@ -65,8 +65,12 @@ Publicado em [tdqs.dev](https://tdqs.dev/spec), lido em 29/12/2026. Pode mudar: 
   ferramentas, completude).
 - **Nota do servidor:** `0,7 × qualidade + 0,3 × coerência`.
 
-As notas do Glama das quatro releases de 29/12 fecham com essa conta (ERP 4,1; WhatsApp 4,6;
-Google Contatos 4,8; Scaza 4,5).
+Segundo a especificação, cada nota é arredondada para uma casa, meio para cima, inclusive a
+qualidade antes de entrar na nota do servidor, e a média usada é a exata, não a exibida.
+
+As notas de servidor vistas em 29/12 não seguem isso à risca: elas fecham quando a conta usa a média
+exibida (uma casa) e arredonda a qualidade (ERP 4,1; WhatsApp 0.12.3 4,6 e 0.12.4 4,8; Google
+Contatos 4,8; Scaza 4,5). Com a média exata, Google Contatos e WhatsApp 0.12.4 dariam 4,7.
 
 Regras por dimensão publicadas:
 
@@ -77,7 +81,7 @@ Regras por dimensão publicadas:
 | Behavior | julgada em relação às anotações; contradizê-las dá 1 |
 | Parameters | com mais de 80% do esquema descrito, a base é 3; sem parâmetros, 4; abaixo de 50%, a descrição precisa compensar |
 | Conciseness | cada frase com função e o essencial primeiro; repetir o esquema não conta; descrição curta demais também perde |
-| Completeness | proporcional à complexidade; com esquema de saída, a descrição não precisa explicar o retorno |
+| Completeness | proporcional à complexidade; com esquema de saída presente e não vazio, a descrição não precisa explicar o retorno; se o esquema não descreve os campos, mantenha o retorno nela |
 
 Descrição vazia dá 1 em tudo. Toda dimensão abaixo de 3 é registrada como *smell*. O tamanho não
 tem regra própria: só pesa por Conciseness.
@@ -215,6 +219,4 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 | 2026-12-29 | WhatsApp | 0.12.3 | 4,8 | 4,6 | A 4,6 | 4 / 5 / 5 / 4 | 12 |
 | 2026-12-29 | Google Contatos | 3.0.3 | 4,8 | 4,7 | A 4,8 | 5 / 5 / 5 / 4 | 7 |
 | 2026-12-29 | Scaza | 3.0.3 | 4,6 | 4,4 | A 4,5 | 4 / 5 / 5 / 4 | 13 |
-| 2026-12-29 | WhatsApp | 0.12.4 | 4,9 | 4,8 | ainda não recalculada | não recalculadas | 11 |
-
-A nota do servidor do WhatsApp na página pública era a de 05:00 UTC, anterior à release 0.12.4 (05:33 UTC).
+| 2026-12-29 | WhatsApp | 0.12.4 | 4,9 | 4,8 | A 4,8 | 4 / 5 / 5 / 4 | 11 |

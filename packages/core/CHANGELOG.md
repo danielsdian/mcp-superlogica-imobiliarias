@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.2](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.13.1...core-v0.13.2) (2026-12-29)
+
+
+### Corrigido
+
+* **erp:** explicar paginação, erros e precedência nas descrições (TDQS) ([#285](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/285)) ([2a07c35](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/2a07c35099ea4ce8211b1b0d0ae696bd9e23ebe0e4fe7aa77766cb9bb4b11c24))
+
 ## [0.13.1](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.13.0...core-v0.13.1) (2026-12-28)
 
 

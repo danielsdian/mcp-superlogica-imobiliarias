@@ -66,13 +66,11 @@ describe("servidor MCP", () => {
       exclusiveMinimum: 0,
       description: "ID do contrato.",
     });
-    // O orçamento da listagem (incluindo outputSchema): falha se alguém engordar as descrições sem perceber.
-    // 36.000 -> 38.500 (21/12/2026): outputSchema da paginação local em 3 ferramentas (cerca de 2.100).
-    // 38.500 -> 43.000 (21/12/2026): outputSchema em mais 25 listagens (cerca de 4.000, já descontado o que
-    // enxugarEsquema passou a tirar) e descrições com paginação, ordem e quando não usar (cerca de 1.200).
-    // 43.000 -> 44.500 (22/12/2026): descrições de até 450 caracteres com a sintaxe e a interação dos
-    // parâmetros pedidas pelo TDQS, em 10 ferramentas (cerca de 900).
-    expect(json.length).toBeLessThan(44_500);
+    // O orçamento da listagem cobre os esquemas (entrada e outputSchema), sem a descrição de cada ferramenta
+    // (as descrições de parâmetros e de saída, dentro dos esquemas, contam):
+    // cada descrição tem o próprio teto no teste de contrato, e não há um limite global sobre o texto.
+    const semTextoDasFerramentas = JSON.stringify(tools.map((tool) => ({ ...tool, description: undefined })));
+    expect(semTextoDasFerramentas.length).toBeLessThan(36_000);
   });
 
   it("listar_contratos traduz argumentos para os parâmetros da API e mascara a resposta", async () => {

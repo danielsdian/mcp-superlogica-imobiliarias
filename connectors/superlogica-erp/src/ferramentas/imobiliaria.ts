@@ -129,7 +129,7 @@ const PESSOAS: SuperlogicaToolSpec = {
   name: "listar_pessoas",
   title: "Listar pessoas do cadastro",
   description:
-    "Lista o cadastro de pessoas do ERP, sem total nem ordem garantida; avance pagina até vir vazia. Para achar alguém pelo nome, prefira-a a listar_clientes_financeiro, porque ela traz o id_pessoa_pes (contratos e imóveis) e o id_sacado_sac (financeiro). papel escolhe a rota da API, e id e pesquisa filtram dentro dela. Para o resumo de uma pessoa, use consultar_situacao_pessoa.",
+    "Lista o cadastro de pessoas do ERP, sem total nem ordem garantida: avance pagina até vir vazia.\n\nO parâmetro papel escolhe a rota da API, e id e pesquisa filtram dentro dela.\n\nPara achar alguém pelo nome, prefira esta a listar_clientes_financeiro, porque ela traz o id_pessoa_pes (contratos e imóveis) e o id_sacado_sac (financeiro). Para o resumo de uma pessoa, use consultar_situacao_pessoa.",
   outputShape: saidaImobiliaria(
     "Pessoas: id_pessoa_pes, id_sacado_sac, st_nome_pes, telefones, st_email_pes, documento mascarado, cidade.",
   ),
@@ -228,7 +228,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_cidades_bairros",
     title: "Listar cidades ou bairros",
     description:
-      "Lista cidades (tipo=cidades) ou bairros (tipo=bairros) com imóvel cadastrado, numa só resposta, sem paginação nem ordem. Bairros vêm de todas as cidades, sem dizer qual, e podem repetir com outra grafia. Para ver os imóveis, ou saber a cidade de um bairro (st_cidade_imo), use listar_imoveis.",
+      "Lista cidades (tipo=cidades) ou bairros (tipo=bairros) com imóvel cadastrado, numa só resposta, sem paginação, total nem ordem. Cada item traz só o nome, em st_cidade_imo ou st_bairro_imo.\n\nOs bairros vêm de todas as cidades, sem dizer qual, e podem repetir com outra grafia.\n\nPara ver os imóveis, ou saber a cidade de um bairro (st_cidade_imo), use listar_imoveis.",
     outputShape: { data: z.array(z.unknown()).optional().describe("Cidades ou bairros.") },
     path: "/imoveis/cidades",
     pathFor: (a) => (a.tipo === "bairros" ? "/imoveis/bairros" : "/imoveis/cidades"),
@@ -350,7 +350,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_vistoria",
     title: "Detalhes de vistorias",
     description:
-      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). idVistoria é opcional nos dois modos: de listar_vistorias, restringe o histórico (sem ele, vêm os eventos de todas as vistorias); com modelos, é lido como id_modelo_vmo e traz os itens (itens_modelo). O histórico vem dos eventos mais recentes aos mais antigos, pagina e itensPorPagina vão à API e não há total: avance pagina até vir vazia. Nos modelos, a API ignorou pagina nos testes (a mesma lista volta), então não os pagine. Não lista vistorias: use listar_vistorias; eventos de manutenção, detalhar_manutencao.",
+      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). Não lista vistorias: para isso, use listar_vistorias.\n\nO idVistoria é opcional nos dois modos. No histórico, é o id de listar_vistorias e restringe os eventos; sem ele, vêm os de todas as vistorias. Com modelos, é lido como id_modelo_vmo e traz os itens (itens_modelo).\n\nO histórico vem dos eventos mais recentes aos mais antigos. Nele, pagina e itensPorPagina vão à API e não há total: avance pagina até vir vazia. Nos modelos, a API ignorou pagina nos testes (a mesma lista volta), então não os pagine.\n\nPara eventos de manutenção, use detalhar_manutencao.",
     outputShape: saidaImobiliaria("Eventos do histórico ou modelos."),
     path: "/vistorias/historico",
     inputShape: {
@@ -395,7 +395,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_imoveis_vagos",
     title: "Listar despesas de imóveis vagos",
     description:
-      "Lista as despesas lançadas em imóveis desocupados, sem total; avance pagina até vir vazia. dataInicio e dataFim são a competência. detalhado=true usa outra rota, com mais campos por lançamento, que ignora id; no teste, ela recusou (403) um usuário sem perfil de suporte. Os nomes de proprietários vêm ocultos. Para despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista as despesas lançadas em imóveis desocupados. Não há total: avance pagina até vir vazia.\n\nAs datas dataInicio e dataFim são a competência. Os nomes de proprietários vêm ocultos.\n\nCom detalhado=true, o conector usa outra rota, que traz mais campos por lançamento e ignora id. No teste, essa rota recusou (403) um usuário sem perfil de suporte.\n\nPara despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliaria("Despesas dos imóveis vagos."),
     path: "/imoveisdespesa",
     pathFor: (a) => (a.detalhado === true ? "/imoveisdespesa/listar" : "/imoveisdespesa"),
@@ -422,7 +422,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_cobrancas",
     title: "Listar cobranças (boletos) de aluguel",
     description:
-      "Lista os boletos de aluguel dos inquilinos, cada um com a composição, sem total; avance pagina até vir vazia, com itensPorPagina pequeno. O período é o vencimento; sem datas e sem idContrato, vem o mês atual. idCliente (id_sacado_sac) traz todas as cobranças dele, de qualquer contrato. Para a liquidação no financeiro, use listar_cobrancas_financeiro; para os atrasos de hoje, listar_inadimplencia.",
+      "Lista os boletos de aluguel dos inquilinos, cada um com a composição.\n\nNão há total: avance pagina até vir vazia, com itensPorPagina pequeno. O período filtra o vencimento; sem datas e sem idContrato, vem o mês atual. O idCliente (id_sacado_sac) traz todas as cobranças dele, de qualquer contrato.\n\nPara a liquidação no financeiro, use listar_cobrancas_financeiro. Para os atrasos de hoje, listar_inadimplencia.",
     outputShape: saidaImobiliaria("Boletos, cada um com a composição aninhada."),
     path: "/cobrancas",
     inputShape: {

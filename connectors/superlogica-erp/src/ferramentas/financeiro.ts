@@ -113,7 +113,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_extrato_caixa",
     title: "Consultar extrato do caixa",
     description:
-      "Lista os lançamentos do caixa entre dataInicio e dataFim, de todas as contas ou só da idConta informada (de listar_contas_bancarias); tipo separa créditos e débitos. A API devolve o período inteiro a cada chamada e o conector pagina (padrão 100, com total e totalDePaginas), então prefira períodos curtos. Para o saldo, use consultar_saldo_caixa; para totais por mês, calcular_fluxo_caixa; por categoria, calcular_dre.",
+      'Lista os lançamentos do caixa entre dataInicio e dataFim, liquidados ou não, de todas as contas ou só da idConta informada (de listar_contas_bancarias).\n\nEm cada item, vl_valor_mov é positivo nos créditos e negativo nos débitos, e fl_status_mov vale 1 (liquidado) ou 0 (em aberto). Os boletos de um mesmo dia vêm somados numa linha. Com tipo=todos (padrão), a primeira linha da página 1 é o "Saldo anterior" (fl_status_mov -1, com o campo saldo), que também conta no total. O filtro por creditos ou debitos é feito pela API.\n\nA API devolve o período inteiro a cada chamada e o conector pagina (padrão 100, com total e totalDePaginas), então prefira períodos curtos.\n\nPara o saldo, use consultar_saldo_caixa; para totais por mês, calcular_fluxo_caixa; por categoria, calcular_dre.',
     api: "financeiro",
     path: "/caixa",
     outputShape: SAIDA_PAGINADA_LOCAL,
@@ -160,7 +160,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_contas_bancarias",
     title: "Listar contas bancárias",
     description:
-      "Lista as contas bancárias e de caixa numa só resposta, sem parâmetros, paginação nem ordem garantida. Cada uma traz id_conta_cb, st_descricao_cb, banco, agência, conta e os marcadores fl_principal_cb e fl_desativar_cb. Use o id_conta_cb para filtrar por conta no caixa e nas cobranças; para categorias, listar_plano_de_contas.",
+      "Lista as contas bancárias e de caixa numa só resposta, sem parâmetros, paginação nem ordem garantida. Cada uma traz id_conta_cb, st_descricao_cb, banco, agência, conta e os marcadores fl_principal_cb e fl_desativar_cb.\n\nUse o id_conta_cb para filtrar por conta no caixa e nas cobranças.\n\nPara o saldo de uma conta, use consultar_saldo_caixa; para os lançamentos, consultar_extrato_caixa; para categorias, listar_plano_de_contas.",
     outputShape: saidaFinanceiro("Contas bancárias e de caixa."),
     api: "financeiro",
     path: "/contabancos",
@@ -170,7 +170,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_cobrancas_financeiro",
     title: "Listar cobranças do financeiro",
     description:
-      "Lista as cobranças do financeiro com liquidação, crédito e link de segunda via, sem total e com 50 por página por padrão; completo=true traz os demais campos, nunca tokens, cartão ou Pix; cada cobrança completa tem cerca de 6,5 KB, então peça poucas por página. O período filtra o vencimento, ou o crédito com porDataDeCredito=true, e sem datas vale o mês atual. status, clientes (id_sacado_sac) e idConta filtram na API. Para boletos de aluguel, use listar_cobrancas; para receitas avulsas, listar_receitas_avulsas.",
+      "Lista as cobranças do financeiro, com liquidação, crédito e link de segunda via.\n\nNão há total, e vêm 50 por página por padrão. Com completo=true vêm também os demais campos, nunca tokens, cartão ou Pix. Cada cobrança completa tem cerca de 6,5 KB, então peça poucas por página.\n\nO período filtra o vencimento, ou o crédito com porDataDeCredito=true; sem datas, vale o mês atual. Os filtros status, clientes (id_sacado_sac) e idConta são aplicados pela API.\n\nPara boletos de aluguel, use listar_cobrancas; para receitas avulsas, listar_receitas_avulsas.",
     outputShape: saidaFinanceiro(
       "Cobranças: id_recebimento_recb, id_sacado_sac, dt_vencimento_recb, vl_total_recb, fl_status_recb, link_2via.",
     ),
@@ -253,7 +253,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_fornecedores",
     title: "Listar fornecedores",
     description:
-      "Lista os fornecedores do financeiro com as colunas principais (50 por página por padrão), sem total nem ordem garantida; completo=true traz todas. Com o id_favorecido_fav (o de listar_contas_a_pagar), use id; por nome, pesquisa em campo:valor (nome, fantasia, razao ou email), como nome:Silva. Os dois filtram na API antes da paginação. Para inquilinos e proprietários, use listar_pessoas; para o que a imobiliária tem a pagar, listar_contas_a_pagar.",
+      "Lista os fornecedores do financeiro, sem total nem ordem garantida. Vêm 50 por página por padrão, só com as colunas principais; completo=true traz todas.\n\nPara um fornecedor pelo id_favorecido_fav (o de listar_contas_a_pagar), use id. Para buscar por nome, use pesquisa no formato campo:valor (nome, fantasia, razao ou email), como nome:Silva. Os dois filtros são aplicados pela API, antes da paginação.\n\nPara inquilinos e proprietários, use listar_pessoas. Para o que a imobiliária tem a pagar, listar_contas_a_pagar.",
     outputShape: saidaFinanceiro(
       "Fornecedores: id_favorecido_fav, st_nome_fav, st_fantasia_fav, st_telefone_fav, st_email_fav, id_forma_pag.",
     ),
@@ -290,7 +290,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_receitas_avulsas",
     title: "Listar receitas avulsas (composições)",
     description:
-      "Lista as receitas avulsas (composições), como taxas e serviços, com produto, valor, mês, vencimento e status, sem total (50 por página por padrão). clientes restringe aos id_sacado_sac (sem ele, vêm todos); apenasForaDeCobranca=true traz só as que ainda não viraram cobrança. Para boletos, use listar_cobrancas_financeiro ou, de aluguel, listar_cobrancas.",
+      "Lista as receitas avulsas (composições), como taxas e serviços. Cada uma traz produto, valor, mês, vencimento e status.\n\nNão há total, e vêm 50 por página por padrão. O parâmetro clientes restringe aos id_sacado_sac informados; sem ele, vêm todos. Com apenasForaDeCobranca=true, vêm só as que ainda não viraram cobrança.\n\nPara boletos, use listar_cobrancas_financeiro; para os de aluguel, listar_cobrancas.",
     outputShape: saidaFinanceiro(
       "Composições: id_composicao_comp, id_sacado_sac, st_descricao_prd, st_valor_comp, st_mesano_comp, fl_status_comp.",
     ),

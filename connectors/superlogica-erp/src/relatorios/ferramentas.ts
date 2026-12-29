@@ -141,7 +141,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
       name: "calcular_dre",
       title: "Calcular DRE do período",
       description:
-        "Calcula o DRE de até 366 dias por plano de contas, com totais, resultado, margem e diagnóstico. regime=caixa (padrão) usa os lançamentos liquidados, inclui o aluguel a repassar e aceita idConta; regime=competencia usa cobranças e contas a pagar do período. nivel agrupa pelo nível do plano (2 reúne em 2.1, 2.2), e sem idPlano vale o plano que mais casa com as categorias dos lançamentos, com aviso no resultado quando há mais de um. Para saldo, use consultar_saldo_caixa; para a evolução do caixa, calcular_fluxo_caixa. Não serve para ver títulos um a um.",
+        "Calcula o DRE de até 366 dias por plano de contas, com totais, resultado, margem e diagnóstico.\n\nCom regime=caixa (padrão), usa os lançamentos liquidados, inclui o aluguel a repassar e aceita idConta. Com regime=competencia, usa as cobranças e as contas a pagar do período.\n\nO parâmetro nivel agrupa pelo nível do plano (2 reúne em 2.1, 2.2). Sem idPlano, vale o plano que mais casa com as categorias dos lançamentos, e o resultado avisa quando há mais de um.\n\nPara saldo, use consultar_saldo_caixa; para a evolução do caixa, calcular_fluxo_caixa. Não serve para ver títulos um a um.",
       inputShape: {
         dataInicio: data("Início."),
         dataFim: data("Fim."),
@@ -225,7 +225,7 @@ export function relatorioTools(client: SuperlogicaClient): ToolDefinition[] {
       name: "calcular_fluxo_caixa",
       title: "Fluxo de caixa do período",
       description:
-        "Calcula o fluxo de caixa realizado de até 366 dias: entradas, saídas, transferências e saldos por mês, semana ou dia (agruparPor), com os não liquidados à parte. Sem idConta, soma todas as contas e traz o total de cada uma em porBanco. Período maior, ou por dia acima de 93 dias, devolve erro. Para categorias, use calcular_dre; para os lançamentos, consultar_extrato_caixa.",
+        "Calcula o fluxo de caixa realizado: entradas, saídas, transferências e saldos, com os não liquidados à parte. O parâmetro agruparPor define se os valores vêm por mês, semana ou dia.\n\nSem idConta, soma todas as contas e traz o total de cada uma em porBanco.\n\nO período vai até 366 dias, ou até 93 dias no agrupamento por dia; acima disso, a chamada devolve erro.\n\nPara categorias, use calcular_dre; para os lançamentos, consultar_extrato_caixa.",
       inputShape: {
         dataInicio: data("Início."),
         dataFim: data("Fim."),

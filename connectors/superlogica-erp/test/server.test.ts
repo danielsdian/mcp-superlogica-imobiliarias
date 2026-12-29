@@ -72,7 +72,8 @@ describe("servidor MCP", () => {
     // enxugarEsquema passou a tirar) e descrições com paginação, ordem e quando não usar (cerca de 1.200).
     // 43.000 -> 44.500 (22/12/2026): descrições de até 450 caracteres com a sintaxe e a interação dos
     // parâmetros pedidas pelo TDQS, em 10 ferramentas (cerca de 900).
-    expect(json.length).toBeLessThan(44_500);
+    // 44.500 -> 48.000 (29/12/2026): descrições detalhadas, sem cortar informação por tamanho.
+    expect(json.length).toBeLessThan(48_000);
   });
 
   it("listar_contratos traduz argumentos para os parâmetros da API e mascara a resposta", async () => {

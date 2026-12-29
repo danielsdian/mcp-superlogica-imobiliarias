@@ -473,7 +473,7 @@ export function resumoTools(client: SuperlogicaClient, baseUrl: string): ToolDef
       name: "consultar_situacao_imovel",
       title: "Situação de um imóvel",
       description:
-        "Resume um imóvel numa só chamada: proprietários, contrato ativo, inquilinos, cobranças e repasses pendentes, manutenções e última vistoria, com links do ERP. Comece por aqui em perguntas sobre um imóvel; as ferramentas listar_* servem para filtrar ou ver mais. Informe codigo ou id (com os dois, vale o id); sem código exato, devolve erro com até 5 parecidos, e parte que falha traz o próprio erro. Para vários imóveis, use listar_imoveis.",
+        "Resume um imóvel numa só chamada: proprietários, contrato ativo, inquilinos, cobranças e repasses pendentes, manutenções e última vistoria, com links do ERP. Comece por aqui quando a pergunta for sobre um imóvel; as ferramentas listar_* servem para filtrar ou ver mais. Informe codigo ou id (com os dois, vale o id); sem código exato, devolve erro com até 5 parecidos, e uma parte que falha traz o próprio erro. Para vários imóveis, use listar_imoveis.",
       inputShape: {
         codigo: z
           .string()

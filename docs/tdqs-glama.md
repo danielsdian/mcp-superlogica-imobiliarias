@@ -16,6 +16,10 @@ As notas do tdqs.dev não são as do Glama: não compare uma com a outra.
 
 Não há script que colete as páginas do Glama. Os [termos](https://glama.ai/policies/terms-of-service) proíbem raspagem para obter o que a API controla; use o prompt abaixo, num agente com navegador, sob demanda.
 
+## Como escrever as descrições
+
+Detalhar vale mais que encurtar. Não corte informação que muda o uso (paginação, erros, precedência entre parâmetros, o que volta) para ganhar nota em Conciseness ou para caber num limite; se o teste de tamanho estourar, aumente o limite no mesmo PR e diga por quê. Só entra fato conferido no código ou numa leitura real.
+
 ## Prompt
 
 ```text
@@ -30,7 +34,8 @@ mcp-whatsapp, mcp-google-contatos e mcp-scaza, para a release que acabei de publ
    não abriram.
 3. Compare com a tabela "Rodadas" de docs/tdqs-glama.md.
 4. Para cada recomendação, confira no código ou numa leitura real (nunca escrita) antes
-   de mudar a descrição. Não invente comportamento. Descarte o que o conector não sabe
+   de mudar a descrição. Não invente comportamento. Prefira descrições detalhadas: não
+   corte informação por tamanho nem para subir Conciseness. Descarte o que o conector não sabe
    (autenticação, limite de taxa) e o que é teto da régua (Parameters com o schema já
    100% descrito).
 5. Rode os checks da stack (npm run check; pytest e Ruff no WhatsApp) e abra um PR em

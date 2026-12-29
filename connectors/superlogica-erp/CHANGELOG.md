@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.5](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.4...superlogica-erp-v0.19.5) (2026-12-29)
+
+
+### Corrigido
+
+* **erp:** explicar paginação e ids inexistentes nas descrições (TDQS) ([#288](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/288)) ([8405b5d](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/8405b5ddb4e5bfdb760d49b7f959012eba3cd98fe49d5649872a9337b31a5b8d))
+* **erp:** não repassar sessão, login e permissões de usuários do ERP ([#289](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/289)) ([2f9de2f](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/2f9de2f0b802c3290cab0ce987225d1df27cc42d203804e5c48f431ce70e1bf5))
+
 ## [0.19.4](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/superlogica-erp-v0.19.3...superlogica-erp-v0.19.4) (2026-12-29)
 
 

@@ -81,6 +81,8 @@ O CI ([`ci.yml`](.github/workflows/ci.yml)) roda o mesmo em todo PR (Node 22, 24
 
 ### Avaliação TDQS das definições
 
+As notas publicadas no Glama são outra avaliação: para revisá-las a cada release, siga [`docs/tdqs-glama.md`](docs/tdqs-glama.md).
+
 O [`scripts/exportar-tools.mjs`](scripts/exportar-tools.mjs) exporta as definições das ferramentas (depois de `npm run build`). Sem `--tdqs` ele é local e offline; com `--tdqs`, roda o `tdqs lint` (local) e a nota completa no [tdqs.dev](https://tdqs.dev) com o [`mcp-tdqs`](https://github.com/glama-ai/tdqs) fixado no `package.json`. A chave vem só da variável `TDQS_API_KEY`, e a conta tem 30 avaliações por dia, divididas com os outros repositórios da família.
 
 ```bash

@@ -216,7 +216,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_cidades_bairros",
     title: "Listar cidades ou bairros",
     description:
-      "Lista cidades ou bairros com imóvel cadastrado, numa só resposta e sem ordem. Bairros vêm de todas as cidades, sem dizer qual, e podem repetir com outra grafia. Para os imóveis, listar_imoveis.",
+      "Lista cidades ou bairros com imóvel cadastrado, numa só resposta e sem ordem. Bairros vêm de todas as cidades, sem dizer qual, e podem repetir com outra grafia. Para os imóveis ou a cidade de um bairro, listar_imoveis.",
     outputShape: { data: z.array(z.unknown()).optional().describe("Cidades ou bairros.") },
     path: "/imoveis/cidades",
     pathFor: (a) => (a.tipo === "bairros" ? "/imoveis/bairros" : "/imoveis/cidades"),
@@ -316,7 +316,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_manutencao",
     title: "Detalhes de manutenções",
     description:
-      "Consulta os eventos, os prestadores ou os orçamentos das manutenções, conforme dado (historico, fornecedores ou orcamentos). Com idManutencao, de listar_manutencoes, vêm só os daquele chamado; sem ele, os de todos. O resultado tem total e totalDePaginas, com 50 por página por padrão. Os dados gerais do chamado ficam em listar_manutencoes, e as vistorias, em detalhar_vistoria.",
+      "Consulta os eventos, os prestadores ou os orçamentos das manutenções, conforme dado (historico, fornecedores ou orcamentos). Com idManutencao, de listar_manutencoes, vêm só os daquele chamado; sem ele, os de todos. Resultado paginado, com total. Os dados gerais do chamado ficam em listar_manutencoes, e as vistorias, em detalhar_vistoria.",
     path: "/manutencoes/historico",
     outputShape: SAIDA_PAGINADA_LOCAL,
     inputShape: {
@@ -338,7 +338,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "detalhar_vistoria",
     title: "Detalhes de vistorias",
     description:
-      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos), sem total. idVistoria, de listar_vistorias, restringe o histórico; com modelos ele é lido como id_modelo_vmo e traz os itens (itens_modelo). Não lista vistorias: use listar_vistorias; eventos de manutenção, detalhar_manutencao.",
+      "Consulta o histórico das vistorias (dado=historico) ou os modelos (dado=modelos). Histórico sem total: avance pagina até vir vazia. idVistoria, de listar_vistorias, restringe o histórico; com modelos ele é lido como id_modelo_vmo e traz os itens (itens_modelo). Não lista vistorias: use listar_vistorias; eventos de manutenção, detalhar_manutencao.",
     outputShape: saidaImobiliaria("Eventos do histórico ou modelos."),
     path: "/vistorias/historico",
     inputShape: {
@@ -356,7 +356,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_contrato",
     title: "Listar despesas de contrato",
     description:
-      "Lista despesas lançadas em contratos de locação; use id para uma despesa e idContrato para as de um contrato, que o conector lê por inteiro e pagina (padrão 50, com total). Sem idContrato, a página vem da API. Nos testes, a API ignorou o período. Para imóveis vagos, use listar_despesas_imoveis_vagos; para contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista despesas lançadas em contratos de locação. Com idContrato, o conector lê tudo, filtra e pagina com total; sem ele, a página vem da API, sem total. Nos testes, a API ignorou o período. Para imóveis vagos, listar_despesas_imoveis_vagos; para contas da imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliariaOuPaginada("Despesas dos contratos."),
     path: "/despesas",
     inputShape: {
@@ -382,7 +382,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_imoveis_vagos",
     title: "Listar despesas de imóveis vagos",
     description:
-      "Lista as despesas lançadas em imóveis desocupados, sem total; avance pagina até vir vazia. dataInicio e dataFim são a competência. detalhado=true usa outra rota, com mais campos por lançamento, que não aceita id. Os nomes de proprietários vêm ocultos. Para despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista as despesas lançadas em imóveis desocupados, sem total; avance pagina até vir vazia. dataInicio e dataFim são a competência. detalhado=true usa outra rota, que ignora id e pode exigir perfil de suporte (403). Os nomes de proprietários vêm ocultos. Para despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliaria("Despesas dos imóveis vagos."),
     path: "/imoveisdespesa",
     pathFor: (a) => (a.detalhado === true ? "/imoveisdespesa/listar" : "/imoveisdespesa"),

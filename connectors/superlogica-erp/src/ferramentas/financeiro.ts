@@ -226,7 +226,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_plano_de_contas",
     title: "Listar plano de contas",
     description:
-      "Sem id, lista os planos de contas; com id, as contas de receita e despesa do plano (st_conta_cont e descrição), numa só resposta. Centros de custo: listar_centros_custo; DRE pronto: calcular_dre.",
+      "Sem id, lista os planos de contas; com id, as contas de receita e despesa do plano (st_conta_cont e descrição), numa só resposta; id inexistente dá lista vazia. Centros de custo: listar_centros_custo; DRE calculado: calcular_dre.",
     outputShape: saidaFinanceiro(
       "Planos (id_planoconta_plc, st_nome_plc) ou contas (st_conta_cont, st_descricao_cont).",
     ),
@@ -253,7 +253,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_fornecedores",
     title: "Listar fornecedores",
     description:
-      "Lista os fornecedores do financeiro com as colunas principais (50 por página por padrão), sem total nem ordem garantida; completo=true traz todas. id e pesquisa filtram na API antes da paginação, e pesquisa usa campo:valor (nome, fantasia, razao ou email), como nome:Silva. O id_favorecido_fav é o mesmo de listar_contas_a_pagar. Para inquilinos e proprietários, use listar_pessoas.",
+      "Lista os fornecedores do financeiro com as colunas principais (50 por página por padrão), sem total nem ordem garantida; completo=true traz todas. Com o id_favorecido_fav (o de listar_contas_a_pagar), use id; por nome, pesquisa em campo:valor (nome, fantasia, razao ou email), como nome:Silva. Para inquilinos e proprietários, use listar_pessoas.",
     outputShape: saidaFinanceiro(
       "Fornecedores: id_favorecido_fav, st_nome_fav, st_fantasia_fav, st_telefone_fav, st_email_fav, id_forma_pag.",
     ),
@@ -313,7 +313,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "listar_notas_fiscais",
     title: "Listar notas fiscais",
     description:
-      "Lista as NFS-e pela data de emissão, sem o XML e sem total (50 por página por padrão). status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
+      "Lista as NFS-e pela data de emissão, sem total (50 por página); completo=true traz todas as colunas, menos o XML. status separa emitidas de canceladas, e clientes aceita id_sacado_sac de listar_clientes_financeiro. Para a cobrança da nota, use listar_cobrancas_financeiro; para receitas sem cobrança, listar_receitas_avulsas.",
     outputShape: saidaFinanceiro(
       "Notas: id_nota_not, st_numero_not, dt_emissao_not, vl_valor_not, fl_status_not, st_urlnfse_not, id_recebimento_recb.",
     ),

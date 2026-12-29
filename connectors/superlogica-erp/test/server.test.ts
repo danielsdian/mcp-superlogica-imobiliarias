@@ -66,10 +66,11 @@ describe("servidor MCP", () => {
       exclusiveMinimum: 0,
       description: "ID do contrato.",
     });
-    // O orçamento da listagem cobre os esquemas (entrada e outputSchema), sem o texto das descrições:
+    // O orçamento da listagem cobre os esquemas (entrada e outputSchema), sem a descrição de cada ferramenta
+    // (as descrições de parâmetros e de saída, dentro dos esquemas, contam):
     // cada descrição tem o próprio teto no teste de contrato, e não há um limite global sobre o texto.
-    const semDescricoes = JSON.stringify(tools.map((tool) => ({ ...tool, description: undefined })));
-    expect(semDescricoes.length).toBeLessThan(36_000);
+    const semTextoDasFerramentas = JSON.stringify(tools.map((tool) => ({ ...tool, description: undefined })));
+    expect(semTextoDasFerramentas.length).toBeLessThan(36_000);
   });
 
   it("listar_contratos traduz argumentos para os parâmetros da API e mascara a resposta", async () => {

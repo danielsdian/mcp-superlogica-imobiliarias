@@ -187,7 +187,7 @@ export class SuperlogicaClient {
     if (!(READ_ONLY_PATHS as readonly string[]).includes(path)) {
       throw new ApiError(`Rota não permitida: ${path}`);
     }
-    const resposta = semDadosDeAcesso(await this.request(this.config.baseUrl, path, params, "A Superlógica"));
+    const resposta = semDadosDeAcesso(await this.request(this.config.baseUrl, path, params, "A Superlógica"), path);
     return path === "/cobrancas" ? semListaDupla(resposta) : resposta;
   }
 

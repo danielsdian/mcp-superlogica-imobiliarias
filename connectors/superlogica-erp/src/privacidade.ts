@@ -7,11 +7,11 @@
  * ferramenta, resumo ou relatório.
  */
 
-/**
- * O que passa de um usuário do ERP: só quem fez a ação (ID, apelido e, no histórico de manutenção,
- * o e-mail, que é a única identificação que a API dá ali).
- */
-const CAMPOS_DE_USUARIO_PERMITIDOS = new Set(["id_usuario_usu", "st_apelido_usu", "st_email_usu"]);
+/** O que passa de um usuário do ERP em qualquer rota: só quem fez a ação (ID e apelido). */
+const CAMPOS_DE_USUARIO_PERMITIDOS = new Set(["id_usuario_usu", "st_apelido_usu"]);
+
+/** No histórico de manutenção, o e-mail é a única identificação do autor que a API dá. */
+const ROTA_COM_EMAIL_DO_AUTOR = "/manutencoes/historico";
 
 const CAMPO_OCULTO = [
   // Permissões: acesso[1060], acesso_geral e os grupos.
@@ -23,22 +23,25 @@ const CAMPO_OCULTO = [
   /^st_fotourl_/i,
 ];
 
-const oculto = (campo: string) =>
-  (campo.endsWith("_usu") && !CAMPOS_DE_USUARIO_PERMITIDOS.has(campo)) || CAMPO_OCULTO.some((p) => p.test(campo));
+function oculto(campo: string, rota?: string): boolean {
+  if (CAMPO_OCULTO.some((p) => p.test(campo))) return true;
+  if (!campo.endsWith("_usu") || CAMPOS_DE_USUARIO_PERMITIDOS.has(campo)) return false;
+  return !(campo === "st_email_usu" && rota === ROTA_COM_EMAIL_DO_AUTOR);
+}
 
-function filtrar(valor: unknown): unknown {
-  if (Array.isArray(valor)) return valor.map(filtrar);
+function filtrar(valor: unknown, rota?: string): unknown {
+  if (Array.isArray(valor)) return valor.map((item) => filtrar(item, rota));
   if (valor === null || typeof valor !== "object") return valor;
   return Object.fromEntries(
     Object.entries(valor)
-      .filter(([campo]) => !oculto(campo))
-      .map(([campo, v]) => [campo, filtrar(v)]),
+      .filter(([campo]) => !oculto(campo, rota))
+      .map(([campo, v]) => [campo, filtrar(v, rota)]),
   );
 }
 
 /** Tira a "session" do envelope e os campos acima em qualquer nível. */
-export function semDadosDeAcesso(resposta: unknown): unknown {
-  if (resposta === null || typeof resposta !== "object" || Array.isArray(resposta)) return filtrar(resposta);
+export function semDadosDeAcesso(resposta: unknown, rota?: string): unknown {
+  if (resposta === null || typeof resposta !== "object" || Array.isArray(resposta)) return filtrar(resposta, rota);
   const { session: _session, ...resto } = resposta as Record<string, unknown>;
-  return filtrar(resto);
+  return filtrar(resto, rota);
 }

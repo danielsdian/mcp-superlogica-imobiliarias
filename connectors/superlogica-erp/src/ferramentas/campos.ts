@@ -59,8 +59,11 @@ export const SITUACOES_MANUTENCAO: Record<string, string> = {
 export const LEGENDA_SITUACAO_MANUTENCAO =
   "1 Aberta, 2 Em Análise, 3 Aprovada, 4 Orçando, 5 Em Execução, 6 Concluída, 7 Enviado Terceiro";
 
-/** Campos de pagamento que nunca saem nas cobranças do financeiro, nem com completo=true. */
-export const CAMPOS_DE_PAGAMENTO = /token|cartao|publickey|privatekey|accesskey|pix|qrcode/i;
+/**
+ * Campos de pagamento que nunca saem nas cobranças, nem com completo=true. link_2via_json é um
+ * segundo endereço público do boleto, sem uso aqui; o link_2via continua saindo.
+ */
+export const CAMPOS_DE_PAGAMENTO = /token|cartao|publickey|privatekey|accesskey|pix|qrcode|2via_json/i;
 
 /** Colunas principais de uma cobrança do financeiro (cada uma tem 182 campos e cerca de 6,5 KB). */
 export const CAMPOS_PRINCIPAIS_COBRANCA_FINANCEIRO = [

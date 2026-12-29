@@ -226,6 +226,7 @@ describe("ferramentas financeiras", () => {
       nm_cartao_sac: "4111",
       st_pixqrcode_recb: "abc",
       st_accesskeycr_recb: "chave",
+      link_2via_json: "https://exemplo.test/json",
     };
     const client = await connect(mockFetch({ status: "200", data: [[boleto]] }));
     const r = await client.callTool({ name: "listar_cobrancas", arguments: {} });
@@ -252,6 +253,25 @@ describe("ferramentas financeiras", () => {
     expect(url.searchParams.get("todasDoClienteComId")).toBe("9");
     expect(url.searchParams.get("dtInicio")).toBe("11/01/2026");
     expect(url.searchParams.get("dtFim")).toBe("11/30/2026");
+  });
+
+  it("listar_inadimplencia não devolve o link em JSON nem dados de pagamento das cobranças", async () => {
+    const cobranca = {
+      id_recebimento_recb: "1",
+      link_2via: "https://exemplo.test/2via",
+      link_2via_json: "https://exemplo.test/json",
+      st_pix_recb: "p",
+    };
+    const client = await connect(mockFetch([{ st_nome_sac: "Fulano", recebimento: [cobranca] }]));
+    const r = await client.callTool({ name: "listar_inadimplencia", arguments: { apenasColunasPrincipais: false } });
+    expect(r.structuredContent).toEqual({
+      itens: [
+        {
+          st_nome_sac: "Fulano",
+          recebimento: [{ id_recebimento_recb: "1", link_2via: "https://exemplo.test/2via" }],
+        },
+      ],
+    });
   });
 
   it("listar_inadimplencia usa a API Financeiro com os mesmos tokens", async () => {
@@ -487,6 +507,7 @@ describe("financeiro ampliado", () => {
       vl_emitido_recb: "1500.00",
       fl_status_recb: 0,
       link_2via: "https://exemplo.test/2via",
+      link_2via_json: "https://exemplo.test/2via-json",
       st_tokendaconta_recb: "tok-123",
       st_numerocartao_recb: "4111111111111111",
       st_pixqrcode_recb: "00020126pix",
@@ -523,10 +544,19 @@ describe("financeiro ampliado", () => {
     const completo = await client.callTool({ name: "listar_cobrancas_financeiro", arguments: { completo: true } });
     const body = text(completo);
     expect(body).toContain("st_observacaoexterna_recb");
-    for (const segredo of ["tok-123", "4111111111111111", "00020126pix", "pk-1", "tokendaconta", "publickey"]) {
+    for (const segredo of [
+      "tok-123",
+      "4111111111111111",
+      "00020126pix",
+      "pk-1",
+      "tokendaconta",
+      "publickey",
+      "2via-json",
+    ]) {
       expect(body).not.toContain(segredo);
     }
     expect(body).not.toContain(CPF);
+    expect(body).toContain("https://exemplo.test/2via");
   });
 
   it("envia sempre a página 1 por padrão, porque sem ela a API devolve tudo", async () => {

@@ -97,7 +97,13 @@ São seis dimensões: Behavior, Conciseness, Completeness, Parameters, Purpose e
 resumo da ferramenta não basta: o motivo de cada nota só aparece no comentário da linha expandida.
 
 Em 29/12/2026 foram lidos os 300 comentários das 50 ferramentas dos quatro conectores, 202 deles com
-nota 5.
+nota 5. A tabela é dessa leitura.
+
+Na tarde do mesmo dia, depois das correções, foram relidos 294 dos 300 comentários das releases ERP
+0.1.21, WhatsApp 0.12.5, Scaza 3.0.4 e Google Contatos 3.0.4. A ferramenta com média 5,0 não foi
+aberta, e as seis notas dela contam como 5. Ficaram 82 abaixo de 5. Ferramentas com 5 em cada
+dimensão: Purpose 50, Usage Guidelines 49, Completeness 49, Conciseness 36, Behavior 30 e
+Parameters 4.
 
 | Dimensão | Ferramentas com 5 | O que os comentários com 5 citam | O que os comentários abaixo de 5 citam |
 | --- | --- | --- | --- |
@@ -120,6 +126,14 @@ Detalhes vistos nos comentários:
   de 4. Os quatro 5 explicam a interpretação do valor: com 6 dígitos ou mais o texto é lido como
   telefone, e com menos, como parte do nome; um parâmetro faz o conector ler tudo, filtrar e paginar com
   total; outro é ignorado pela API; o texto vai codificado no link.
+- **Behavior, o que não acontece:** `ler_conversa` do WhatsApp perdeu um ponto por não dizer se a
+  leitura marca a conversa como lida.
+- **Conciseness, repetições:** contaram a restrição dita duas vezes (`preparar_resposta`, grupos), a
+  frase que repete o que o resumo já disse (`ler_conversa`, autor), o exemplo que está no esquema
+  (`listar_fornecedores`) e o teste narrado em vez da regra (`listar_despesas_imoveis_vagos` e
+  `detalhar_vistoria`).
+- **Usage Guidelines:** o único desconto foi em `preparar_resposta`, por não dizer com que ferramenta
+  ler a conversa antes.
 
 ### Observado no histórico das releases
 
@@ -175,6 +189,8 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
   retorno, com o mesmo texto que antes tirava 5.
 - `listar_inconsistencias_scaza` tinha Behavior 5 na 3.0.1 e, com conteúdo quase igual, 3 na 3.0.3, por
   não falar de ordem nem de paginação.
+- O WhatsApp 0.12.5 mudou quase só a divisão em parágrafos e a redação de algumas frases. A média foi
+  de 4,9 para 4,8 e a menor nota de 4,8 para 4,6; no servidor, Disambiguation foi de 4 para 5.
 
 ### Observado na nota do servidor
 
@@ -183,6 +199,11 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
 - **Tool Count:** o comentário cita as 33 ferramentas do ERP, com pares parecidos separados por rota.
   Os conectores com 4, 5 e 8 ferramentas tiraram 5.
 - **Completeness:** o comentário cita a superfície só de leitura, sem criar, alterar ou excluir.
+- **Ferramenta desligada por padrão não é avaliada:** o Glama avaliou 8 ferramentas no WhatsApp
+  (sem `ver_midia` e `transcrever_audios`) e 4 no Google Contatos (sem as de escrita). O comentário
+  de Completeness do WhatsApp diz que não há como ver mídia.
+- **Frase de finalidade cria expectativa:** na Scaza, `listar_inconsistencias_scaza` diz "para
+  corrigir cadastros", e Completeness descontou por não haver ferramenta que corrija.
 - A nota pode variar sem mudança nas ferramentas: de 28 para 29/12, com os mesmos 33 nomes, Naming
   foi de 5 para 4 e Tool Count de 3 para 2. No ERP 0.1.20, ainda com os mesmos nomes, Tool Count
   voltou a 3 e Disambiguation caiu de 4 para 3.
@@ -199,6 +220,8 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
   página pública dos outros três marcou depois "Scored" às 05:00 (WhatsApp) e 05:10 UTC (Google Contatos
   e Scaza). Se a release não estiver lá, anote isso e releia depois, sem comparar a nota antiga.
 - A tela diz que definições iguais compartilham a mesma avaliação.
+- Nas releases da tarde de 29/12, publicadas entre 16:00 e 16:17 UTC, a nota saiu entre 16:15 (Google
+  Contatos) e 17:40 UTC (Scaza).
 
 ### Inferido
 
@@ -210,6 +233,22 @@ O avaliador varia, então não conclua de um ponto em uma dimensão:
   leitura. Nenhuma das duas mudanças se justifica só pela nota.
 - Um ponto de diferença numa dimensão do servidor, sem mudança nas ferramentas, pode ser variação do
   avaliador.
+
+### O que os comentários ainda apontam
+
+Candidatas vistas na tarde de 29/12, ainda não aplicadas. Tire daqui o que entrar numa release.
+
+| Onde | Ajuste | Conferido em |
+| --- | --- | --- |
+| WhatsApp, `ler_conversa` | dizer que a leitura não marca a conversa como lida; tirar a repetição sobre o autor | a ponte não chama `MarkRead` (teste `TestSemChamadasDeEnvio`) |
+| WhatsApp, `preparar_resposta` | dizer a restrição de grupos uma vez só; indicar `ler_conversa` para ler antes | descrição atual |
+| WhatsApp, `listar_conversas_sem_resposta` | separar o parágrafo sobre `dias` e `limite` | descrição atual |
+| Scaza, `listar_inconsistencias_scaza` | dizer que o conector não altera cadastros | conector só de leitura |
+| ERP, `listar_despesas_imoveis_vagos` e `detalhar_vistoria` | dizer a regra sem narrar o teste | a condição foi vista só em teste: não afirmar além disso |
+| ERP, `listar_fornecedores` | tirar o exemplo `nome:Silva` repetido do esquema | esquema do parâmetro `pesquisa` |
+
+No ERP, o que mais pesa na nota do servidor são as dimensões de estrutura (Tool Count 2,
+Disambiguation 3, Completeness 3), que o texto não resolve.
 
 ## Lições aprendidas
 
@@ -260,3 +299,7 @@ Notas do Glama. Dimensões do servidor na ordem: desambiguação, nomes, quantid
 | 2026-12-29 | Scaza | 3.0.3 | 4,6 | 4,4 | A 4,5 | 4 / 5 / 5 / 4 | 13 |
 | 2026-12-29 | WhatsApp | 0.12.4 | 4,9 | 4,8 | A 4,8 | 4 / 5 / 5 / 4 | 11 |
 | 2026-12-29 | Superlógica ERP | Glama 0.1.20 (erp 0.19.5) | 4,7 | 4,4 | A 4,2 | 3 / 4 / 3 / 3 | 61 |
+| 2026-12-29 | Superlógica ERP | Glama 0.1.21 (erp 0.19.6) | 4,8 | 4,6 | A 4,3 | 3 / 5 / 2 / 3 | 55 |
+| 2026-12-29 | Google Contatos | 3.0.4 | 4,8 | 4,7 | A 4,7 | 5 / 4 / 5 / 4 | 6 |
+| 2026-12-29 | WhatsApp | 0.12.5 | 4,8 | 4,6 | A 4,7 | 5 / 5 / 5 / 4 | 12 |
+| 2026-12-29 | Scaza | 3.0.4 | 4,8 | 4,6 | A 4,6 | 4 / 5 / 5 / 4 | 9 |

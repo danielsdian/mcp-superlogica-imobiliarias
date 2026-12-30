@@ -77,7 +77,7 @@ A cobertura é medida no job `cobertura (instruções e ramos)`: TypeScript (vit
 | `npm run check` | Typecheck, Vitest (núcleo e conector, com `fetch` simulado), lint de Markdown e conferência de [`docs/INTERFACES.md`](docs/INTERFACES.md) |
 | `npm run test:core`, `test:erp` | Testes de um pacote |
 
-O CI ([`ci.yml`](.github/workflows/ci.yml)) roda o mesmo em todo PR (Node 22, 24 e 26), mais o build das extensões `.mcpb` e das imagens; as regras de lint do Biome e o markdownlint são conferidos pelo Codacy. **Interpretar:** um job vermelho bloqueia o merge; abra o job e procure a primeira linha `FAIL` (Vitest), que mostra o teste e o valor esperado. O teste de arquitetura (`packages/core/test/arquitetura.test.ts`) falha com a lista de arquivos que quebram uma regra (SPDX, isolamento, Dockerfiles, segredos).
+O CI ([`ci.yml`](.github/workflows/ci.yml)) roda typecheck, testes e a conferência de `docs/INTERFACES.md` em todo PR (Node 22, 24 e 26), mais o build das extensões `.mcpb` e das imagens. O lint de Markdown de `npm run check` não roda no CI: ele e as regras de lint do Biome são conferidos pelo Codacy. **Interpretar:** um job vermelho bloqueia o merge; abra o job e procure a primeira linha `FAIL` (Vitest), que mostra o teste e o valor esperado. O teste de arquitetura (`packages/core/test/arquitetura.test.ts`) falha com a lista de arquivos que quebram uma regra (SPDX, isolamento, Dockerfiles, segredos).
 
 ### Avaliação TDQS das definições
 

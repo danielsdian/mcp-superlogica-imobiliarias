@@ -66,7 +66,7 @@ npx @modelcontextprotocol/inspector node --env-file=.env connectors/superlogica-
 <!-- REUSE-IgnoreEnd -->
 | Idioma | Textos ao usuário e descrições de ferramentas em português; issues e PRs em português ou inglês |
 
-O estilo é conferido no CI (job `estilo`) e bloqueia o merge: [Biome](https://biomejs.dev) (`biome.json`) em TypeScript e JavaScript. Para corrigir localmente, rode `npm run format`; para só conferir, `npm run lint`.
+O estilo bloqueia o merge: o CI (job `estilo`) confere a formatação do [Biome](https://biomejs.dev) (`biome.json`) em TypeScript e JavaScript, e o Codacy (check `Codacy Static Code Analysis`) confere as regras de lint do Biome e o markdownlint. Para corrigir localmente, rode `npm run format`; para só conferir, `npm run lint` (Biome) e `npm run lint:md` (Markdown).
 O build dos pacotes `.mcpb` é repetível: o job `build repetível (.mcpb)` compila duas vezes do zero, em pastas diferentes, e falha se os SHA-256 diferirem. Localmente: `scripts/conferir-build-repetivel.sh`. Se mexer em `scripts/empacotar-mcpb.mjs`, não dependa de ordem do sistema de arquivos, de datas nem de caminhos absolutos.
 A cobertura é medida no job `cobertura (instruções e ramos)`: TypeScript (vitest, v8), conferida por `scripts/conferir-cobertura.mjs`. O job falha abaixo de **90%** das instruções ou **80%** dos ramos. Localmente: `npm run coverage`.
 
@@ -77,7 +77,7 @@ A cobertura é medida no job `cobertura (instruções e ramos)`: TypeScript (vit
 | `npm run check` | Typecheck, Vitest (núcleo e conector, com `fetch` simulado), lint de Markdown e conferência de [`docs/INTERFACES.md`](docs/INTERFACES.md) |
 | `npm run test:core`, `test:erp` | Testes de um pacote |
 
-O CI ([`ci.yml`](.github/workflows/ci.yml)) roda o mesmo em todo PR (Node 22, 24 e 26), mais o build das extensões `.mcpb` e das imagens. **Interpretar:** um job vermelho bloqueia o merge; abra o job e procure a primeira linha `FAIL` (Vitest), que mostra o teste e o valor esperado. O teste de arquitetura (`packages/core/test/arquitetura.test.ts`) falha com a lista de arquivos que quebram uma regra (SPDX, isolamento, Dockerfiles, segredos).
+O CI ([`ci.yml`](.github/workflows/ci.yml)) roda typecheck, testes e a conferência de `docs/INTERFACES.md` em todo PR (Node 22, 24 e 26), mais o build das extensões `.mcpb` e das imagens. O lint de Markdown de `npm run check` não roda no CI: ele e as regras de lint do Biome são conferidos pelo Codacy. **Interpretar:** um job vermelho bloqueia o merge; abra o job e procure a primeira linha `FAIL` (Vitest), que mostra o teste e o valor esperado. O teste de arquitetura (`packages/core/test/arquitetura.test.ts`) falha com a lista de arquivos que quebram uma regra (SPDX, isolamento, Dockerfiles, segredos).
 
 ### Avaliação TDQS das definições
 
@@ -123,7 +123,7 @@ Sistema novo ganha repositório próprio, no modelo de [mcp-google-contatos](htt
 - **Toda correção de bug** vem com um teste que falha sem a correção.
 - Todo campo sensível novo tem teste de máscara em `packages/core/test/mask.test.ts`.
 - PR sem teste para código novo não é aceito, salvo mudança só de documentação ou configuração, justificada no PR.
-- O CI roda typecheck, testes, build e lint de Markdown em todo PR e bloqueia o merge se algo falhar.
+- O CI roda typecheck, testes e build em todo PR, e o Codacy confere o lint (inclusive de Markdown); o merge é bloqueado se algo falhar.
 
 ## Revisão
 

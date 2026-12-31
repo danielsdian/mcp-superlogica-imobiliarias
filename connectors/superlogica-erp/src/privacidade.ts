@@ -15,12 +15,12 @@ const ROTA_COM_EMAIL_DO_AUTOR = "/manutencoes/historico";
 
 const CAMPO_OCULTO = [
   // Permissões: acesso[1060], acesso_geral e os grupos.
-  /^acesso(\[|_geral$)/iu,
-  /^usuario_grupos$/iu,
+  /^acesso(\[|_geral$)/i,
+  /^usuario_grupos$/i,
   // Número de INSS/PIS (identificador de governo).
-  /^st_(inss|pis|nit)_/iu,
+  /^st_(inss|pis|nit)_/i,
   // Endereço público de download da foto, com hash.
-  /^st_fotourl_/iu,
+  /^st_fotourl_/i,
 ];
 
 function oculto(campo: string, rota?: string): boolean {

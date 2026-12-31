@@ -93,7 +93,7 @@ export function apropriacoesDe(item: Registro, valorTotal: number): Apropriacao[
       }
     }
   };
-  for (const [campo, v] of Object.entries(item)) visitar(v, 0, /desconto/iu.test(campo));
+  for (const [campo, v] of Object.entries(item)) visitar(v, 0, /desconto/i.test(campo));
 
   if (partes.length === 0) {
     const codigo = textoLimpo(item.st_conta_cont);

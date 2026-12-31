@@ -106,7 +106,7 @@ describe("hardening dos Dockerfiles", () => {
   it.each(DOCKERFILES)("%s: todo FROM de imagem externa fixado por @sha256", (f) => {
     const estagios = new Set<string>();
     for (const l of instrucoes(f)) {
-      const m = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/iu.exec(l);
+      const m = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(l);
       if (!m) continue;
       if (!estagios.has(m[1])) expect(m[1], `${f}: ${l}`).toMatch(/@sha256:[0-9a-f]{64}$/u);
       if (m[2]) estagios.add(m[2]);
@@ -115,8 +115,8 @@ describe("hardening dos Dockerfiles", () => {
 
   it.each(DOCKERFILES)("%s: roda sem root", (f) => {
     const linhas = instrucoes(f);
-    const users = linhas.filter((l) => /^USER\s/iu.test(l)).map((l) => l.split(/\s+/u)[1]);
-    const ultimoFrom = [...linhas].reverse().find((l) => /^FROM\s/iu.test(l)) ?? "";
+    const users = linhas.filter((l) => /^USER\s/i.test(l)).map((l) => l.split(/\s+/u)[1]);
+    const ultimoFrom = [...linhas].reverse().find((l) => /^FROM\s/i.test(l)) ?? "";
     const imagemNonroot = /:nonroot(@|\s|$)/u.test(ultimoFrom);
     if (users.length > 0) {
       expect(users[users.length - 1]).not.toMatch(/^(root|0)(:|$)/u);
@@ -126,14 +126,14 @@ describe("hardening dos Dockerfiles", () => {
   });
 
   it.each(DOCKERFILES)("%s: imagens base em tag estável (sem alpha, beta, rc)", (f) => {
-    for (const l of instrucoes(f).filter((x) => /^FROM\s/iu.test(x))) {
+    for (const l of instrucoes(f).filter((x) => /^FROM\s/i.test(x))) {
       const tag = /:([^@\s]+)@/u.exec(l)?.[1] ?? "";
-      expect(tag, `${f}: ${l}`).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/iu);
+      expect(tag, `${f}: ${l}`).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/i);
     }
   });
 
   it.each(DOCKERFILES)("%s: tem HEALTHCHECK, com intervalo e timeout, sem curl", (f) => {
-    const checks = instrucoes(f).filter((l) => /^HEALTHCHECK\s/iu.test(l));
+    const checks = instrucoes(f).filter((l) => /^HEALTHCHECK\s/i.test(l));
     expect(checks, `${f}: sem HEALTHCHECK`).toHaveLength(1);
     expect(checks[0]).toMatch(/--interval=\S+/u);
     expect(checks[0]).toMatch(/--timeout=\S+/u);
@@ -142,7 +142,7 @@ describe("hardening dos Dockerfiles", () => {
 
   it("a imagem final do Node aplica as correções do Alpine e não leva o npm", () => {
     const linhas = instrucoes("docker/node.Dockerfile");
-    const inicio = linhas.map((l) => /^FROM\s/iu.test(l)).lastIndexOf(true);
+    const inicio = linhas.map((l) => /^FROM\s/i.test(l)).lastIndexOf(true);
     const final = linhas.slice(inicio).join("\n");
     expect(final).toContain("apk upgrade --no-cache");
     expect(final).toMatch(/rm -rf \/usr\/local\/lib\/node_modules\/npm/u);
@@ -165,14 +165,14 @@ describe("hardening dos Dockerfiles", () => {
   it.each(DOCKERFILES)("%s: sem credenciais em ENV/ARG", (f) => {
     const ruins = instrucoes(f).filter(
       (l) =>
-        /^(ENV|ARG)\s/iu.test(l) && /(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|API_?KEY|PRIVATE_?KEY|CREDENTIAL)/iu.test(l),
+        /^(ENV|ARG)\s/i.test(l) && /(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|API_?KEY|PRIVATE_?KEY|CREDENTIAL)/i.test(l),
     );
     expect(ruins).toEqual([]);
   });
 });
 
 describe("anti-vazamento nos arquivos versionados", () => {
-  const BINARIOS = /\.(png|jpe?g|gif|ico|pdf|woff2?|zip|gz)$/iu;
+  const BINARIOS = /\.(png|jpe?g|gif|ico|pdf|woff2?|zip|gz)$/i;
   const GERADOS = /(^|\/)(package-lock\.json|go\.sum|requirements[^/]*\.txt)$/u;
   const analisaveis = arquivos.filter(
     (f) => !eTeste(f) && f !== "test-utils/fixtures-seguranca.json" && !BINARIOS.test(f) && !GERADOS.test(f),
@@ -180,7 +180,7 @@ describe("anti-vazamento nos arquivos versionados", () => {
 
   it("não versiona .env (exceto .env.example) nem bancos de dados", () => {
     const ruins = arquivos.filter((f) => /(^|\/)\.env(\..+)?$/u.test(f) && !f.endsWith(".env.example"));
-    const bancos = arquivos.filter((f) => /\.(db|sqlite3?)(-wal|-shm)?$/iu.test(f));
+    const bancos = arquivos.filter((f) => /\.(db|sqlite3?)(-wal|-shm)?$/i.test(f));
     expect([...ruins, ...bancos]).toEqual([]);
   });
 
@@ -217,7 +217,7 @@ describe("links relativos nos .md", () => {
         .replace(/`[^`\n]*`/gu, "");
       for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/gu)) {
         const alvo = m[1];
-        if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/iu.test(alvo)) continue;
+        if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(alvo)) continue;
         const caminho = decodeURI(alvo.split("#")[0].split("?")[0]);
         if (!caminho || caminho.startsWith("/")) continue;
         if (!existsSync(resolve(RAIZ, dirname(f), caminho))) quebrados.push(`${f} -> ${alvo}`);

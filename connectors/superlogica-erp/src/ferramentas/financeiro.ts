@@ -334,7 +334,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
       CLIENTES: (a.clientes as number[] | undefined)?.join(","),
       ...paginaQuery(a),
     }),
-    transform: (data, a) => recortar(CAMPOS_PRINCIPAIS_NOTA_FISCAL)(removerCampos(data, /xml/iu), a),
+    transform: (data, a) => recortar(CAMPOS_PRINCIPAIS_NOTA_FISCAL)(removerCampos(data, /xml/i), a),
   },
   {
     name: "listar_formas_pagamento",

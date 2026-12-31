@@ -10,7 +10,7 @@
 
 import type { SuperlogicaClient } from "./client.js";
 import { naLista } from "./ferramentas/comum.js";
-import { legivel } from "./paginas.js";
+import { itensDe, legivel } from "./paginas.js";
 import { ehLiquidado, ehSaldoAnterior } from "./relatorios/coleta.js";
 import { type Dia, diaDaApi, diaParaApi, somarDias, valorNumerico } from "./relatorios/datas.js";
 import { hojeDia } from "./vistorias.js";
@@ -18,10 +18,6 @@ import { hojeDia } from "./vistorias.js";
 type Registro = Record<string, unknown>;
 
 const centavos = (v: unknown) => Math.round(valorNumerico(v) * 100);
-const lista = (resposta: unknown): Registro[] => {
-  const data = Array.isArray(resposta) ? resposta : (resposta as { readonly data?: unknown }).data;
-  return Array.isArray(data) ? (data as Registro[]) : [];
-};
 
 type Momento = { saldo_do_momento: string; lancamentos_somados: number } | { avisoSaldo: string };
 
@@ -49,7 +45,7 @@ async function somarDesde(
       return semSoma("Não foi possível ler o extrato.");
     }
     if (!legivel(resposta)) return semSoma("A API respondeu o extrato num formato que o conector não lê.");
-    itens = lista(resposta);
+    itens = (itensDe(resposta) ?? []) as Registro[];
     // Sem a linha de abertura não há como saber se o extrato parte do mesmo saldo.
     const abertura = itens.find(ehSaldoAnterior);
     if (abertura?.saldo === undefined || centavos(abertura.saldo) !== fechado)
@@ -58,8 +54,8 @@ async function somarDesde(
   const liquidados = itens.filter((item) => ehLiquidado(item) && !ehSaldoAnterior(item));
   // Um lançamento de antes do corte já está no saldo fechado: somá-lo o contaria duas vezes.
   const foraDoPeriodo = liquidados.some((item) => {
-    const dia = diaDaApi(item.dt_ordenacao);
-    return dia !== undefined && (dia < de || dia > hoje);
+    const dia = diaDaApi(item.dt_ordenacao) ?? de;
+    return dia < de || dia > hoje;
   });
   if (foraDoPeriodo) return semSoma("O extrato trouxe lançamento de fora do período pedido.");
   const total = liquidados.reduce((soma, item) => soma + centavos(item.vl_valor_mov), fechado);
@@ -75,9 +71,9 @@ export async function lerSaldoCaixa(
   const idConta = args.idConta as number | undefined;
   const resposta = await client.getFinanceiro("/caixa/saldo", { idConta });
   if (!legivel(resposta)) return resposta;
-  const [linha] = lista(resposta);
+  const [linha] = (itensDe(resposta) ?? []) as Registro[];
   const dia = diaDaApi(linha?.dt_ordenacao);
-  if (!linha || !dia || linha.saldo === undefined) return resposta;
+  if (!dia || linha?.saldo === undefined) return resposta;
   const momento = await somarDesde(client, idConta, centavos(linha.saldo), somarDias(dia, 1), hoje);
   return naLista(resposta, (itens) => [{ ...(linha as object), ...momento }, ...itens.slice(1)]);
 }

@@ -1,3 +1,5 @@
+<!-- markdownlint-disable-file MD043 -->
+
 # O que falta na documentação da API da Superlógica
 
 Pedido de atualização da documentação da API do Superlógica Imobiliárias

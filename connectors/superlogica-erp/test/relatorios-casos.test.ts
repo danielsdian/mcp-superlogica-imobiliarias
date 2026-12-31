@@ -35,7 +35,7 @@ function ferramenta(client: SuperlogicaClient, nome: string) {
 describe("datas e coleta: bordas", () => {
   it("diaDaEntrada aceita DD/MM/AAAA e recusa outro formato", () => {
     expect(diaDaEntrada("05/11/2026")).toBe("2026-11-05");
-    expect(() => diaDaEntrada("2026/11/05")).toThrow(/Data inválida: 2026\/11\/05\. Use/);
+    expect(() => diaDaEntrada("2026/11/05")).toThrow(/Data inválida: 2026\/11\/05\. Use/u);
   });
 
   it("ehLiquidado sem status é falso", () => {
@@ -111,7 +111,7 @@ describe("dre: leitura do plano e apropriações", () => {
     const coleta = novaColeta();
     const plano = await carregarPlano(client, undefined, new Set(["1.1"]), coleta);
     expect(plano.id).toBe("4");
-    expect(coleta.avisos[0]).toMatch(/2 planos de contas; foi usado o 4 \(sem nome\)/);
+    expect(coleta.avisos[0]).toMatch(/2 planos de contas; foi usado o 4 \(sem nome\)/u);
   });
 });
 

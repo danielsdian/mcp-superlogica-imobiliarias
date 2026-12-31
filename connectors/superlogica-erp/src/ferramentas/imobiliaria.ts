@@ -406,7 +406,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
       ...pagination,
     },
     transform: (data, a) =>
-      ocultarCampos(filtrarPor(data, "id_imovel_imo", a.idImovel), /^nome_proprietario(credito|debito)/),
+      ocultarCampos(filtrarPor(data, "id_imovel_imo", a.idImovel), /^nome_proprietario(credito|debito)/u),
     // Os nomes em snake_case são ignorados por esta rota: valem os mesmos de listar_repasses.
     toQuery: (a) => ({
       idLancamento: a.id as number | undefined,
@@ -494,6 +494,6 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
       dtFim: toSuperlogicaDate(a.dataFim),
       ...paginaImobiliaria(a),
     }),
-    transform: (data) => ocultarCampos(data, /^nome_proprietario(credito|debito)/),
+    transform: (data) => ocultarCampos(data, /^nome_proprietario(credito|debito)/u),
   },
 ];

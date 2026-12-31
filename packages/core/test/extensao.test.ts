@@ -35,13 +35,13 @@ describe("manifestos .mcpb dos conectores", () => {
       const usados = new Set<string>();
       for (const [variavel, valor] of Object.entries<string>(env)) {
         expect(fontes, `${variavel} não é lida pelo conector`).toContain(variavel);
-        const chave = /^\$\{user_config\.(\w+)\}$/.exec(valor)?.[1];
+        const chave = /^\$\{user_config\.(\w+)\}$/u.exec(valor)?.[1];
         expect(m.user_config[chave ?? ""], `${variavel} sem campo em user_config`).toBeDefined();
         usados.add(chave!);
       }
       for (const [chave, campo] of Object.entries<{ sensitive?: boolean }>(m.user_config)) {
         expect(usados.has(chave), `${chave} não chega ao servidor`).toBe(true);
-        if (/token|secret|segredo/.test(chave)) expect(campo.sensitive, `${chave} deve ser sensitive`).toBe(true);
+        if (/token|secret|segredo/u.test(chave)) expect(campo.sensitive, `${chave} deve ser sensitive`).toBe(true);
       }
     });
   }

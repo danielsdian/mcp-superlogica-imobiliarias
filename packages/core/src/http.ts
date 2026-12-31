@@ -22,7 +22,7 @@ export class ApiError extends Error {
 
 /** Parâmetros de URL que carregam credenciais e nunca devem aparecer em mensagens de erro. */
 const SENSITIVE_PARAMS = ["access_token", "app_token", "token", "secret", "key"];
-const SENSITIVE_PARAM_PATTERN = new RegExp(`([?&;\\s"'(]|^)(${SENSITIVE_PARAMS.join("|")})=[^&\\s"')]*`, "gi");
+const SENSITIVE_PARAM_PATTERN = new RegExp(`([?&;\\s"'(]|^)(${SENSITIVE_PARAMS.join("|")})=[^&\\s"')]*`, "giu");
 
 /** Troca o valor de parâmetros sensíveis (access_token=..., key=...) por [OCULTO]. */
 export function redactSecrets(text: string): string {
@@ -80,15 +80,15 @@ export function bloqueioDeInfraestrutura(response: Response, body: string): bool
   if (response.headers.get("cf-mitigated")) return true;
   const servidor = response.headers.get("server") ?? "";
   const tipo = response.headers.get("content-type") ?? "";
-  if (/cloudflare/i.test(servidor) && !/json/i.test(tipo)) return true;
-  return /<html/i.test(body) && /cloudflare/i.test(body);
+  if (/cloudflare/iu.test(servidor) && !/json/iu.test(tipo)) return true;
+  return /<html/iu.test(body) && /cloudflare/iu.test(body);
 }
 
 /** Espera do Retry-After (segundos ou data HTTP), se vier e for válida. */
 function retryAfterMs(response: Response): number | undefined {
   const valor = response.headers.get("retry-after")?.trim();
   if (!valor) return undefined;
-  if (/^\d+$/.test(valor)) return Number(valor) * 1000;
+  if (/^\d+$/u.test(valor)) return Number(valor) * 1000;
   const data = Date.parse(valor);
   return Number.isNaN(data) ? undefined : Math.max(0, data - Date.now());
 }

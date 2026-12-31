@@ -24,7 +24,7 @@ describe("formatResult", () => {
     const grande = Array.from({ length: 100 }, (_, i) => ({ id_x: i, st_cpf_pes: CPF }));
     const texto = formatResult(grande, CONFIG);
     expect(texto).not.toContain(CPF);
-    expect(texto).toMatch(/Resposta truncada em 200 caracteres: \d+ de 100 registros/);
+    expect(texto).toMatch(/Resposta truncada em 200 caracteres: \d+ de 100 registros/u);
   });
 
   it("não trunca respostas pequenas e respeita MCP_MASK_SENSITIVE=false", () => {

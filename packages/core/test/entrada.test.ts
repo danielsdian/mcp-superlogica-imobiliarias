@@ -66,7 +66,7 @@ describe("iniciar", () => {
       "127.0.0.1",
     );
     expect(err).toHaveBeenCalledWith(
-      expect.stringMatching(/pronto \(http, porta 4321\)\. 2 ferramentas ATENÇÃO: sem OAuth/),
+      expect.stringMatching(/pronto \(http, porta 4321\)\. 2 ferramentas ATENÇÃO: sem OAuth/u),
     );
     expect(once.mock.calls.map((c: unknown[]) => c[0])).toEqual(["SIGTERM", "SIGINT"]);
     const parar = once.mock.calls[0][1] as () => void;
@@ -83,7 +83,7 @@ describe("iniciar", () => {
     escutar.mockResolvedValue(servidorFalso());
     iniciar("conector-teste", comVersao, { MCP_TRANSPORTE: "http" });
     await esperar();
-    expect(err).toHaveBeenCalledWith(expect.stringMatching(/^conector-teste v1\.2\.3 pronto \(http/));
+    expect(err).toHaveBeenCalledWith(expect.stringMatching(/^conector-teste v1\.2\.3 pronto \(http/u));
   });
 
   it("http com OAuth anuncia que o OAuth está ligado", async () => {
@@ -96,7 +96,7 @@ describe("iniciar", () => {
     });
     await esperar();
     expect(escutar.mock.calls[0][0].oauth?.emissor).toBe("https://login.exemplo.com.br/");
-    expect(err).toHaveBeenCalledWith(expect.stringMatching(/OAuth ligado\.$/));
+    expect(err).toHaveBeenCalledWith(expect.stringMatching(/OAuth ligado\.$/u));
   });
 
   it("erro de configuração do HTTP sai com código 1 e mensagem amigável", async () => {

@@ -32,7 +32,7 @@ const MAX_DIAS = 366;
 const data = (desc: string) =>
   z
     .string()
-    .regex(/^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/, "Use DD/MM/AAAA ou AAAA-MM-DD")
+    .regex(/^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/u, "Use DD/MM/AAAA ou AAAA-MM-DD")
     .describe(`${desc} DD/MM/AAAA ou AAAA-MM-DD.`);
 
 function periodo(args: Registro): { inicio: Dia; fim: Dia } {

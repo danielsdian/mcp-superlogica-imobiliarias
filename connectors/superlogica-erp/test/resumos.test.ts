@@ -124,12 +124,12 @@ const COBRANCAS = [
 
 function rotasImovel() {
   return routeFetch([
-    [/\/imoveis\?/, embrulhar([IMOVEL, { ...IMOVEL, id_imovel_imo: "184", st_identificador_imo: "AP00381" }])],
-    [/\/contratos\?/, embrulhar([CONTRATO])],
-    [/\/imoveisdespesa\?/, embrulhar(REPASSES)],
-    [/\/manutencoes\?/, embrulhar(MANUTENCOES)],
-    [/\/vistorias\?/, embrulhar(VISTORIAS)],
-    [/\/cobrancas\?/, embrulhar(COBRANCAS)],
+    [/\/imoveis\?/u, embrulhar([IMOVEL, { ...IMOVEL, id_imovel_imo: "184", st_identificador_imo: "AP00381" }])],
+    [/\/contratos\?/u, embrulhar([CONTRATO])],
+    [/\/imoveisdespesa\?/u, embrulhar(REPASSES)],
+    [/\/manutencoes\?/u, embrulhar(MANUTENCOES)],
+    [/\/vistorias\?/u, embrulhar(VISTORIAS)],
+    [/\/cobrancas\?/u, embrulhar(COBRANCAS)],
   ]);
 }
 
@@ -191,21 +191,21 @@ describe("consultar_situacao_imovel", () => {
   it("devolve parecidos quando o código não bate exatamente", async () => {
     const client = await connect(rotasImovel());
     const s = json(await client.callTool({ name: "consultar_situacao_imovel", arguments: { codigo: "AP003" } }));
-    expect(s.erro).toMatch(/não encontrado/);
+    expect(s.erro).toMatch(/não encontrado/u);
     expect(s.parecidos).toHaveLength(2);
   });
 
   it("uma parte com erro não derruba o resumo", async () => {
     const fetch = routeFetch([
-      [/\/imoveis\?/, embrulhar([IMOVEL])],
-      [/\/contratos\?/, embrulhar([])],
-      [/\/imoveisdespesa\?/, embrulhar([])],
-      [/\/vistorias\?/, embrulhar([])],
+      [/\/imoveis\?/u, embrulhar([IMOVEL])],
+      [/\/contratos\?/u, embrulhar([])],
+      [/\/imoveisdespesa\?/u, embrulhar([])],
+      [/\/vistorias\?/u, embrulhar([])],
     ]);
     const client = await connect(fetch);
     const s = json(await client.callTool({ name: "consultar_situacao_imovel", arguments: { id: 183 } }));
     expect(s.imovel.id_imovel_imo).toBe("183");
-    expect(s.manutencoes.erro).toMatch(/404/);
+    expect(s.manutencoes.erro).toMatch(/404/u);
     expect(s.contratoAtivo).toBe("nenhum contrato ativo");
     expect(s.cobrancasPendentes).toEqual({ total: 0 });
     expect(s.ultimaVistoria).toBe("nenhuma vistoria nos últimos 5 anos");
@@ -233,18 +233,18 @@ describe("consultar_situacao_pessoa", () => {
 
   function rotasPessoa(pessoas: unknown[] = [PESSOA]) {
     return routeFetch([
-      [/\/pessoas\?/, embrulhar(pessoas)],
-      [/\/contratos\?.*INQUILINOS/, embrulhar([])],
+      [/\/pessoas\?/u, embrulhar(pessoas)],
+      [/\/contratos\?.*INQUILINOS/u, embrulhar([])],
       [
-        /\/contratos\?.*PROPRIETARIOS/,
+        /\/contratos\?.*PROPRIETARIOS/u,
         embrulhar([
           { ...CONTRATO, proprietarios_beneficiarios: [{ id_pessoa_pes: "35" }] },
           { ...CONTRATO, id_contrato_con: "9", proprietarios_beneficiarios: [{ id_pessoa_pes: "1" }] },
         ]),
       ],
-      [/\/imoveis\?/, embrulhar([IMOVEL])],
-      [/\/cobrancas\?/, embrulhar(COBRANCAS)],
-      [/\/imoveisdespesa\?/, embrulhar([...REPASSES, { id_proprietariocredito_imod: "999", vl_valor_imod: "1.00" }])],
+      [/\/imoveis\?/u, embrulhar([IMOVEL])],
+      [/\/cobrancas\?/u, embrulhar(COBRANCAS)],
+      [/\/imoveisdespesa\?/u, embrulhar([...REPASSES, { id_proprietariocredito_imod: "999", vl_valor_imod: "1.00" }])],
     ]);
   }
 
@@ -283,7 +283,7 @@ describe("consultar_situacao_pessoa", () => {
       rotasPessoa([PESSOA, { ...PESSOA, id_pessoa_pes: "36", st_nome_pes: "Proprietária Exemplo Filha" }]),
     );
     const s = json(await client.callTool({ name: "consultar_situacao_pessoa", arguments: { nome: "Proprietária" } }));
-    expect(s.erro).toMatch(/Mais de uma/);
+    expect(s.erro).toMatch(/Mais de uma/u);
     expect(s.candidatos).toHaveLength(2);
     expect(JSON.stringify(s)).not.toContain(CPF);
   });

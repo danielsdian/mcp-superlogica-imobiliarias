@@ -62,7 +62,7 @@ describe("SuperlogicaEscritaClient", () => {
     );
     const c = new SuperlogicaEscritaClient(CLIENTE, fetch);
     await expect(c.enviar("POST", "/manutencoes", {})).rejects.toThrow(
-      /não respondeu em 50 ms\. A gravação pode ou não ter acontecido/,
+      /não respondeu em 50 ms\. A gravação pode ou não ter acontecido/u,
     );
   });
 
@@ -102,7 +102,7 @@ describe("configuração e resumo", () => {
       ...ERP_CONFIG,
       escrita: escritaCfg({ SUPERLOGICA_AUDITORIA_ARQUIVO: "/var/log/auditoria.jsonl" }),
     };
-    expect(resumoErp(config)).toMatch(/^ESCRITA LIGADA: [a-z_, ]+\.$/);
+    expect(resumoErp(config)).toMatch(/^ESCRITA LIGADA: [a-z_, ]+\.$/u);
   });
 
   it("fabricaErp sem configuração de escrita cria servidores só de leitura", async () => {

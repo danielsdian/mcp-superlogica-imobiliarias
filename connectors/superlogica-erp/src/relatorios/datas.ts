@@ -9,9 +9,9 @@ export const DIA_MS = 86_400_000;
 
 /** Aceita DD/MM/AAAA ou AAAA-MM-DD (entrada das ferramentas). */
 export function diaDaEntrada(value: string): Dia {
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (iso) return validarDia(`${iso[1]}-${iso[2]}-${iso[3]}`, value);
-  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/u.exec(value);
   if (br) return validarDia(`${br[3]}-${br[2]}-${br[1]}`, value);
   throw new Error(`Data inválida: ${value}. Use DD/MM/AAAA ou AAAA-MM-DD.`);
 }
@@ -27,7 +27,7 @@ function validarDia(dia: Dia, original: string): Dia {
 /** Datas que a API devolve: MM/DD/AAAA, às vezes com hora. */
 export function diaDaApi(value: unknown): Dia | undefined {
   if (typeof value !== "string") return undefined;
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(value.trim());
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})/u.exec(value.trim());
   if (!m) return undefined;
   return `${m[3]}-${m[1]}-${m[2]}`;
 }
@@ -72,7 +72,7 @@ export function valorNumerico(value: unknown): number {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (typeof value !== "string" || value.trim() === "") return 0;
   let s = value.trim();
-  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  if (s.includes(",")) s = s.replace(/\./gu, "").replace(",", ".");
   const n = Number(s);
   return Number.isFinite(n) ? n : 0;
 }

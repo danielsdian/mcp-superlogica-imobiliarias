@@ -72,7 +72,7 @@ export class Previas {
 
   /** Confere o id e o marca como usado. Lança ErroPrevia com a razão quando não vale. */
   consumir(acao: string, conteudo: unknown, idPrevia: string | undefined, identificador = ""): void {
-    const m = /^(\d{10,16})\.([A-Za-z0-9_-]{43})$/.exec(idPrevia ?? "");
+    const m = /^(\d{10,16})\.([A-Za-z0-9_-]{43})$/u.exec(idPrevia ?? "");
     if (!m) throw new ErroPrevia("idPrevia ausente ou inválido. Gere uma nova prévia (chame sem confirmar).");
     const expira = Number(m[1]);
     const esperado = Buffer.from(this.assinar(acao, identificador, expira, hashConteudo(conteudo)));

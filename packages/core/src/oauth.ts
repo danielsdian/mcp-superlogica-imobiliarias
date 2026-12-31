@@ -32,7 +32,7 @@ export interface OAuthConfig {
 
 const lista = (raw: string | undefined) =>
   (raw ?? "")
-    .split(/[\s,]+/)
+    .split(/[\s,]+/u)
     .map((s) => s.trim())
     .filter(Boolean);
 

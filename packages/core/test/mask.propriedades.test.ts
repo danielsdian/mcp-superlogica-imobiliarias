@@ -45,7 +45,7 @@ const formatarCnpj = (c: string) =>
   `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}`;
 
 /** Texto livre ao redor do documento, sem dígitos colados (senão o número deixa de ser um documento isolado). */
-const moldura = fc.string({ maxLength: 40 }).map((s) => s.replace(/[0-9A-Za-z]/g, " "));
+const moldura = fc.string({ maxLength: 40 }).map((s) => s.replace(/[0-9A-Za-z]/gu, " "));
 
 describe("máscara LGPD: propriedades", () => {
   it("o gerador produz CPFs e CNPJs que o validador aceita", async () => {
@@ -65,7 +65,7 @@ describe("máscara LGPD: propriedades", () => {
     await fc.assert(
       fc.property(cpfValido, moldura, moldura, fc.boolean(), (cpf, antes, depois, formatado) => {
         const saida = maskDocumentsInText(`${antes}${formatado ? formatarCpf(cpf) : cpf}${depois}`);
-        expect(saida.replace(/\D/g, "")).not.toContain(cpf);
+        expect(saida.replace(/\D/gu, "")).not.toContain(cpf);
         expect(saida).not.toContain(formatarCpf(cpf));
       }),
     );
@@ -75,7 +75,7 @@ describe("máscara LGPD: propriedades", () => {
     await fc.assert(
       fc.property(cnpjValido, moldura, moldura, fc.boolean(), (cnpj, antes, depois, formatado) => {
         const saida = maskDocumentsInText(`${antes}${formatado ? formatarCnpj(cnpj) : cnpj}${depois}`);
-        expect(saida.replace(/\D/g, "")).not.toContain(cnpj);
+        expect(saida.replace(/\D/gu, "")).not.toContain(cnpj);
         expect(saida).not.toContain(formatarCnpj(cnpj));
       }),
     );

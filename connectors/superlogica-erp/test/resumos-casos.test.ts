@@ -39,10 +39,10 @@ describe("consultar_situacao_pessoa", () => {
 
   it("pelo ID: sem cadastro de cliente, não busca cobranças; contratos sem lista de pessoas valem", async () => {
     const fetch = routeFetch([
-      [/\/pessoas\?id=35/, embrulhar([{ id_pessoa_pes: "99" }, PESSOA])],
-      [/\/contratos\?/, embrulhar([{ id_contrato_con: "1" }])],
-      [/\/imoveis\?/, embrulhar([{ id_imovel_imo: "5", st_identificador_imo: "CA0005" }])],
-      [/\/imoveisdespesa\?/, embrulhar([{ id_proprietariodebito_imod: "35", vl_valor_imod: "-10" }])],
+      [/\/pessoas\?id=35/u, embrulhar([{ id_pessoa_pes: "99" }, PESSOA])],
+      [/\/contratos\?/u, embrulhar([{ id_contrato_con: "1" }])],
+      [/\/imoveis\?/u, embrulhar([{ id_imovel_imo: "5", st_identificador_imo: "CA0005" }])],
+      [/\/imoveisdespesa\?/u, embrulhar([{ id_proprietariodebito_imod: "35", vl_valor_imod: "-10" }])],
     ]);
     const r = await chamar(fetch, "consultar_situacao_pessoa", { id: 35 });
     expect(r.pessoa).toMatchObject({ id_pessoa_pes: "35", link_erp: expect.stringContaining("/pessoas/id/35") });
@@ -54,19 +54,19 @@ describe("consultar_situacao_pessoa", () => {
   });
 
   it("pelo ID que não existe: pessoa não encontrada", async () => {
-    const fetch = routeFetch([[/\/pessoas\?/, embrulhar([])]]);
+    const fetch = routeFetch([[/\/pessoas\?/u, embrulhar([])]]);
     expect(await chamar(fetch, "consultar_situacao_pessoa", { id: 1 })).toEqual({ erro: "Pessoa não encontrada." });
   });
 
   it("pelo nome com um só resultado, usa esse mesmo sem nome igual", async () => {
-    const fetch = routeFetch([[/\/pessoas\?/, embrulhar([PESSOA])]]);
+    const fetch = routeFetch([[/\/pessoas\?/u, embrulhar([PESSOA])]]);
     const r = await chamar(fetch, "consultar_situacao_pessoa", { nome: "fulana" });
     expect(r.pessoa.id_pessoa_pes).toBe("35");
   });
 
   it("pelo nome com vários resultados: escolhe o nome exato ou devolve candidatos", async () => {
     const varios = [PESSOA, { id_pessoa_pes: "36", st_nome_pes: "Fulana Exemplo Filha" }, { id_pessoa_pes: "37" }];
-    const fetch = routeFetch([[/\/pessoas\?/, embrulhar(varios)]]);
+    const fetch = routeFetch([[/\/pessoas\?/u, embrulhar(varios)]]);
     expect((await chamar(fetch, "consultar_situacao_pessoa", { nome: " fulana exemplo " })).pessoa.id_pessoa_pes).toBe(
       "35",
     );
@@ -80,11 +80,11 @@ describe("consultar_situacao_imovel", () => {
   const IMOVEL = { id_imovel_imo: "183", st_identificador_imo: "AP0038" };
 
   it("pelo código sem resultado: não encontrado e sem lista de parecidos", async () => {
-    const fetch = routeFetch([[/\/imoveis\?/, embrulhar([{ id_imovel_imo: "1" }])]]);
+    const fetch = routeFetch([[/\/imoveis\?/u, embrulhar([{ id_imovel_imo: "1" }])]]);
     const r = await chamar(fetch, "consultar_situacao_imovel", { codigo: "XX9999" });
     expect(r.erro).toBe("Imóvel não encontrado com esse código ou ID.");
     expect(r.parecidos).toEqual([{ id_imovel_imo: "1" }]);
-    const vazio = routeFetch([[/\/imoveis\?/, embrulhar([])]]);
+    const vazio = routeFetch([[/\/imoveis\?/u, embrulhar([])]]);
     expect(await chamar(vazio, "consultar_situacao_imovel", { codigo: "XX9999" })).toEqual({
       erro: "Imóvel não encontrado com esse código ou ID.",
     });
@@ -98,11 +98,11 @@ describe("consultar_situacao_imovel", () => {
     }));
     const rotas = (vistorias: unknown[]) =>
       routeFetch([
-        [/\/imoveis\?/, embrulhar([IMOVEL])],
-        [/\/contratos\?/, embrulhar([])],
-        [/\/imoveisdespesa\?/, embrulhar([])],
-        [/\/manutencoes\?/, embrulhar([])],
-        [/\/vistorias\?/, embrulhar(vistorias)],
+        [/\/imoveis\?/u, embrulhar([IMOVEL])],
+        [/\/contratos\?/u, embrulhar([])],
+        [/\/imoveisdespesa\?/u, embrulhar([])],
+        [/\/manutencoes\?/u, embrulhar([])],
+        [/\/vistorias\?/u, embrulhar(vistorias)],
       ]);
     const achou = await chamar(rotas(cheia), "consultar_situacao_imovel", { id: 183 });
     expect(achou.ultimaVistoria).toMatchObject({
@@ -122,9 +122,9 @@ describe("consultar_situacao_imovel", () => {
       link_2via_json: "j",
     };
     const fetch = routeFetch([
-      [/\/imoveis\?/, embrulhar([IMOVEL])],
-      [/\/contratos\?/, embrulhar([{ id_contrato_con: "7", id_imovel_imo: "183" }])],
-      [/\/cobrancas\?/, { status: "200", data: [[boleto]] }],
+      [/\/imoveis\?/u, embrulhar([IMOVEL])],
+      [/\/contratos\?/u, embrulhar([{ id_contrato_con: "7", id_imovel_imo: "183" }])],
+      [/\/cobrancas\?/u, { status: "200", data: [[boleto]] }],
     ]);
     const r = await chamar(fetch, "consultar_situacao_imovel", { id: 183 });
     expect(r.cobrancasPendentes).toEqual({ total: 1, itens: [{ id_recebimento_recb: "1" }] });
@@ -132,18 +132,18 @@ describe("consultar_situacao_imovel", () => {
 
   it("vários contratos ativos, vistoria pelo id_imovel_imo e manutenção sem situação", async () => {
     const fetch = routeFetch([
-      [/\/imoveis\?/, embrulhar([IMOVEL])],
+      [/\/imoveis\?/u, embrulhar([IMOVEL])],
       [
-        /\/contratos\?/,
+        /\/contratos\?/u,
         embrulhar([
           { id_contrato_con: "1", id_imovel_imo: "183" },
           { id_contrato_con: "2", id_imovel_imo: "183", inquilinos: [] },
         ]),
       ],
-      [/\/imoveisdespesa\?/, embrulhar([{ vl_valor_imod: "5" }])],
-      [/\/manutencoes\?/, embrulhar([{ id_manutencao_man: "9", id_imovel_imo: "183", dt_criacao_man: "x" }])],
-      [/\/vistorias\?/, embrulhar([{ id_vistoria_vis: "3", id_imovel_imo: "183", dt_vistoria_vis: "01/02/2026" }])],
-      [/\/cobrancas\?/, embrulhar([])],
+      [/\/imoveisdespesa\?/u, embrulhar([{ vl_valor_imod: "5" }])],
+      [/\/manutencoes\?/u, embrulhar([{ id_manutencao_man: "9", id_imovel_imo: "183", dt_criacao_man: "x" }])],
+      [/\/vistorias\?/u, embrulhar([{ id_vistoria_vis: "3", id_imovel_imo: "183", dt_vistoria_vis: "01/02/2026" }])],
+      [/\/cobrancas\?/u, embrulhar([])],
     ]);
     const r = await chamar(fetch, "consultar_situacao_imovel", { id: 183 });
     expect(r.proprietarios).toBeUndefined();
@@ -157,18 +157,18 @@ describe("consultar_situacao_imovel", () => {
 
   it("sem contrato ativo, ou com a leitura de contratos falhando, as outras partes seguem", async () => {
     const semContrato = routeFetch([
-      [/\/imoveis\?/, embrulhar([IMOVEL])],
-      [/\/contratos\?/, embrulhar([])],
-      [/\/imoveisdespesa\?/, embrulhar([])],
-      [/\/manutencoes\?/, embrulhar([])],
-      [/\/vistorias\?/, embrulhar([])],
+      [/\/imoveis\?/u, embrulhar([IMOVEL])],
+      [/\/contratos\?/u, embrulhar([])],
+      [/\/imoveisdespesa\?/u, embrulhar([])],
+      [/\/manutencoes\?/u, embrulhar([])],
+      [/\/vistorias\?/u, embrulhar([])],
     ]);
     const r = await chamar(semContrato, "consultar_situacao_imovel", { codigo: "ap0038" });
     expect(r.contratoAtivo).toBe("nenhum contrato ativo");
     expect(r.cobrancasPendentes).toEqual({ total: 0 });
     expect(r.ultimaVistoria).toBe("nenhuma vistoria nos últimos 5 anos");
 
-    const falhando = routeFetch([[/\/imoveis\?/, embrulhar([IMOVEL])]]);
+    const falhando = routeFetch([[/\/imoveis\?/u, embrulhar([IMOVEL])]]);
     const f = await chamar(falhando, "consultar_situacao_imovel", { id: 183 });
     expect(f.contratoAtivo).toEqual({ erro: expect.any(String) });
     expect(f.outrosContratosAtivos).toBeUndefined();
@@ -179,9 +179,9 @@ describe("consultar_situacao_imovel", () => {
 describe("listagem que o conector não lê", () => {
   const rotas = (cobrancas: unknown) =>
     routeFetch([
-      [/\/imoveis\?/, embrulhar([{ id_imovel_imo: "183", st_identificador_imo: "AP0038" }])],
-      [/\/contratos\?/, embrulhar([{ id_contrato_con: "1", id_imovel_imo: "183" }])],
-      [/\/cobrancas\?/, cobrancas],
+      [/\/imoveis\?/u, embrulhar([{ id_imovel_imo: "183", st_identificador_imo: "AP0038" }])],
+      [/\/contratos\?/u, embrulhar([{ id_contrato_con: "1", id_imovel_imo: "183" }])],
+      [/\/cobrancas\?/u, cobrancas],
     ]);
   const pendentes = async (cobrancas: unknown) =>
     (await chamar(rotas(cobrancas), "consultar_situacao_imovel", { id: 183 })).cobrancasPendentes;
@@ -195,7 +195,7 @@ describe("listagem que o conector não lê", () => {
   ])("%s: avisa em vez de dizer zero cobranças", async (_caso, resposta) => {
     const r = await pendentes(resposta);
     expect(r.total).toBeUndefined();
-    expect(r.erro).toMatch(/\/cobrancas num formato que o conector não lê/);
+    expect(r.erro).toMatch(/\/cobrancas num formato que o conector não lê/u);
   });
 
   it("lê os boletos que a API devolve numa lista dentro da lista", async () => {

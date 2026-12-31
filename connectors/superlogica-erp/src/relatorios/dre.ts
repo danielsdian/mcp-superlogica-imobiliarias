@@ -36,9 +36,9 @@ export interface Apropriacao {
   valor: number;
 }
 
-const CAMPO_CODIGO = /^st_conta_cont$|^st_contacontabil|^st_conta_categoria|^st_codigo_cont$/;
-const CAMPO_DESCRICAO = /^st_descricao_cont$|^st_nome_cont$|^st_categoria/;
-const CAMPO_VALOR = /^vl_valor|^st_valor|^vl_/;
+const CAMPO_CODIGO = /^st_conta_cont$|^st_contacontabil|^st_conta_categoria|^st_codigo_cont$/u;
+const CAMPO_DESCRICAO = /^st_descricao_cont$|^st_nome_cont$|^st_categoria/u;
+const CAMPO_VALOR = /^vl_valor|^st_valor|^vl_/u;
 
 type Parte = Apropriacao & { desconto: boolean };
 
@@ -93,7 +93,7 @@ export function apropriacoesDe(item: Registro, valorTotal: number): Apropriacao[
       }
     }
   };
-  for (const [campo, v] of Object.entries(item)) visitar(v, 0, /desconto/i.test(campo));
+  for (const [campo, v] of Object.entries(item)) visitar(v, 0, /desconto/iu.test(campo));
 
   if (partes.length === 0) {
     const codigo = textoLimpo(item.st_conta_cont);

@@ -63,7 +63,7 @@ export const LEGENDA_SITUACAO_MANUTENCAO =
  * Campos de pagamento que nunca saem nas cobranças, nem com completo=true. link_2via_json é um
  * segundo endereço público do boleto, sem uso aqui; o link_2via continua saindo.
  */
-export const CAMPOS_DE_PAGAMENTO = /token|cartao|publickey|privatekey|accesskey|pix|qrcode|2via_json/i;
+export const CAMPOS_DE_PAGAMENTO = /token|cartao|publickey|privatekey|accesskey|pix|qrcode|2via_json/iu;
 
 /** Colunas principais de uma cobrança do financeiro (cada uma tem 182 campos e cerca de 6,5 KB). */
 export const CAMPOS_PRINCIPAIS_COBRANCA_FINANCEIRO = [

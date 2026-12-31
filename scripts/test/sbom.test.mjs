@@ -14,7 +14,7 @@ describe("SBOM da release", () => {
       const sbom = JSON.parse(
         execFileSync(process.execPath, ["scripts/gerar-sbom.mjs", workspace], { cwd: raiz, encoding: "utf8" }),
       );
-      const nomes = sbom.components.map((c) => c["bom-ref"].replace(/@[^@]+$/, ""));
+      const nomes = sbom.components.map((c) => c["bom-ref"].replace(/@[^@]+$/u, ""));
       const pkg = JSON.parse(readFileSync(new URL(`${workspace}/package.json`, raiz), "utf8"));
       expect(nomes).toEqual(expect.arrayContaining([...Object.keys(pkg.dependencies), "zod"]));
       expect(nomes).not.toContain("typescript");

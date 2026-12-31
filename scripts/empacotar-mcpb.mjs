@@ -28,8 +28,8 @@ const CONECTORES = {
 const nucleoDoFonte = {
   name: "nucleo-do-fonte",
   setup(b) {
-    b.onResolve({ filter: /^@mcp-imobiliarias\/core\/.+\.js$/ }, (args) => ({
-      path: join(RAIZ, "packages/core/src", args.path.slice("@mcp-imobiliarias/core/".length).replace(/\.js$/, ".ts")),
+    b.onResolve({ filter: /^@mcp-imobiliarias\/core\/.+\.js$/u }, (args) => ({
+      path: join(RAIZ, "packages/core/src", args.path.slice("@mcp-imobiliarias/core/".length).replace(/\.js$/u, ".ts")),
     }));
   },
 };
@@ -71,7 +71,7 @@ async function testarFumaca(nome, manifesto, saida) {
     if (process.env[v]) ambiente[v] = process.env[v];
   }
   for (const [variavel, valor] of Object.entries(env)) {
-    ambiente[variavel] = valor.replace(/\$\{user_config\.(\w+)\}/g, (marca, chave) => campos[chave] ?? marca);
+    ambiente[variavel] = valor.replace(/\$\{user_config\.(\w+)\}/gu, (marca, chave) => campos[chave] ?? marca);
   }
   const client = new Client({ name: "teste-mcpb", version: "0" });
   await client.connect(
@@ -107,7 +107,7 @@ async function empacotar(nome) {
   };
   // Ícone da extensão (manifest.icon): só um PNG na pasta do manifesto, sem subpastas.
   if (manifesto.icon !== undefined) {
-    if (!/^[\w-]+\.png$/.test(manifesto.icon)) throw new Error(`manifest.icon inválido: ${manifesto.icon}`);
+    if (!/^[\w-]+\.png$/u.test(manifesto.icon)) throw new Error(`manifest.icon inválido: ${manifesto.icon}`);
     conteudo[manifesto.icon] = readFileSync(join(pasta, manifesto.icon));
   }
   for (const f of arquivosServidor) conteudo[f] = readFileSync(join(saida, f));

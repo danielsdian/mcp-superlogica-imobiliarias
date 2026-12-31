@@ -100,7 +100,7 @@ export async function buscarCaixa(
 export function ehSaldoAnterior(item: Registro): boolean {
   return (
     String(item.fl_status_mov) === "-1" ||
-    (String(item.id_contabanco_mov ?? "0") === "0" && /saldo anterior/i.test(String(item.st_historico_mov ?? "")))
+    (String(item.id_contabanco_mov ?? "0") === "0" && /saldo anterior/iu.test(String(item.st_historico_mov ?? "")))
   );
 }
 

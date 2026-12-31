@@ -31,12 +31,12 @@ const texto = (desc: string, max: number) => z.string().trim().min(3).max(max).d
 const data = (desc: string) =>
   z
     .string()
-    .regex(/^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/, "Use DD/MM/AAAA ou AAAA-MM-DD")
+    .regex(/^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/u, "Use DD/MM/AAAA ou AAAA-MM-DD")
     .describe(desc);
 const hora = (desc: string) =>
   z
     .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM")
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/u, "Use HH:MM")
     .describe(desc);
 const codigo = (desc: string, max: number) => z.number().int().min(0).max(max).describe(desc);
 
@@ -264,7 +264,7 @@ const OPERACOES: OperacaoSpec[] = [
 ];
 
 /** Nome de campo no padrão da Superlógica (ex.: ID_LANCAMENTO_IMOD, VALOR, idContrato). */
-const NOME_CAMPO = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+const NOME_CAMPO = /^[A-Za-z][A-Za-z0-9_]{0,63}$/u;
 const valorSimples = z.union([z.string().max(5000), z.number().finite(), z.boolean()]);
 const valorCampo = z.union([valorSimples, z.array(z.record(z.string().regex(NOME_CAMPO), valorSimples)).max(50)]);
 /**
@@ -291,7 +291,7 @@ function shapeCatalogo(op: OperacaoCatalogo): z.ZodRawShape {
  */
 export function decimalDaApi(valor: string): string {
   const v = valor.trim();
-  if (/^-?\d{1,3}(\.\d{3})+,\d+$|^-?\d+,\d+$/.test(v)) return v.replace(/\./g, "").replace(",", ".");
+  if (/^-?\d{1,3}(\.\d{3})+,\d+$|^-?\d+,\d+$/u.test(v)) return v.replace(/\./gu, "").replace(",", ".");
   return valor;
 }
 
@@ -299,10 +299,14 @@ export function decimalDaApi(valor: string): string {
 function normalizarCampos(campos: Record<string, unknown>): CorpoEscrita {
   const valor = (k: string, v: unknown): ValorEscrita => {
     if (typeof v === "boolean") return v ? 1 : 0;
-    if (typeof v === "string" && /^(DT_|VENCIMENTO)/i.test(k) && /^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    if (
+      typeof v === "string" &&
+      /^(DT_|VENCIMENTO)/iu.test(k) &&
+      /^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/u.test(v)
+    ) {
       return toSuperlogicaDate(v) as string;
     }
-    if (typeof v === "string" && /^(VL_|VALOR$)/i.test(k)) return decimalDaApi(v);
+    if (typeof v === "string" && /^(VL_|VALOR$)/iu.test(k)) return decimalDaApi(v);
     return v as ValorEscrita;
   };
   const out: CorpoEscrita = {};
@@ -373,7 +377,7 @@ async function mesclarComAtual(
   ctx: Contexto,
 ): Promise<Montagem> {
   const idRegistro = campos[mesclar.campoId];
-  if (idRegistro === undefined || !/^\d+$/.test(String(idRegistro)))
+  if (idRegistro === undefined || !/^\d+$/u.test(String(idRegistro)))
     throw new Error(`Informe ${mesclar.campoId} (número) em campos.`);
   const atual = await lerRegistro(ctx.leitura, mesclar.leitura, mesclar.campoId.toLowerCase(), String(idRegistro));
   const base = camposAtuais(op, atual);
@@ -412,9 +416,9 @@ async function lerRegistro(
 export function valoresAcimaDoTeto(corpo: CorpoEscrita, teto: number): string[] {
   const acima: string[] = [];
   const conferir = (k: string, v: unknown) => {
-    if (!/^(VL_|VALOR$)/i.test(k)) return;
+    if (!/^(VL_|VALOR$)/iu.test(k)) return;
     const n =
-      typeof v === "number" ? v : Number(String(v).includes(",") ? String(v).replace(/\./g, "").replace(",", ".") : v);
+      typeof v === "number" ? v : Number(String(v).includes(",") ? String(v).replace(/\./gu, "").replace(",", ".") : v);
     if (Number.isFinite(n) && Math.abs(n) > teto) acima.push(`${k}=${v}`);
   };
   for (const [k, v] of Object.entries(corpo)) {

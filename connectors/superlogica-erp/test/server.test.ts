@@ -109,6 +109,18 @@ describe("servidor MCP", () => {
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get("id_imovel_imo")).toBe("42");
   });
 
+  it.each([
+    { caso: "399 encargos e um do imóvel", total: 399, idImovel: 42, aviso: undefined },
+    { caso: "400 encargos e um do imóvel", total: 400, idImovel: 42, aviso: "pode haver outros deste imóvel" },
+    { caso: "400 encargos e nenhum do imóvel", total: 400, idImovel: 9, aviso: "Nenhum dos 400 encargos" },
+  ])("listar_encargos_imovel com $caso", async ({ total, idImovel, aviso }) => {
+    const data = Array.from({ length: total }, (_, i) => ({ id_imovel_imo: i === 0 ? "42" : "7" }));
+    const client = await connect(mockFetch({ status: "200", data }));
+    const r = await client.callTool({ name: "listar_encargos_imovel", arguments: { idImovel } });
+    if (aviso) expect(text(r)).toContain(aviso);
+    else expect(text(r)).not.toContain("avisoPaginacao");
+  });
+
   it("listar_encargos_imovel deixa só os do imóvel, porque a API ignora o filtro", async () => {
     const corpo = { status: "200", data: [{ id_imovel_imo: "7", id_encargos_imoe: "1" }, { id_imovel_imo: "42" }] };
     const client = await connect(mockFetch(corpo));

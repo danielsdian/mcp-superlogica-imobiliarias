@@ -71,13 +71,32 @@ const tamanho = (resposta: unknown): number => {
   return Array.isArray(lista) ? lista.length : 0;
 };
 
+/** Máximo visto numa resposta de /imoveis/encargos, sem segunda página (conferido em 28/12/2026). */
+const TETO_ENCARGOS = 400;
+
+const semAviso = (total: number, doImovel: number): boolean => total === 0 || (doImovel > 0 && total < TETO_ENCARGOS);
+
+/** Texto vazio: a lista do imóvel não precisa de aviso. */
+const avisoDeEncargos = (total: number, doImovel: number): string => {
+  if (semAviso(total, doImovel)) {
+    return "";
+  }
+  return doImovel > 0
+    ? `A API devolveu ${total} encargos, o máximo visto numa resposta: pode haver outros deste imóvel. Confira no ERP.`
+    : `Nenhum dos ${total} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
+};
+
+const comAviso = (filtrada: unknown, avisoPaginacao: string): unknown => {
+  if (avisoPaginacao === "") {
+    return filtrada;
+  }
+  return { ...(Array.isArray(filtrada) ? { data: filtrada } : (filtrada as object)), avisoPaginacao };
+};
+
 /** A API ignora id_imovel_imo em /imoveis/encargos (conferido em 28/12/2026). */
 function encargosDoImovel(resposta: unknown, idImovel: unknown): unknown {
   const filtrada = filtrarPor(resposta, "id_imovel_imo", idImovel);
-  if (tamanho(filtrada) > 0 || tamanho(resposta) === 0) return filtrada;
-  const aviso = `Nenhum dos ${tamanho(resposta)} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
-  const envelope = Array.isArray(filtrada) ? { data: filtrada } : (filtrada as object);
-  return { ...envelope, avisoPaginacao: aviso };
+  return comAviso(filtrada, avisoDeEncargos(tamanho(resposta), tamanho(filtrada)));
 }
 
 const semAcento = (v: unknown) =>
@@ -239,7 +258,7 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_encargos_imovel",
     title: "Listar encargos de um imóvel",
     description:
-      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta, sem paginação. idImovel é o id_imovel_imo de listar_imoveis; a API o ignora e o conector filtra. Um imóvel que não existe não dá erro: vem o mesmo avisoPaginacao de um imóvel sem encargo entre os devolvidos. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU, use listar_lancamentos_iptu.",
+      "Lista os encargos configurados num imóvel (IPTU, condomínio, seguros), numa resposta, sem paginação. idImovel é o id_imovel_imo de listar_imoveis; a API o ignora e o conector filtra. Quando a resposta vem com 400 encargos ou mais, avisoPaginacao avisa que a lista do imóvel pode estar incompleta. Um imóvel que não existe não dá erro: vem o mesmo avisoPaginacao de um imóvel sem encargo entre os devolvidos. Mostra a configuração, não os lançamentos: para os lançamentos de IPTU, use listar_lancamentos_iptu.",
     outputShape: saidaImobiliaria("Encargos do imóvel."),
     path: "/imoveis/encargos",
     inputShape: { idImovel: id("ID do imóvel.") },

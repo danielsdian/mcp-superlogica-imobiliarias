@@ -62,15 +62,15 @@ export function escalares(item: Registro): Registro {
  * chamar a API: a rota /contratos/imprimir gera o link, mas registra uma impressão no ERP.
  */
 export function linkErp(baseUrl: string, tela: "imoveis" | "contratos" | "pessoas", id: unknown): string | undefined {
-  if (id === undefined || id === null || !/^\d+$/.test(String(id))) return undefined;
-  return `${baseUrl.replace(/\/api\/?$/, "")}/${tela}/id/${id}`;
+  if (id === undefined || id === null || !/^\d+$/u.test(String(id))) return undefined;
+  return `${baseUrl.replace(/\/api\/?$/u, "")}/${tela}/id/${id}`;
 }
 
 const mesmo = (a: unknown, b: unknown) => a !== undefined && a !== null && String(a) === String(b);
 
 /** Datas da Superlógica (MM/DD/AAAA, às vezes com hora) em número comparável. */
 export function ordemData(valor: unknown): number {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(valor ?? ""));
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})/u.exec(String(valor ?? ""));
   return m ? Number(`${m[3]}${m[1]}${m[2]}`) : 0;
 }
 
@@ -144,7 +144,7 @@ const CAMPOS_VISTORIA = [
 const CAMPOS_PESSOA = [...CAMPOS_CONTATO, "st_cidade_pes", "st_estado_pes"];
 
 /** Repasses: nomes de proprietários de crédito e débito ocultos, como em listar_repasses. */
-const OCULTAR_REPASSE = /^nome_proprietario(credito|debito)/;
+const OCULTAR_REPASSE = /^nome_proprietario(credito|debito)/u;
 
 function resumoContrato(c: Registro): Registro {
   const out = campos(c, CAMPOS_CONTRATO);
@@ -332,7 +332,7 @@ async function situacaoImovel(client: SuperlogicaClient, baseUrl: string, args: 
   };
 }
 
-const soDigitos = (v: unknown) => String(v ?? "").replace(/\D/g, "");
+const soDigitos = (v: unknown) => String(v ?? "").replace(/\D/gu, "");
 
 /** Busca a pessoa pelo ID, pelo CPF/CNPJ (comparado só com os dígitos) ou pelo nome. */
 async function acharPessoa(
@@ -477,7 +477,7 @@ export function resumoTools(client: SuperlogicaClient, baseUrl: string): ToolDef
       inputShape: {
         codigo: z
           .string()
-          .regex(/^[A-Za-z0-9._/-]{1,30}$/, "Use o código do imóvel, como AP0038")
+          .regex(/^[A-Za-z0-9._/-]{1,30}$/u, "Use o código do imóvel, como AP0038")
           .optional()
           .describe("Código do imóvel, ex.: AP0038."),
         id: z.number().int().positive().optional().describe("id_imovel_imo."),
@@ -507,7 +507,7 @@ export function resumoTools(client: SuperlogicaClient, baseUrl: string): ToolDef
         nome: z.string().min(2).max(200).optional().describe("Nome ou parte."),
         cpfCnpj: z
           .string()
-          .regex(/^[\d.\-/ ]{11,20}$/, "CPF ou CNPJ, com ou sem pontuação")
+          .regex(/^[\d.\-/ ]{11,20}$/u, "CPF ou CNPJ, com ou sem pontuação")
           .optional()
           .describe("CPF ou CNPJ (só para a busca)."),
         id: z.number().int().positive().optional().describe("id_pessoa_pes."),

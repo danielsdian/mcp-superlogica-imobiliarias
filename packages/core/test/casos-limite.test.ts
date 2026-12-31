@@ -77,9 +77,9 @@ describe("máscara", () => {
 
 describe("formatResult e makeHandler", () => {
   it("trunca texto e listas cujo primeiro registro já passa do limite", () => {
-    expect(formatResult("x".repeat(60), CONFIG)).toMatch(/^"x{39}\n\[Resposta truncada em 40 caracteres\. /);
+    expect(formatResult("x".repeat(60), CONFIG)).toMatch(/^"x{39}\n\[Resposta truncada em 40 caracteres\. /u);
     const grande = [{ texto: "y".repeat(100) }];
-    expect(formatResult(grande, CONFIG)).toMatch(/^\[\{"texto":"y{29}\n\[Resposta truncada em 40 caracteres\. /);
+    expect(formatResult(grande, CONFIG)).toMatch(/^\[\{"texto":"y{29}\n\[Resposta truncada em 40 caracteres\. /u);
     expect(formatResult({ itens: [{ t: "z".repeat(10) }, { t: "z".repeat(30) }] }, CONFIG)).toContain(
       ": 1 de 2 registros",
     );
@@ -244,7 +244,9 @@ describe("HTTP: metadados e servidor node", () => {
     });
     expect(r.status).toBe(200);
     expect(JSON.parse(r.corpo).resource).toBe("https://mcp.exemplo.com.br/erp/mcp");
-    expect(log).toHaveBeenCalledWith(expect.stringMatching(/^\[t\] GET \/\.well-known\/oauth-protected-resource 200 /));
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(/^\[t\] GET \/\.well-known\/oauth-protected-resource 200 /u),
+    );
   });
 
   it("método que o fetch não aceita vira 500 sem derrubar o servidor; healthz não vai para o log", async () => {
@@ -267,7 +269,7 @@ describe("HTTP: metadados e servidor node", () => {
       s.on("end", () => ok(dados));
       s.on("error", falha);
     });
-    expect(resposta).toMatch(/^HTTP\/1\.\d 200/);
+    expect(resposta).toMatch(/^HTTP\/1\.\d 200/u);
     expect(resposta.endsWith("ok")).toBe(true);
   });
 });

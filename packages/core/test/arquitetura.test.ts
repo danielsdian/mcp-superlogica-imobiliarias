@@ -98,7 +98,7 @@ describe("hardening dos Dockerfiles", () => {
   const DOCKERFILES = ["docker/node.Dockerfile"];
   const instrucoes = (f: string) =>
     ler(f)
-      .replace(/\\\n/g, " ")
+      .replace(/\\\n/gu, " ")
       .split("\n")
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
@@ -108,18 +108,18 @@ describe("hardening dos Dockerfiles", () => {
     for (const l of instrucoes(f)) {
       const m = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(l);
       if (!m) continue;
-      if (!estagios.has(m[1])) expect(m[1], `${f}: ${l}`).toMatch(/@sha256:[0-9a-f]{64}$/);
+      if (!estagios.has(m[1])) expect(m[1], `${f}: ${l}`).toMatch(/@sha256:[0-9a-f]{64}$/u);
       if (m[2]) estagios.add(m[2]);
     }
   });
 
   it.each(DOCKERFILES)("%s: roda sem root", (f) => {
     const linhas = instrucoes(f);
-    const users = linhas.filter((l) => /^USER\s/i.test(l)).map((l) => l.split(/\s+/)[1]);
+    const users = linhas.filter((l) => /^USER\s/i.test(l)).map((l) => l.split(/\s+/u)[1]);
     const ultimoFrom = [...linhas].reverse().find((l) => /^FROM\s/i.test(l)) ?? "";
-    const imagemNonroot = /:nonroot(@|\s|$)/.test(ultimoFrom);
+    const imagemNonroot = /:nonroot(@|\s|$)/u.test(ultimoFrom);
     if (users.length > 0) {
-      expect(users[users.length - 1]).not.toMatch(/^(root|0)(:|$)/);
+      expect(users[users.length - 1]).not.toMatch(/^(root|0)(:|$)/u);
     } else {
       expect(imagemNonroot, `${f}: sem USER e a imagem final não é :nonroot`).toBe(true);
     }
@@ -127,7 +127,7 @@ describe("hardening dos Dockerfiles", () => {
 
   it.each(DOCKERFILES)("%s: imagens base em tag estável (sem alpha, beta, rc)", (f) => {
     for (const l of instrucoes(f).filter((x) => /^FROM\s/i.test(x))) {
-      const tag = /:([^@\s]+)@/.exec(l)?.[1] ?? "";
+      const tag = /:([^@\s]+)@/u.exec(l)?.[1] ?? "";
       expect(tag, `${f}: ${l}`).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/i);
     }
   });
@@ -135,9 +135,9 @@ describe("hardening dos Dockerfiles", () => {
   it.each(DOCKERFILES)("%s: tem HEALTHCHECK, com intervalo e timeout, sem curl", (f) => {
     const checks = instrucoes(f).filter((l) => /^HEALTHCHECK\s/i.test(l));
     expect(checks, `${f}: sem HEALTHCHECK`).toHaveLength(1);
-    expect(checks[0]).toMatch(/--interval=\S+/);
-    expect(checks[0]).toMatch(/--timeout=\S+/);
-    expect(checks[0]).not.toMatch(/\bcurl\b/);
+    expect(checks[0]).toMatch(/--interval=\S+/u);
+    expect(checks[0]).toMatch(/--timeout=\S+/u);
+    expect(checks[0]).not.toMatch(/\bcurl\b/u);
   });
 
   it("a imagem final do Node aplica as correções do Alpine e não leva o npm", () => {
@@ -145,7 +145,7 @@ describe("hardening dos Dockerfiles", () => {
     const inicio = linhas.map((l) => /^FROM\s/i.test(l)).lastIndexOf(true);
     const final = linhas.slice(inicio).join("\n");
     expect(final).toContain("apk upgrade --no-cache");
-    expect(final).toMatch(/rm -rf \/usr\/local\/lib\/node_modules\/npm/);
+    expect(final).toMatch(/rm -rf \/usr\/local\/lib\/node_modules\/npm/u);
   });
 
   it("mínimos da varredura: tar, glob e minimatch no lockfile", () => {
@@ -173,32 +173,32 @@ describe("hardening dos Dockerfiles", () => {
 
 describe("anti-vazamento nos arquivos versionados", () => {
   const BINARIOS = /\.(png|jpe?g|gif|ico|pdf|woff2?|zip|gz)$/i;
-  const GERADOS = /(^|\/)(package-lock\.json|go\.sum|requirements[^/]*\.txt)$/;
+  const GERADOS = /(^|\/)(package-lock\.json|go\.sum|requirements[^/]*\.txt)$/u;
   const analisaveis = arquivos.filter(
     (f) => !eTeste(f) && f !== "test-utils/fixtures-seguranca.json" && !BINARIOS.test(f) && !GERADOS.test(f),
   );
 
   it("não versiona .env (exceto .env.example) nem bancos de dados", () => {
-    const ruins = arquivos.filter((f) => /(^|\/)\.env(\..+)?$/.test(f) && !f.endsWith(".env.example"));
+    const ruins = arquivos.filter((f) => /(^|\/)\.env(\..+)?$/u.test(f) && !f.endsWith(".env.example"));
     const bancos = arquivos.filter((f) => /\.(db|sqlite3?)(-wal|-shm)?$/i.test(f));
     expect([...ruins, ...bancos]).toEqual([]);
   });
 
   const PADROES: Array<[string, RegExp]> = [
-    ["chave privada", /-----BEGIN [A-Z ]*PRIVATE KEY/],
-    ["chave do Google", /AIza[0-9A-Za-z_-]{20,}/],
-    ["token OAuth do Google", /ya29\.[0-9A-Za-z_-]{20,}/],
-    ["token do GitHub", /gh[pousr]_[0-9A-Za-z]{20,}/],
+    ["chave privada", /-----BEGIN [A-Z ]*PRIVATE KEY/u],
+    ["chave do Google", /AIza[0-9A-Za-z_-]{20,}/u],
+    ["token OAuth do Google", /ya29\.[0-9A-Za-z_-]{20,}/u],
+    ["token do GitHub", /gh[pousr]_[0-9A-Za-z]{20,}/u],
   ];
   it.each(PADROES)("não há %s", (_nome, re) => {
     expect(analisaveis.filter((f) => re.test(ler(f)))).toEqual([]);
   });
 
   it("não há IPs reais: só loopback, 0.0.0.0 e os blocos de documentação RFC 5737", () => {
-    const permitido = /^(127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$/;
+    const permitido = /^(127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$/u;
     const achados: string[] = [];
     for (const f of analisaveis) {
-      for (const m of ler(f).matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.]|\.\d)/g)) {
+      for (const m of ler(f).matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.]|\.\d)/gu)) {
         const partes = m[1].split(".").map(Number);
         if (partes.some((p) => p > 255)) continue;
         if (!permitido.test(m[1])) achados.push(`${f}: ${m[1]}`);
@@ -213,9 +213,9 @@ describe("links relativos nos .md", () => {
     const quebrados: string[] = [];
     for (const f of arquivos.filter((x) => x.endsWith(".md"))) {
       const semCodigo = ler(f)
-        .replace(/```[\s\S]*?```/g, "")
-        .replace(/`[^`\n]*`/g, "");
-      for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+        .replace(/```[\s\S]*?```/gu, "")
+        .replace(/`[^`\n]*`/gu, "");
+      for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/gu)) {
         const alvo = m[1];
         if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(alvo)) continue;
         const caminho = decodeURI(alvo.split("#")[0].split("?")[0]);
@@ -249,7 +249,7 @@ describe("VEX (OpenVEX)", () => {
   ];
 
   it("é um documento OpenVEX válido", () => {
-    expect(vex["@context"]).toMatch(/^https:\/\/openvex\.dev\/ns\/v0\./);
+    expect(vex["@context"]).toMatch(/^https:\/\/openvex\.dev\/ns\/v0\./u);
     expect(vex.author).toBeTruthy();
     expect(vex.version).toBeGreaterThanOrEqual(1);
     expect(Array.isArray(vex.statements)).toBe(true);
@@ -276,16 +276,16 @@ describe("VEX (OpenVEX)", () => {
     for (const nome of ["release-mcpb", "release-core"]) {
       expect(ler(`.github/workflows/${nome}.yml`)).toContain('cp "$PACOTE" "$TAG.intoto.jsonl"');
     }
-    expect(wf.match(/dist-mcpb\/\*\.intoto\.jsonl/g)?.length).toBe(1);
-    expect(wf.match(/dist-core\/\*\.intoto\.jsonl/g)?.length).toBe(1);
-    expect(wf).toMatch(/publicar-core:\n(?:.*\n)*? {4}needs: \[release-please, npm-core, anexar-core\]/);
+    expect(wf.match(/dist-mcpb\/\*\.intoto\.jsonl/gu)?.length).toBe(1);
+    expect(wf.match(/dist-core\/\*\.intoto\.jsonl/gu)?.length).toBe(1);
+    expect(wf).toMatch(/publicar-core:\n(?:.*\n)*? {4}needs: \[release-please, npm-core, anexar-core\]/u);
     expect(job(wf, "publicar-core")).toContain("--draft=false --latest=false");
     for (const c of ["erp"]) {
       expect(wf).toMatch(
         new RegExp(`publicar-${c}:\\n(?:.*\\n)*?    needs: \\[release-please, imagens-${c}, anexar-${c}\\]`),
       );
     }
-    expect(wf).not.toMatch(/gh release create/);
+    expect(wf).not.toMatch(/gh release create/u);
     const cfg = JSON.parse(ler("release-please-config.json"));
     expect(cfg.draft).toBe(true);
     expect(cfg["force-tag-creation"]).toBe(true);
@@ -304,7 +304,7 @@ const job = (wf: string, nome: string) => {
   const ini = wf.indexOf(`\n  ${nome}:\n`);
   expect(ini, `job ${nome}`).toBeGreaterThan(-1);
   const resto = wf.slice(ini + 1);
-  const fim = resto.slice(1).search(/\n {2}[a-z][\w-]*:\n/);
+  const fim = resto.slice(1).search(/\n {2}[a-z][\w-]*:\n/u);
   return fim === -1 ? resto : resto.slice(0, fim + 1);
 };
 
@@ -320,25 +320,25 @@ describe("SLSA Build Level 3: quem compila não assina", () => {
   ])("release: %s chama um workflow reutilizável em que o build só lê", (nome, arquivo) => {
     expect(job(release, nome)).toContain(`uses: ./.github/workflows/${arquivo}.yml`);
     const wf = ler(`.github/workflows/${arquivo}.yml`);
-    expect(job(wf, "build")).toMatch(/permissions:\n {6}contents: read\n {4}steps:/);
-    expect(job(wf, "build")).not.toMatch(/id-token|attestations|attest-build-provenance/);
+    expect(job(wf, "build")).toMatch(/permissions:\n {6}contents: read\n {4}steps:/u);
+    expect(job(wf, "build")).not.toMatch(/id-token|attestations|attest-build-provenance/u);
     expect(job(wf, "atestado")).toContain("actions/attest-build-provenance@");
-    expect(job(wf, "atestado")).not.toMatch(/actions\/checkout|npm /);
+    expect(job(wf, "atestado")).not.toMatch(/actions\/checkout|npm /u);
   });
 
   it("release: só anexa e publica no npm o que o workflow de build atestou", () => {
     expect(job(release, "anexar-erp")).toContain(assinado("release-mcpb"));
-    expect(job(release, "anexar-erp")).not.toMatch(/id-token|attestations/);
+    expect(job(release, "anexar-erp")).not.toMatch(/id-token|attestations/u);
     expect(job(release, "anexar-core")).toContain(assinado("release-core"));
-    expect(job(release, "anexar-core")).not.toMatch(/id-token|attestations/);
+    expect(job(release, "anexar-core")).not.toMatch(/id-token|attestations/u);
     expect(job(release, "npm-core")).toContain(assinado("release-core"));
     expect(job(release, "npm-core")).toContain("npm publish ./dist-core/*.tgz --provenance --access public");
   });
 
   it("docker: publica só como workflow reutilizável e o job image não assina", () => {
-    expect(docker).not.toMatch(/\n {2}push:\n/);
+    expect(docker).not.toMatch(/\n {2}push:\n/u);
     expect(ler(".github/workflows/docker-main.yml")).toContain("uses: ./.github/workflows/docker.yml");
-    expect(job(docker, "image")).not.toMatch(/id-token|attestations|attest-build-provenance/);
+    expect(job(docker, "image")).not.toMatch(/id-token|attestations|attest-build-provenance/u);
     expect(job(docker, "atestado")).toContain("actions/attest-build-provenance@");
   });
 

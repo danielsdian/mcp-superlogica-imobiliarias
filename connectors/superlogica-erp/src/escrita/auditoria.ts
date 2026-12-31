@@ -33,7 +33,7 @@ export interface RegistroAuditoria extends RegistroBase {
 /** Campos da Superlógica que guardam ID, flag, data, valor, número ou taxa. */
 const CHAVE_ABERTA = /^(ID_|FL_|DT_|VL_|NM_|TX_|VALOR$|VENCIMENTO)/i;
 /** Mesmo nesses campos, texto com letra é resumido: há corpos sem documentação, com nomes livres. */
-const VALOR_ABERTO = /^[\d.,:/ -]{0,32}$/;
+const VALOR_ABERTO = /^[\d.,:/ -]{0,32}$/u;
 
 /** Resume o corpo para o log: textos viram tamanho e hash; o resto passa pela máscara LGPD. */
 export function resumirCorpo(corpo: CorpoEscrita): Record<string, unknown> {

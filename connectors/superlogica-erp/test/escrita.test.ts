@@ -138,12 +138,12 @@ describe("cliente de escrita", () => {
         "POST /despesas/liquidar",
       ]),
     );
-    expect(pares.some((p) => /importar/.test(p))).toBe(false);
+    expect(pares.some((p) => /importar/u.test(p))).toBe(false);
   });
 
   it("toda rota que mexe com dinheiro é financeira no catálogo", () => {
     for (const op of CATALOGO) {
-      if (/despesa|liquidar|reajust|estornar|pagar|encargo|orcamento|aprovar|contratos$/.test(op.rota)) {
+      if (/despesa|liquidar|reajust|estornar|pagar|encargo|orcamento|aprovar|contratos$/u.test(op.rota)) {
         expect(op.risco, op.name).toBe("financeiro");
       }
     }
@@ -670,7 +670,7 @@ describe("operações do catálogo", () => {
     );
     const { tools } = await client.listTools();
     const t = tools.find((x) => x.name === "liquidar_despesa_contrato")!;
-    expect(t.description).toMatch(/^DINHEIRO: /);
+    expect(t.description).toMatch(/^DINHEIRO: /u);
     expect(t.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: false });
 
     const caro = await client.callTool({

@@ -8,7 +8,7 @@
 
 import type { Env } from "./config.js";
 
-const NAO_PREENCHIDO = /^\$\{user_config\.[^}]*\}$/;
+const NAO_PREENCHIDO = /^\$\{user_config\.[^}]*\}$/u;
 
 export function limparEnvDaExtensao(env: Env = process.env): Env {
   for (const [nome, valor] of Object.entries(env)) {

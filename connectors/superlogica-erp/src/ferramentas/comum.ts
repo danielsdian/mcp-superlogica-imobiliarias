@@ -10,15 +10,15 @@ export const id = (desc: string) => z.number().int().positive().describe(desc);
 export const date = (desc: string) =>
   z
     .string()
-    .regex(/^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/, "Use DD/MM/AAAA ou AAAA-MM-DD")
+    .regex(/^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/u, "Use DD/MM/AAAA ou AAAA-MM-DD")
     // Uma data em MM/DD (ex.: 11/30/2026) passaria pelo formato e viraria erro de SQL na API.
     .refine(dataValida, "Data inválida: use DD/MM/AAAA (dia antes do mês) ou AAAA-MM-DD")
     .describe(`${desc} DD/MM/AAAA ou AAAA-MM-DD.`);
 
 /** Confere dia (1 a 31) e mês (1 a 12) de uma data DD/MM/AAAA ou AAAA-MM-DD. */
 export function dataValida(value: string): boolean {
-  const br = /^(\d{2})\/(\d{2})\/\d{4}$/.exec(value);
-  const iso = /^\d{4}-(\d{2})-(\d{2})$/.exec(value);
+  const br = /^(\d{2})\/(\d{2})\/\d{4}$/u.exec(value);
+  const iso = /^\d{4}-(\d{2})-(\d{2})$/u.exec(value);
   const [dia, mes] = br ? [Number(br[1]), Number(br[2])] : iso ? [Number(iso[2]), Number(iso[1])] : [0, 0];
   return dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12;
 }
@@ -29,9 +29,9 @@ export function dataValida(value: string): boolean {
  */
 export function toSuperlogicaDate(value: unknown): string | undefined {
   if (typeof value !== "string" || value === "") return undefined;
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (iso) return `${iso[2]}/${iso[3]}/${iso[1]}`;
-  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/u.exec(value);
   if (br) return `${br[2]}/${br[1]}/${br[3]}`;
   return value;
 }
@@ -251,7 +251,7 @@ export const paginaQuery = (a: Record<string, unknown>) => ({
 export const statusTexto = (desc: string) =>
   z
     .string()
-    .regex(/^[a-z_]{3,30}$/, "Use uma palavra em minúsculas, como pendentes")
+    .regex(/^[a-z_]{3,30}$/u, "Use uma palavra em minúsculas, como pendentes")
     .optional()
     .describe(desc);
 

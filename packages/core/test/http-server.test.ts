@@ -83,13 +83,13 @@ describe("configuração", () => {
     expect(loadHttpConfig({ MCP_LIMITE_POR_MINUTO: "0" }).limitePorMinuto).toBe(0);
     expect(() => loadHttpConfig({ MCP_HTTP_PORTA: "abc" })).toThrow(ConfigError);
     expect(() => loadHttpConfig({ MCP_LIMITE_POR_MINUTO: "-1" })).toThrow(ConfigError);
-    expect(() => loadOAuthConfig({ MCP_OAUTH_EMISSOR: EMISSOR })).toThrow(/MCP_URL_PUBLICA/);
+    expect(() => loadOAuthConfig({ MCP_OAUTH_EMISSOR: EMISSOR })).toThrow(/MCP_URL_PUBLICA/u);
     expect(() => loadOAuthConfig({ MCP_OAUTH_EMISSOR: EMISSOR, MCP_URL_PUBLICA: URL_PUBLICA })).toThrow(
-      /MCP_OAUTH_USUARIOS/,
+      /MCP_OAUTH_USUARIOS/u,
     );
     expect(() =>
       loadOAuthConfig({ MCP_OAUTH_EMISSOR: "http://login", MCP_URL_PUBLICA: URL_PUBLICA, MCP_OAUTH_USUARIOS: "a" }),
-    ).toThrow(/HTTPS/);
+    ).toThrow(/HTTPS/u);
     const c = loadOAuthConfig({
       MCP_OAUTH_EMISSOR: EMISSOR,
       MCP_URL_PUBLICA: URL_PUBLICA,

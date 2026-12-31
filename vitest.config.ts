@@ -8,7 +8,7 @@ export default defineConfig({
     // Nos testes, o núcleo é usado direto do código-fonte (sem precisar de build).
     alias: [
       {
-        find: /^@mcp-imobiliarias\/core\/(.*)\.js$/,
+        find: /^@mcp-imobiliarias\/core\/(.*)\.js$/u,
         replacement: fileURLToPath(new URL("./packages/core/src/$1.ts", import.meta.url)),
       },
     ],

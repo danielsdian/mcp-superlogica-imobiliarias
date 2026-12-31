@@ -131,7 +131,7 @@ describe("coleta: buscarPaginas", () => {
     expect(itens).toHaveLength(6);
     expect(coleta.chamadas).toBe(3);
     expect(coleta.avisos).toHaveLength(1);
-    expect(coleta.avisos[0]).toMatch(/\/cobranca: parou em 3 páginas/);
+    expect(coleta.avisos[0]).toMatch(/\/cobranca: parou em 3 páginas/u);
   });
 });
 
@@ -300,7 +300,7 @@ describe("dre: bordas", () => {
     const plano = await carregarPlano(client, undefined, new Set(["1", "2"]), coleta);
     expect(plano).toMatchObject({ id: "3", nome: "Plano 3" });
     expect(getFinanceiro).toHaveBeenCalledTimes(1 + 5);
-    expect(coleta.avisos[0]).toMatch(/5 planos de contas.*usado o 3/);
+    expect(coleta.avisos[0]).toMatch(/5 planos de contas.*usado o 3/u);
     expect(coleta.chamadas).toBe(6);
   });
 

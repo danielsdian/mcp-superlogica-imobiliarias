@@ -19,14 +19,14 @@ export interface TelefoneNormalizado {
 }
 
 /** Prefixos não geográficos (0800, 0300, 0500, 0900): não têm DDD nem E.164. */
-export const NAO_GEOGRAFICO = /^0[3589]00/;
+export const NAO_GEOGRAFICO = /^0[3589]00/u;
 
 /** Separa um campo com vários números ("(19) 3333-0000 / (19) 99999-0000", um por linha). */
 export function separarTelefones(texto: string): string[] {
   return texto
     .split(/[\r\n,;/|]|\b(?:e|ou)\b/i)
     .map((t) => t.trim())
-    .filter((t) => t.replace(/\D/g, "").length >= 8);
+    .filter((t) => t.replace(/\D/gu, "").length >= 8);
 }
 
 /**
@@ -37,7 +37,7 @@ function semDdi(digitos: string): TelefoneNormalizado | string {
   // 0800 e afins: compara pelo número inteiro, sem virar DDD 80.
   if (NAO_GEOGRAFICO.test(digitos)) return { chave: digitos, semDdd: false };
   // Zero de tronco ("019 99999-0000").
-  const limpo = digitos.length >= 11 && digitos.startsWith("0") ? digitos.replace(/^0+/, "") : digitos;
+  const limpo = digitos.length >= 11 && digitos.startsWith("0") ? digitos.replace(/^0+/u, "") : digitos;
   if (limpo.length === 8 || limpo.length === 9) return { chave: limpo.slice(-8), semDdd: true };
   return limpo.length === 10 || limpo.length === 11 ? `55${limpo}` : limpo;
 }
@@ -50,14 +50,14 @@ function comDdi(digitos: string): TelefoneNormalizado {
   const ddd = digitos.slice(2, 4);
   const assinante = digitos.slice(4);
   // Celular antigo sem o nono dígito (começa com 6 a 9 e tem 8 dígitos): completa no E.164.
-  const completo = assinante.length === 8 && /^[6-9]/.test(assinante) ? `9${assinante}` : assinante;
+  const completo = assinante.length === 8 && /^[6-9]/u.test(assinante) ? `9${assinante}` : assinante;
   return { e164: `+55${ddd}${completo}`, chave: `55${ddd}${assinante.slice(-8)}`, semDdd: false };
 }
 
 /** Normaliza um número (formato brasileiro por padrão). Devolve undefined se não parecer telefone. */
 export function normalizarTelefone(texto: string): TelefoneNormalizado | undefined {
   const bruto = texto.trim();
-  let digitos = bruto.replace(/\D/g, "");
+  let digitos = bruto.replace(/\D/gu, "");
   if (digitos.length < 8 || digitos.length > 15) return undefined;
 
   const internacional = bruto.startsWith("+") || digitos.startsWith("00");

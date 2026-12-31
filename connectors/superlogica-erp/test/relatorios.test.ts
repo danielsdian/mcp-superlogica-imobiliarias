@@ -73,7 +73,7 @@ describe("datas e valores", () => {
   it("converte as datas de entrada e as da API", () => {
     expect(diaDaEntrada("05/11/2026")).toBe("2026-11-05");
     expect(diaDaEntrada("2026-11-05")).toBe("2026-11-05");
-    expect(() => diaDaEntrada("31/02/2026")).toThrow(/inválida/);
+    expect(() => diaDaEntrada("31/02/2026")).toThrow(/inválida/u);
     // A API devolve MM/DD/AAAA, às vezes com hora.
     expect(diaDaApi("11/03/2026")).toBe("2026-11-03");
     expect(diaDaApi("10/19/2026 17:08:16")).toBe("2026-10-19");
@@ -378,7 +378,7 @@ describe("ferramentas pelo servidor MCP", () => {
     // Diagnóstico traz só nomes de campos, nunca valores.
     expect(json.diagnostico.camposDeUmLancamentoSemCategoria).toContain("st_cgc_sac");
     expect(text).not.toContain("52998224725");
-    expect(json.observacoes.join(" ")).toMatch(/2 planos de contas/);
+    expect(json.observacoes.join(" ")).toMatch(/2 planos de contas/u);
   });
 
   it("calcular_dre por competência: cobranças pela competência e contas a pagar pelo vencimento, sem repetir", async () => {
@@ -445,7 +445,7 @@ describe("ferramentas pelo servidor MCP", () => {
       ],
     });
     expect(json.resultado).toBe(750);
-    expect(json.observacoes.join(" ")).toMatch(/Competência aproximada/);
+    expect(json.observacoes.join(" ")).toMatch(/Competência aproximada/u);
     const despesasChamadas = fetch.mock.calls.map(([u]) => new URL(u)).filter((u) => u.pathname.endsWith("/despesas"));
     expect(despesasChamadas.map((u) => u.searchParams.get("pagina"))).toEqual(["1", "2"]);
   });
@@ -463,8 +463,8 @@ describe("ferramentas pelo servidor MCP", () => {
       dataFim: "30/11/2026",
       idPlano: 1,
     });
-    expect(json.observacoes.join(" ")).toMatch(/Nenhum lançamento veio com categoria/);
+    expect(json.observacoes.join(" ")).toMatch(/Nenhum lançamento veio com categoria/u);
     // Com idPlano, a lista de planos não é consultada.
-    expect(fetch.mock.calls.filter(([u]) => /planocontas(\?|$)/.test(u) && !/id=/.test(u))).toHaveLength(0);
+    expect(fetch.mock.calls.filter(([u]) => /planocontas(\?|$)/u.test(u) && !/id=/u.test(u))).toHaveLength(0);
   });
 });

@@ -95,13 +95,13 @@ describe("descobrirJwks", () => {
 
   it("com as duas URLs falhando, inclui a última falha na mensagem", async () => {
     const fetchImpl = vi.fn(async () => new Response("fora do ar", { status: 503 }));
-    await expect(descobrirJwks(EMISSOR, fetchImpl)).rejects.toThrow(/Defina MCP_OAUTH_JWKS_URL\. \(.+\)$/);
+    await expect(descobrirJwks(EMISSOR, fetchImpl)).rejects.toThrow(/Defina MCP_OAUTH_JWKS_URL\. \(.+\)$/u);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it("recusa um jwks_uri sem HTTPS", async () => {
     const fetchImpl = vi.fn(async () => Response.json({ jwks_uri: "http://login.exemplo.com.br/jwks" }));
-    await expect(descobrirJwks(EMISSOR, fetchImpl)).rejects.toThrow(/HTTPS/);
+    await expect(descobrirJwks(EMISSOR, fetchImpl)).rejects.toThrow(/HTTPS/u);
   });
 });
 

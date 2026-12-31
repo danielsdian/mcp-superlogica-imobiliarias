@@ -46,7 +46,7 @@ describe("getJson", () => {
         init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
       });
     await expect(getJson("https://api.exemplo.com.br/x", {}, opts(fetchImpl))).rejects.toThrow(
-      /não respondeu em 50 ms/,
+      /não respondeu em 50 ms/u,
     );
   });
 
@@ -112,7 +112,7 @@ describe("getJson", () => {
         {},
         opts(async () => new Response("<html>")),
       ),
-    ).rejects.toThrow(/não é JSON/);
+    ).rejects.toThrow(/não é JSON/u);
   });
 });
 

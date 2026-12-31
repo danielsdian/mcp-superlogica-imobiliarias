@@ -88,7 +88,7 @@ export function bloqueioDeInfraestrutura(response: Response, body: string): bool
 function retryAfterMs(response: Response): number | undefined {
   const valor = response.headers.get("retry-after")?.trim();
   if (!valor) return undefined;
-  if (/^\d+$/.test(valor)) return Number(valor) * 1000;
+  if (/^\d+$/u.test(valor)) return Number(valor) * 1000;
   const data = Date.parse(valor);
   return Number.isNaN(data) ? undefined : Math.max(0, data - Date.now());
 }

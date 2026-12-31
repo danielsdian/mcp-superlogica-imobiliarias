@@ -19,11 +19,10 @@ const arquivos = execFileSync("git", ["ls-files", "-z"], { cwd: RAIZ, maxBuffer:
   .filter((f) => f && existsSync(join(RAIZ, f)));
 
 const ler = (f: string) => readFileSync(join(RAIZ, f), "utf8");
-const eTeste = (f: string) =>
-  /\.test\.[cm]?[jt]s$/u.test(f) || /(^|\/)test_[^/]+\.py$/u.test(f) || /_test\.go$/u.test(f);
+const eTeste = (f: string) => /\.test\.[cm]?[jt]s$/.test(f) || /(^|\/)test_[^/]+\.py$/.test(f) || /_test\.go$/.test(f);
 
 describe("cabeçalho SPDX", () => {
-  const codigo = arquivos.filter((f) => /\.(ts|py|go|sh)$/u.test(f));
+  const codigo = arquivos.filter((f) => /\.(ts|py|go|sh)$/.test(f));
 
   it("há arquivos de código para verificar", () => {
     expect(codigo.length).toBeGreaterThan(30);
@@ -36,18 +35,18 @@ describe("cabeçalho SPDX", () => {
       const linhas = ler(f).split("\n");
       const primeira = linhas[0].startsWith("#!") ? linhas[1] : linhas[0];
       // REUSE-IgnoreStart
-      return !/^(\/\/|#) SPDX-License-Identifier: AGPL-3\.0-only\s*$/u.test(primeira ?? "");
+      return !/^(\/\/|#) SPDX-License-Identifier: AGPL-3\.0-only\s*$/.test(primeira ?? "");
       // REUSE-IgnoreEnd
     });
     expect(sem).toEqual([]);
   });
 
   it("todo .ts, .py, .go, .sh e .mjs tem a linha de copyright logo depois do SPDX", () => {
-    const sem = [...codigo, ...arquivos.filter((f) => /\.mjs$/u.test(f))].filter((f) => {
+    const sem = [...codigo, ...arquivos.filter((f) => /\.mjs$/.test(f))].filter((f) => {
       const linhas = ler(f).split("\n");
       const base = linhas[0].startsWith("#!") ? 1 : 0;
-      const spdx = linhas.findIndex((l, i) => i >= base && /SPDX-License-Identifier/u.test(l));
-      return !/^(\/\/|#) Copyright \(C\) \d{4}\b.+/u.test(linhas[spdx + 1] ?? "");
+      const spdx = linhas.findIndex((l, i) => i >= base && /SPDX-License-Identifier/.test(l));
+      return !/^(\/\/|#) Copyright \(C\) \d{4}\b.+/.test(linhas[spdx + 1] ?? "");
     });
     expect(sem).toEqual([]);
   });
@@ -56,14 +55,14 @@ describe("cabeçalho SPDX", () => {
 describe("isolamento de imports", () => {
   const importsDe = (prefixo: string) =>
     arquivos
-      .filter((f) => f.startsWith(prefixo) && /\.ts$/u.test(f))
+      .filter((f) => f.startsWith(prefixo) && /\.ts$/.test(f))
       .flatMap((f) =>
-        [...ler(f).matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/gu)].map((m) => ({ arquivo: f, alvo: m[1] })),
+        [...ler(f).matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => ({ arquivo: f, alvo: m[1] })),
       );
 
   it("packages/core/src não importa nada de connectors/", () => {
     const ruins = importsDe("packages/core/src/").filter(
-      (i) => /connectors\//u.test(i.alvo) || /^@mcp-imobiliarias\/(?!core)/u.test(i.alvo),
+      (i) => /connectors\//.test(i.alvo) || /^@mcp-imobiliarias\/(?!core)/.test(i.alvo),
     );
     expect(ruins).toEqual([]);
   });
@@ -80,8 +79,8 @@ describe("isolamento de imports", () => {
 });
 
 describe("escrita HTTP só em escrita/", () => {
-  const fontes = arquivos.filter((f) => /^(connectors\/[^/]+|packages\/core)\/src\/.*\.ts$/u.test(f) && !eTeste(f));
-  const VERBO = /\bmethod\s*:\s*["'`](POST|PUT|PATCH|DELETE)["'`]/iu;
+  const fontes = arquivos.filter((f) => /^(connectors\/[^/]+|packages\/core)\/src\/.*\.ts$/.test(f) && !eTeste(f));
+  const VERBO = /\bmethod\s*:\s*["'`](POST|PUT|PATCH|DELETE)["'`]/i;
   it("nenhum método de escrita fora de escrita/", () => {
     const ruins = fontes.filter((f) => !f.includes("/escrita/") && VERBO.test(ler(f)));
     expect(ruins).toEqual([]);
@@ -283,7 +282,7 @@ describe("VEX (OpenVEX)", () => {
     expect(job(wf, "publicar-core")).toContain("--draft=false --latest=false");
     for (const c of ["erp"]) {
       expect(wf).toMatch(
-        new RegExp(`publicar-${c}:\\n(?:.*\\n)*?    needs: \\[release-please, imagens-${c}, anexar-${c}\\]`, "u"),
+        new RegExp(`publicar-${c}:\\n(?:.*\\n)*?    needs: \\[release-please, imagens-${c}, anexar-${c}\\]`),
       );
     }
     expect(wf).not.toMatch(/gh release create/u);

@@ -75,7 +75,7 @@ describe("máscara LGPD: propriedades", () => {
     await fc.assert(
       fc.property(cnpjValido, moldura, moldura, fc.boolean(), (cnpj, antes, depois, formatado) => {
         const saida = maskDocumentsInText(`${antes}${formatado ? formatarCnpj(cnpj) : cnpj}${depois}`);
-        expect(saida.replace(/\D/gu, "")).not.toContain(cnpj);
+        expect(saida.replace(/\D/g, "")).not.toContain(cnpj);
         expect(saida).not.toContain(formatarCnpj(cnpj));
       }),
     );

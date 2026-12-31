@@ -108,7 +108,7 @@ async function empacotar(nome) {
   };
   // Ícone da extensão (manifest.icon): só um PNG na pasta do manifesto, sem subpastas.
   if (manifesto.icon !== undefined) {
-    if (!/^[\w-]+\.png$/u.test(manifesto.icon)) throw new Error(`manifest.icon inválido: ${manifesto.icon}`);
+    if (!/^[\w-]+\.png$/.test(manifesto.icon)) throw new Error(`manifest.icon inválido: ${manifesto.icon}`);
     conteudo[manifesto.icon] = readFileSync(join(pasta, manifesto.icon));
   }
   for (const f of arquivosServidor) conteudo[f] = readFileSync(join(saida, f));

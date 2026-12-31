@@ -84,7 +84,7 @@ describe("consultar_situacao_imovel", () => {
     const r = await chamar(fetch, "consultar_situacao_imovel", { codigo: "XX9999" });
     expect(r.erro).toBe("Imóvel não encontrado com esse código ou ID.");
     expect(r.parecidos).toEqual([{ id_imovel_imo: "1" }]);
-    const vazio = routeFetch([[/\/imoveis\?/u, embrulhar([])]]);
+    const vazio = routeFetch([[/\/imoveis\?/, embrulhar([])]]);
     expect(await chamar(vazio, "consultar_situacao_imovel", { codigo: "XX9999" })).toEqual({
       erro: "Imóvel não encontrado com esse código ou ID.",
     });

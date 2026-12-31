@@ -299,14 +299,10 @@ export function decimalDaApi(valor: string): string {
 function normalizarCampos(campos: Record<string, unknown>): CorpoEscrita {
   const valor = (k: string, v: unknown): ValorEscrita => {
     if (typeof v === "boolean") return v ? 1 : 0;
-    if (
-      typeof v === "string" &&
-      /^(DT_|VENCIMENTO)/iu.test(k) &&
-      /^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/u.test(v)
-    ) {
+    if (typeof v === "string" && /^(DT_|VENCIMENTO)/i.test(k) && /^\d{2}\/\d{2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/.test(v)) {
       return toSuperlogicaDate(v) as string;
     }
-    if (typeof v === "string" && /^(VL_|VALOR$)/iu.test(k)) return decimalDaApi(v);
+    if (typeof v === "string" && /^(VL_|VALOR$)/i.test(k)) return decimalDaApi(v);
     return v as ValorEscrita;
   };
   const out: CorpoEscrita = {};
@@ -416,7 +412,7 @@ async function lerRegistro(
 export function valoresAcimaDoTeto(corpo: CorpoEscrita, teto: number): string[] {
   const acima: string[] = [];
   const conferir = (k: string, v: unknown) => {
-    if (!/^(VL_|VALOR$)/iu.test(k)) return;
+    if (!/^(VL_|VALOR$)/i.test(k)) return;
     const n =
       typeof v === "number" ? v : Number(String(v).includes(",") ? String(v).replace(/\./gu, "").replace(",", ".") : v);
     if (Number.isFinite(n) && Math.abs(n) > teto) acima.push(`${k}=${v}`);

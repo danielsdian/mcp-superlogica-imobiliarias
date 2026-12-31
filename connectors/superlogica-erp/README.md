@@ -21,7 +21,7 @@ Servidor MCP **somente leitura por padrão** (com [escrita opcional e desligada]
 | `listar_vistorias` | Vistorias pendentes e finalizadas do período (meses inteiros; padrão: de 12 meses atrás a 2 à frente), filtradas por `idImovel`, `idContrato` ou `tipo` no conector, ou uma só pelo `id` | `GET /vistorias` |
 | `detalhar_vistoria` | Histórico ou modelos das vistorias | `GET /vistorias/historico`, `/modelos` |
 | `listar_despesas_contrato` | Despesas de contratos (com `idContrato`, filtradas pela API e conferidas pelo conector) | `GET /despesas` |
-| `listar_despesas_imoveis_vagos` | Despesas de imóveis desocupados; `detalhado: true` usa a listagem com mais campos | `GET /imoveisdespesa`, `/imoveisdespesa/listar` |
+| `listar_despesas_imoveis_vagos` | Despesas de imóveis desocupados | `GET /imoveisdespesa` |
 | `listar_cobrancas` | Cobranças de aluguel por status, período, contrato ou cliente | `GET /cobrancas` |
 | `listar_repasses` | Lançamentos de repasse aos proprietários: o que falta repassar (`apenasNaoRepassados`), por status, imóvel, contrato ou lançamento | `GET /imoveisdespesa` |
 

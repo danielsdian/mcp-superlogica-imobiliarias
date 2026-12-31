@@ -395,23 +395,21 @@ export const FERRAMENTAS_IMOBILIARIA: SuperlogicaToolSpec[] = [
     name: "listar_despesas_imoveis_vagos",
     title: "Listar despesas de imóveis vagos",
     description:
-      "Lista as despesas lançadas em imóveis desocupados. Não há total: avance pagina até vir vazia.\n\nAs datas dataInicio e dataFim são a competência. Os nomes de proprietários vêm ocultos.\n\nCom detalhado=true, o conector usa outra rota, que traz mais campos por lançamento e ignora id. Essa rota pode recusar (403) um usuário sem perfil de suporte.\n\nPara despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
+      "Lista as despesas lançadas em imóveis desocupados. Não há total: avance pagina até vir vazia.\n\nAs datas dataInicio e dataFim são a competência. Os nomes de proprietários vêm ocultos.\n\nPara despesas lançadas em contratos, use listar_despesas_contrato; para as contas da própria imobiliária, listar_contas_a_pagar.",
     outputShape: saidaImobiliaria("Despesas dos imóveis vagos."),
     path: "/imoveisdespesa",
-    pathFor: (a) => (a.detalhado === true ? "/imoveisdespesa/listar" : "/imoveisdespesa"),
     inputShape: {
-      id: id("ID da despesa (ignorado com detalhado).").optional(),
+      id: id("ID da despesa.").optional(),
       idImovel: id("ID do imóvel.").optional(),
       dataInicio: date("Competência de.").optional(),
       dataFim: date("Competência até.").optional(),
-      detalhado: z.boolean().optional().describe("Mais campos por lançamento."),
       ...pagination,
     },
     transform: (data, a) =>
       ocultarCampos(filtrarPor(data, "id_imovel_imo", a.idImovel), /^nome_proprietario(credito|debito)/),
     // Os nomes em snake_case são ignorados por esta rota: valem os mesmos de listar_repasses.
     toQuery: (a) => ({
-      idLancamento: a.detalhado === true ? undefined : (a.id as number | undefined),
+      idLancamento: a.id as number | undefined,
       ID_IMOVEL_IMO: a.idImovel as number | undefined,
       dtInicio: toSuperlogicaDate(a.dataInicio),
       dtFim: toSuperlogicaDate(a.dataFim),

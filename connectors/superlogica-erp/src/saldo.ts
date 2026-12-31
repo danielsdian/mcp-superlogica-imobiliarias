@@ -4,7 +4,8 @@
  * Saldo do momento. /caixa/saldo traz o saldo fechado até dt_ordenacao (a véspera): o conector soma a ele
  * os lançamentos liquidados (fl_status_mov 1) do /caixa entre o dia seguinte e hoje, como orientou o
  * suporte da Superlógica. Conferido com a API real em 31/12/2026: o saldo de um dia é o "Saldo anterior"
- * mais os liquidados dele, sem os lançamentos em aberto.
+ * mais os liquidados dele, sem os lançamentos em aberto, no caixa geral e por conta. A janela do /caixa vai
+ * por dt_ordenacao, não pelo vencimento.
  */
 
 import type { SuperlogicaClient } from "./client.js";
@@ -49,10 +50,11 @@ async function somarDesde(
     }
     if (!legivel(resposta)) return semSoma("A API respondeu o extrato num formato que o conector não lê.");
     itens = lista(resposta);
+    // Sem a linha de abertura não há como saber se o extrato parte do mesmo saldo.
+    const abertura = itens.find(ehSaldoAnterior);
+    if (abertura?.saldo === undefined || centavos(abertura.saldo) !== fechado)
+      return semSoma("O extrato não abre com o mesmo saldo consultado.");
   }
-  const abertura = itens.find(ehSaldoAnterior);
-  if (abertura?.saldo !== undefined && centavos(abertura.saldo) !== fechado)
-    return semSoma("O extrato abre com um saldo diferente do consultado.");
   const liquidados = itens.filter((item) => ehLiquidado(item) && !ehSaldoAnterior(item));
   const total = liquidados.reduce((soma, item) => soma + centavos(item.vl_valor_mov), fechado);
   return { saldo_do_momento: (total / 100).toFixed(2), lancamentos_somados: liquidados.length };

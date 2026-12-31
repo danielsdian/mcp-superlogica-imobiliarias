@@ -845,6 +845,7 @@ describe("financeiro ampliado", () => {
 
   it.each([
     ["abre com outro saldo", [{ fl_status_mov: "-1", saldo: "1.00" }]],
+    ["vem sem a linha de abertura", [{ fl_status_mov: "1", vl_valor_mov: "5.00" }]],
     ["vem como erro", { status: "500", msg: "falhou" }],
   ])("consultar_saldo_caixa avisa e não calcula quando o extrato %s", async (_caso, extrato) => {
     const linha = await saldoDe(extrato);

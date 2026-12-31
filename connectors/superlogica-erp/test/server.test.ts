@@ -109,6 +109,13 @@ describe("servidor MCP", () => {
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get("id_imovel_imo")).toBe("42");
   });
 
+  it("listar_encargos_imovel avisa quando a resposta chega a 400, mesmo achando o imóvel", async () => {
+    const data = Array.from({ length: 400 }, (_, i) => ({ id_imovel_imo: i === 0 ? "42" : "7" }));
+    const client = await connect(mockFetch({ status: "200", data }));
+    const r = await client.callTool({ name: "listar_encargos_imovel", arguments: { idImovel: 42 } });
+    expect(text(r)).toContain("pode haver outros deste imóvel");
+  });
+
   it("listar_encargos_imovel deixa só os do imóvel, porque a API ignora o filtro", async () => {
     const corpo = { status: "200", data: [{ id_imovel_imo: "7", id_encargos_imoe: "1" }, { id_imovel_imo: "42" }] };
     const client = await connect(mockFetch(corpo));

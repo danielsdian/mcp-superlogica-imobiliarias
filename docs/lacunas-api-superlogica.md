@@ -145,13 +145,21 @@ como lida na construção do conector.
 
 ### `GET /imoveisdespesa`
 
-- **Falta documentar:** que o período filtra pela competência, os parâmetros
-  para filtrar por contrato ou imóvel e a grafia `apenasPedenteNoCaixa` (sem o
-  primeiro "n" de "pendente").
-- **Observado:** o suporte indica esta rota para despesas de um contrato ou
-  imóvel, inclusive de imóveis vagos.
-- **Situação:** competência e grafia confirmadas pelo suporte, não testadas.
-  Nome do parâmetro de contrato em aberto.
+Traz as despesas de imóveis e contratos, inclusive de imóveis vagos, e os
+repasses aos proprietários.
+
+- **Falta documentar:** que `dtInicio`/`dtFim` filtram pela competência; os
+  filtros `apenasNaoRepassadas`, `status`, `SOMENTE_SEM_BOLETO`,
+  `ID_IMOVEL_IMO`, `ID_CONTRATO_CON`, `ID_IMOVEL_SEM_CONTRATO` e
+  `idLancamento`; o significado dos campos de situação; e a grafia
+  `apenasPedenteNoCaixa` (sem o primeiro "n" de "pendente").
+- **Observado:** `ID_IMOVEL_IMO` filtra por imóvel, e `id_imovel_imo` e `id`
+  são ignorados. `id_repasse_rep` preenchido indica item repassado;
+  `fl_status_imod` é `0` para pendente e `2` para faturado.
+  `SOMENTE_PENDENTE_REPASSAR` não tem efeito.
+- **Situação:** filtros confirmados em teste. Competência confirmada pelo
+  suporte e em teste. A grafia `apenasPedenteNoCaixa`, confirmada pelo suporte,
+  não foi testada.
 
 ### `GET /imoveisdespesa/listar`
 
@@ -183,15 +191,6 @@ como lida na construção do conector.
 - **Observado:** os boletos vêm num array dentro de outro
   (`{ "data": [[...]] }`). Sem `dtInicio`/`dtFim` nem `idLabel`, vem só o mês
   atual.
-- **Situação:** confirmado em teste.
-
-### `GET /repasses`
-
-- **Falta documentar:** o que o período filtra e o significado dos campos de
-  situação.
-- **Observado:** `dataInicio`/`dataFim` filtram pela competência;
-  `id_repasse_rep` preenchido indica item repassado; `fl_status_imod` é `0` para
-  pendente e `2` para faturado.
 - **Situação:** confirmado em teste.
 
 ### Demonstrativo 111A e contas transitórias

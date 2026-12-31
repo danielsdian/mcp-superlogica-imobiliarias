@@ -110,10 +110,10 @@ describe("servidor MCP", () => {
   });
 
   it.each([
-    ["399 encargos e um do imóvel", 399, 42, undefined],
-    ["400 encargos e um do imóvel", 400, 42, "pode haver outros deste imóvel"],
-    ["400 encargos e nenhum do imóvel", 400, 9, "Nenhum dos 400 encargos"],
-  ])("listar_encargos_imovel com %s", async (_caso, total, idImovel, aviso) => {
+    { caso: "399 encargos e um do imóvel", total: 399, idImovel: 42, aviso: undefined },
+    { caso: "400 encargos e um do imóvel", total: 400, idImovel: 42, aviso: "pode haver outros deste imóvel" },
+    { caso: "400 encargos e nenhum do imóvel", total: 400, idImovel: 9, aviso: "Nenhum dos 400 encargos" },
+  ])("listar_encargos_imovel com $caso", async ({ total, idImovel, aviso }) => {
     const data = Array.from({ length: total }, (_, i) => ({ id_imovel_imo: i === 0 ? "42" : "7" }));
     const client = await connect(mockFetch({ status: "200", data }));
     const r = await client.callTool({ name: "listar_encargos_imovel", arguments: { idImovel } });

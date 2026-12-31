@@ -42,8 +42,10 @@ como lida na construção do conector.
 ### Respostas e datas
 
 - **Falta documentar:** o retorno para um ID inexistente e o formato das datas.
-- **Observado:** ID inexistente devolve HTTP 200 com array vazio, e não 404. As
-  datas vêm em `MM/DD/AAAA`, às vezes com hora.
+- **Observado:** nas rotas que filtram por ID, um ID inexistente devolve HTTP
+  200 com array vazio, e não 404. Rotas que ignoram o parâmetro, como
+  `/imoveis/encargos`, devolvem registros mesmo assim. As datas vêm em
+  `MM/DD/AAAA`, às vezes com hora.
 - **Situação:** ID inexistente confirmado pelo suporte; datas confirmadas em
   teste.
 
@@ -169,6 +171,14 @@ repasses aos proprietários.
 - **Observado:** responde 403 para tokens de clientes.
 - **Situação:** confirmado pelo suporte e em teste.
 
+### `GET /cobrancas`
+
+- **Falta documentar:** o formato da resposta e o período padrão.
+- **Observado:** os boletos vêm num array dentro de outro
+  (`{ "data": [[...]] }`). Sem `dtInicio`/`dtFim` nem `idLabel`, vem só o mês
+  atual.
+- **Situação:** confirmado em teste.
+
 ## Financeiro
 
 ### `GET /v2/financeiro/caixa/saldo`
@@ -176,7 +186,8 @@ repasses aos proprietários.
 - **Falta documentar:** que o saldo vai até a véspera ou o último fechamento, e
   como calcular o saldo do momento.
 - **Observado:** o saldo do momento é o valor desta rota mais os lançamentos
-  liquidados do dia, lidos em `GET /v2/financeiro/caixa`.
+  liquidados do dia seguinte à data de corte (`dt_ordenacao`) até hoje, lidos
+  em `GET /v2/financeiro/caixa`.
 - **Situação:** confirmado pelo suporte; a data de corte também em teste.
 
 ### `GET /v2/financeiro/caixa`
@@ -185,14 +196,6 @@ repasses aos proprietários.
   recebimentos são agrupados.
 - **Observado:** um mês pode passar de 500 lançamentos. Recebimentos podem vir
   agrupados, com a conta bancária num objeto interno.
-- **Situação:** confirmado em teste.
-
-### `GET /cobrancas`
-
-- **Falta documentar:** o formato da resposta e o período padrão.
-- **Observado:** os boletos vêm num array dentro de outro
-  (`{ "data": [[...]] }`). Sem `dtInicio`/`dtFim` nem `idLabel`, vem só o mês
-  atual.
 - **Situação:** confirmado em teste.
 
 ### Demonstrativo 111A e contas transitórias

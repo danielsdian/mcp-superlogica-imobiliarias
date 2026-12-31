@@ -74,17 +74,20 @@ const tamanho = (resposta: unknown): number => {
 /** Máximo visto numa resposta de /imoveis/encargos, sem segunda página (conferido em 28/12/2026). */
 const TETO_ENCARGOS = 400;
 
-const avisoDeEncargos = (total: number, doImovel: number): string | undefined => {
-  if (total === 0 || (doImovel > 0 && total < TETO_ENCARGOS)) {
-    return undefined;
+const semAviso = (total: number, doImovel: number): boolean => total === 0 || (doImovel > 0 && total < TETO_ENCARGOS);
+
+/** Texto vazio: a lista do imóvel não precisa de aviso. */
+const avisoDeEncargos = (total: number, doImovel: number): string => {
+  if (semAviso(total, doImovel)) {
+    return "";
   }
   return doImovel > 0
     ? `A API devolveu ${total} encargos, o máximo visto numa resposta: pode haver outros deste imóvel. Confira no ERP.`
     : `Nenhum dos ${total} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
 };
 
-const comAviso = (filtrada: unknown, avisoPaginacao: string | undefined): unknown => {
-  if (!avisoPaginacao) {
+const comAviso = (filtrada: unknown, avisoPaginacao: string): unknown => {
+  if (avisoPaginacao === "") {
     return filtrada;
   }
   return { ...(Array.isArray(filtrada) ? { data: filtrada } : (filtrada as object)), avisoPaginacao };

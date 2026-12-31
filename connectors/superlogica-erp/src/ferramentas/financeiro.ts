@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import { comIdConta } from "../relatorios/coleta.js";
+import { lerSaldoCaixa } from "../saldo.js";
 import {
   CAMPOS_DE_PAGAMENTO,
   CAMPOS_PRINCIPAIS_CLIENTE,
@@ -147,14 +148,14 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_saldo_caixa",
     title: "Consultar saldo do caixa",
     description:
-      "Consulta o saldo até a véspera do caixa geral ou de uma conta (idConta, de listar_contas_bancarias); a data da posição volta em dt_ordenacao. Para os movimentos de hoje, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
+      "Consulta o saldo do caixa geral ou de uma conta (idConta, de listar_contas_bancarias).\n\nsaldo vai até a data em dt_ordenacao (em geral a véspera). saldo_do_momento soma a ele os lançamentos liquidados depois disso, até hoje, lidos do extrato numa segunda consulta; lancamentos_somados diz quantas linhas entraram. Lançamentos em aberto não entram.\n\nSe o extrato não puder ser lido ou não abrir com o mesmo saldo, avisoSaldo explica e saldo_do_momento não vem.\n\nPara ver os lançamentos, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
     api: "financeiro",
     path: "/caixa/saldo",
-    outputShape: saidaFinanceiro("Saldo: saldo, id_conta_cb e dt_ordenacao (data da posição)."),
+    outputShape: saidaFinanceiro("Saldo: saldo, saldo_do_momento, id_conta_cb e dt_ordenacao (data da posição)."),
     inputShape: {
       idConta: id("ID da conta (padrão: geral).").optional(),
     },
-    toQuery: (a) => ({ idConta: a.idConta as number | undefined }),
+    ler: lerSaldoCaixa,
   },
   {
     name: "listar_contas_bancarias",

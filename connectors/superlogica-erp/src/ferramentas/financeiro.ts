@@ -148,7 +148,7 @@ export const FERRAMENTAS_FINANCEIRO: SuperlogicaToolSpec[] = [
     name: "consultar_saldo_caixa",
     title: "Consultar saldo do caixa",
     description:
-      "Consulta o saldo do caixa geral ou de uma conta (idConta, de listar_contas_bancarias).\n\nsaldo vai até a data em dt_ordenacao (em geral a véspera). saldo_do_momento soma a ele os lançamentos liquidados depois disso, até hoje, lidos do extrato numa segunda consulta; lancamentos_somados diz quantas linhas entraram. Lançamentos em aberto não entram.\n\nSe o extrato não puder ser lido ou não abrir com o mesmo saldo, avisoSaldo explica e saldo_do_momento não vem.\n\nPara ver os lançamentos, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
+      "Consulta o saldo do caixa geral ou de uma conta (idConta, de listar_contas_bancarias).\n\nsaldo vai até a data em dt_ordenacao (em geral a véspera). saldo_do_momento soma a ele os lançamentos liquidados depois disso, até hoje, lidos do extrato numa segunda consulta; lancamentos_somados diz quantas linhas entraram. Lançamentos em aberto não entram.\n\nSe o extrato não puder ser lido ou não abrir com o mesmo saldo, ou trouxer lançamento de fora do período pedido, avisoSaldo explica e saldo_do_momento não vem.\n\nPara ver os lançamentos, use consultar_extrato_caixa; para um período, calcular_fluxo_caixa.",
     api: "financeiro",
     path: "/caixa/saldo",
     outputShape: saidaFinanceiro("Saldo: saldo, saldo_do_momento, id_conta_cb e dt_ordenacao (data da posição)."),

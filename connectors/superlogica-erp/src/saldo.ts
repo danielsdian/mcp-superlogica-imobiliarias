@@ -19,7 +19,7 @@ type Registro = Record<string, unknown>;
 
 const centavos = (v: unknown) => Math.round(valorNumerico(v) * 100);
 const lista = (resposta: unknown): Registro[] => {
-  const data = Array.isArray(resposta) ? resposta : (resposta as { data?: unknown }).data;
+  const data = Array.isArray(resposta) ? resposta : (resposta as { readonly data?: unknown }).data;
   return Array.isArray(data) ? (data as Registro[]) : [];
 };
 
@@ -56,6 +56,12 @@ async function somarDesde(
       return semSoma("O extrato não abre com o mesmo saldo consultado.");
   }
   const liquidados = itens.filter((item) => ehLiquidado(item) && !ehSaldoAnterior(item));
+  // Um lançamento de antes do corte já está no saldo fechado: somá-lo o contaria duas vezes.
+  const foraDoPeriodo = liquidados.some((item) => {
+    const dia = diaDaApi(item.dt_ordenacao);
+    return dia !== undefined && (dia < de || dia > hoje);
+  });
+  if (foraDoPeriodo) return semSoma("O extrato trouxe lançamento de fora do período pedido.");
   const total = liquidados.reduce((soma, item) => soma + centavos(item.vl_valor_mov), fechado);
   return { saldo_do_momento: (total / 100).toFixed(2), lancamentos_somados: liquidados.length };
 }

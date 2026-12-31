@@ -820,7 +820,7 @@ describe("financeiro ampliado", () => {
   it("consultar_saldo_caixa soma ao saldo os liquidados depois dele, sem os em aberto", async () => {
     const linha = await saldoDe([
       { fl_status_mov: "-1", saldo: "1000.10" },
-      { fl_status_mov: "1", vl_valor_mov: "-0.20" },
+      { fl_status_mov: "1", vl_valor_mov: "-0.20", dt_ordenacao: "12/31/2025" },
       { fl_status_mov: "1", vl_valor_mov: "50.05" },
       { fl_status_mov: "0", vl_valor_mov: "999.00" },
       { fl_status_mov: "5", vl_valor_mov: "10.00", saldo: "2000.00" },
@@ -847,6 +847,13 @@ describe("financeiro ampliado", () => {
     ["abre com outro saldo", [{ fl_status_mov: "-1", saldo: "1.00" }]],
     ["vem sem a linha de abertura", [{ fl_status_mov: "1", vl_valor_mov: "5.00" }]],
     ["vem como erro", { status: "500", msg: "falhou" }],
+    [
+      "traz liquidado de antes do corte",
+      [
+        { fl_status_mov: "-1", saldo: "1000.10" },
+        { fl_status_mov: "1", vl_valor_mov: "5.00", dt_ordenacao: "12/30/2025" },
+      ],
+    ],
   ])("consultar_saldo_caixa avisa e não calcula quando o extrato %s", async (_caso, extrato) => {
     const linha = await saldoDe(extrato);
     expect(linha.avisoSaldo).toContain("consultar_extrato_caixa");

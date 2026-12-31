@@ -54,7 +54,7 @@ Rotas de cadastro que não estão no SwaggerHub, mas usam os mesmos tokens, reun
 | :---- | :---- | :---- |
 | `listar_inadimplencia` | Devedores em atraso, cada um com as cobranças vencidas (valor, multa, juros, segunda via), paginados (padrão: página 1 com 50) | `GET /inadimplencia` |
 | `consultar_extrato_caixa` | Lançamentos do caixa num período (obrigatório), créditos e/ou débitos, por conta. Paginado pelo conector | `GET /caixa` |
-| `consultar_saldo_caixa` | Saldo até a véspera e saldo do momento (com os liquidados do dia) | `GET /v2/financeiro/caixa/saldo`, `/v2/financeiro/caixa` |
+| `consultar_saldo_caixa` | Saldo até a véspera e saldo do momento (com os liquidados do dia) | `GET /caixa/saldo`, `/caixa` |
 | `listar_contas_bancarias` | Contas bancárias e de caixa, com os IDs usados nos filtros (agência e conta mascaradas) | `GET /contabancos` |
 | `listar_cobrancas_financeiro` | Cobranças do financeiro por status, período (vencimento ou crédito), cliente ou conta, com colunas principais | `GET /cobranca` |
 | `listar_contas_a_pagar` | Contas a pagar por status e período, com fornecedor, valor, histórico e forma de pagamento | `GET /despesas` |

@@ -201,8 +201,10 @@ repasses aos proprietários.
   plano de contas consultado tem um grupo "Transitórias", cujas contas
   compartilham o prefixo de `st_ordenacao_cont`.
 - **Situação:** ausência de JSON confirmada pelo suporte, que sugere separar os
-  valores por plano de contas. Se há um campo oficial para contas transitórias:
-  em aberto.
+  valores por plano de contas. `/relatorios/id/111A?render=json`, indicado antes
+  pelo próprio suporte, não devolveu JSON em teste pela sessão do ERP; com o
+  token da API não foi testado. Se há um campo oficial para contas
+  transitórias: em aberto.
 
 ## Rotas de escrita sem corpo documentado
 

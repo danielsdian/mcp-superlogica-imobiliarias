@@ -122,8 +122,8 @@ como lida na construção do conector.
 
 ### Vistorias de parceiros
 
-- **Falta documentar:** como vistorias feitas por parceiros (por exemplo, Rede
-  Vistorias) chegam à API.
+- **Falta documentar:** como vistorias feitas por parceiros externos
+  (empresas de vistoria integradas ao ERP) chegam à API.
 - **Observado:** a integração usa a API Key das configurações de vistorias; os
   registros são gravados com `ST_CODIGOEXTERNO_VIS` e aparecem em
   `GET /vistorias`.

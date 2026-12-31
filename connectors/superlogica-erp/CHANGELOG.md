@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.20.0](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/v0.19.7...v0.20.0) (2026-12-31)
+
+
+### Adicionado
+
+* **erp:** mostrar o saldo do momento em consultar_saldo_caixa ([#309](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/309)) ([c8bc965](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/c8bc96502ba5f366425a8c847cde67b8214ba6774e4c204370e34862ed4c5887))
+
+
+### Corrigido
+
+* **core:** usar a flag u nas expressões regulares ([#311](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/311)) ([7393a74](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/7393a743fbabefd463a98af7f1aa8dfa3529881e9a41b2005175714f1de1a1db))
+* **erp:** avisar quando os encargos chegam no teto de 400 ([#310](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/310)) ([2791043](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/27910434814637934d407d6ab16458cd85fdebfd6309995d78067c9355e3b7d6))
+* **erp:** remover a opção detalhado das despesas de imóveis vagos ([#308](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/308)) ([c5e736c](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/c5e736c0caefb77983ed5acf09f7724d2a0ddc70f60ce2797798fe665e8e3579))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.13.3 to 0.13.4
+
 ## [0.19.7](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/v0.19.6...v0.19.7) (2026-12-29)
 
 

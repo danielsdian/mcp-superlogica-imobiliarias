@@ -1,6 +1,6 @@
 {
   "name": "@mcp-imobiliarias/superlogica-erp",
-  "version": "0.19.7",
+  "version": "0.20.0",
   "description": "Conector MCP para o ERP Superlógica Imobiliárias: leitura e escrita com confirmação",
   "type": "module",
   "private": true,
@@ -13,7 +13,7 @@
     "dev": "tsx src/index.ts"
   },
   "dependencies": {
-    "@mcp-imobiliarias/core": "0.13.3",
+    "@mcp-imobiliarias/core": "0.13.4",
     "@modelcontextprotocol/server": "^2.6.0",
     "zod": "^4.6.7"
   }

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.4](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.13.3...core-v0.13.4) (2026-12-31)
+
+
+### Corrigido
+
+* **core:** usar a flag u nas expressões regulares ([#311](https://github.com/danielsdian/mcp-superlogica-imobiliarias/issues/311)) ([7393a74](https://github.com/danielsdian/mcp-superlogica-imobiliarias/commit/7393a743fbabefd463a98af7f1aa8dfa3529881e9a41b2005175714f1de1a1db))
+
 ## [0.13.3](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/core-v0.13.2...core-v0.13.3) (2026-12-29)
 
 

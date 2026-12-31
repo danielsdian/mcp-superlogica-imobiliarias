@@ -45,7 +45,6 @@ export const READ_ONLY_PATHS = [
   "/vistorias/historico",
   "/despesas",
   "/imoveisdespesa",
-  "/imoveisdespesa/listar",
   "/cobrancas",
   // Cadastro de pessoas (fora do SwaggerHub; rotas usadas por integrações públicas, mesmos tokens).
   "/pessoas",

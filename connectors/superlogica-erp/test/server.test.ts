@@ -1115,7 +1115,7 @@ describe("detalhes de manutenções e vistorias", () => {
     ["detalhar_manutencao", { dado: "orcamentos", idManutencao: 9 }, "/imobiliaria/api/manutencoes/orcamentos"],
     ["detalhar_vistoria", { dado: "modelos" }, "/imobiliaria/api/vistorias/modelos"],
     ["detalhar_vistoria", { dado: "historico", idVistoria: 4 }, "/imobiliaria/api/vistorias/historico"],
-    ["listar_despesas_imoveis_vagos", { idImovel: 183, detalhado: true }, "/imobiliaria/api/imoveisdespesa/listar"],
+    ["listar_despesas_imoveis_vagos", { idImovel: 183, detalhado: true }, "/imobiliaria/api/imoveisdespesa"],
     ["listar_cidades_bairros", { tipo: "cidades" }, "/imobiliaria/api/imoveis/cidades"],
     ["listar_cidades_bairros", { tipo: "bairros" }, "/imobiliaria/api/imoveis/bairros"],
   ])("%s %j chama %s", async (name, args, path) => {

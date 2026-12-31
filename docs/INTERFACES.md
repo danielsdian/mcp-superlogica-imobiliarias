@@ -24,7 +24,7 @@ Referência das interfaces do conector: ferramentas MCP, rotas HTTP e variáveis
 | `detalhar_manutencao` | leitura | `dado`, `idManutencao?`, `pagina?`, `itensPorPagina?` |
 | `detalhar_vistoria` | leitura | `dado`, `idVistoria?`, `pagina?`, `itensPorPagina?` |
 | `listar_despesas_contrato` | leitura | `id?`, `idContrato?`, `dataInicio?`, `dataFim?`, `pagina?`, `itensPorPagina?` |
-| `listar_despesas_imoveis_vagos` | leitura | `id?`, `idImovel?`, `dataInicio?`, `dataFim?`, `detalhado?`, `pagina?`, `itensPorPagina?` |
+| `listar_despesas_imoveis_vagos` | leitura | `id?`, `idImovel?`, `dataInicio?`, `dataFim?`, `pagina?`, `itensPorPagina?` |
 | `listar_cobrancas` | leitura | `status?`, `dataInicio?`, `dataFim?`, `idContrato?`, `idCliente?`, `apenasColunasPrincipais?`, `pagina?`, `itensPorPagina?` |
 | `listar_pessoas` | leitura | `papel?`, `id?`, `pesquisa?`, `completo?`, `pagina?`, `itensPorPagina?` |
 | `listar_repasses` | leitura | `apenasNaoRepassados?`, `status?`, `semBoleto?`, `idImovel?`, `idContrato?`, `idImovelSemContrato?`, `idLancamento?`, `proprietariosSemContrato?`, `dataInicio?`, `dataFim?`, `pagina?`, `itensPorPagina?` |

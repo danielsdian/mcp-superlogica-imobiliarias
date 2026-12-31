@@ -28,7 +28,8 @@ const CONECTORES = {
 const nucleoDoFonte = {
   name: "nucleo-do-fonte",
   setup(b) {
-    b.onResolve({ filter: /^@mcp-imobiliarias\/core\/.+\.js$/u }, (args) => ({
+    // O filtro vai para o esbuild (regex do Go), que não aceita a flag u.
+    b.onResolve({ filter: /^@mcp-imobiliarias\/core\/.+\.js$/ }, (args) => ({
       path: join(RAIZ, "packages/core/src", args.path.slice("@mcp-imobiliarias/core/".length).replace(/\.js$/u, ".ts")),
     }));
   },

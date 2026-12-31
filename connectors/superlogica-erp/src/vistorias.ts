@@ -25,7 +25,9 @@ export class RespostaIlegivel extends Error {
   }
 }
 
-export const hojeDia = (): Dia => new Date().toISOString().slice(0, 10);
+/** Hoje no fuso do ERP. Em UTC, das 21h à meia-noite de Brasília o dia já seria o seguinte. */
+export const hojeDia = (agora: Date = new Date()): Dia =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(agora);
 
 /** Meses inteiros do período. Sem datas: de 12 meses atrás até 2 à frente, para pegar as agendadas. */
 export function mesesDoPeriodo(dataInicio?: unknown, dataFim?: unknown, hoje: Dia = hojeDia()): Array<[Dia, Dia]> {

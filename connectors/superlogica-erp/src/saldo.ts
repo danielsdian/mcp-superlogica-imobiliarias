@@ -20,46 +20,58 @@ type Registro = Record<string, unknown>;
 const centavos = (v: unknown) => Math.round(valorNumerico(v) * 100);
 
 type Momento = { saldo_do_momento: string; lancamentos_somados: number } | { avisoSaldo: string };
+type Periodo = { idConta: number | undefined; de: Dia; hoje: Dia };
 
-async function somarDesde(
-  client: SuperlogicaClient,
-  idConta: number | undefined,
-  fechado: number,
-  de: Dia,
-  hoje: Dia,
-): Promise<Momento> {
-  const semSoma = (motivo: string) => ({
-    avisoSaldo: `${motivo} O saldo vai só até dt_ordenacao: confira os lançamentos seguintes em consultar_extrato_caixa.`,
-  });
-  let itens: Registro[] = [];
-  if (de <= hoje) {
-    let resposta: unknown;
-    try {
-      resposta = await client.getFinanceiro("/caixa", {
-        dtInicio: diaParaApi(de),
-        dtFim: diaParaApi(hoje),
-        idConta,
-        flcreditodebito: 0,
-      });
-    } catch {
-      return semSoma("Não foi possível ler o extrato.");
-    }
-    if (!legivel(resposta)) return semSoma("A API respondeu o extrato num formato que o conector não lê.");
-    itens = (itensDe(resposta) ?? []) as Registro[];
-    // Sem a linha de abertura não há como saber se o extrato parte do mesmo saldo.
-    const abertura = itens.find(ehSaldoAnterior);
-    if (abertura?.saldo === undefined || centavos(abertura.saldo) !== fechado)
-      return semSoma("O extrato não abre com o mesmo saldo consultado.");
+const semSoma = (motivo: string) => ({
+  avisoSaldo: `${motivo} O saldo vai só até dt_ordenacao: confira os lançamentos seguintes em consultar_extrato_caixa.`,
+});
+
+/** As linhas do /caixa no período, ou o motivo de não dar para usá-las. */
+async function lerExtrato(client: SuperlogicaClient, { idConta, de, hoje }: Periodo): Promise<Registro[] | string> {
+  let resposta: unknown;
+  try {
+    resposta = await client.getFinanceiro("/caixa", {
+      dtInicio: diaParaApi(de),
+      dtFim: diaParaApi(hoje),
+      idConta,
+      flcreditodebito: 0,
+    });
+  } catch {
+    return "Não foi possível ler o extrato.";
   }
+  if (!legivel(resposta)) return "A API respondeu o extrato num formato que o conector não lê.";
+  return (itensDe(resposta) ?? []) as Registro[];
+}
+
+/** Sem data, ou de fora do período, não há como saber se o lançamento já está no saldo fechado. */
+function foraDoPeriodo(item: Registro, { de, hoje }: Periodo): boolean {
+  const dia = diaDaApi(item.dt_ordenacao);
+  return !dia || dia < de || dia > hoje;
+}
+
+async function somarDesde(client: SuperlogicaClient, fechado: number, periodo: Periodo): Promise<Momento> {
+  const itens = await lerExtrato(client, periodo);
+  if (typeof itens === "string") return semSoma(itens);
+  // Sem a linha de abertura não há como saber se o extrato parte do mesmo saldo.
+  const abertura = itens.find((item) => ehSaldoAnterior(item));
+  if (abertura?.saldo === undefined || centavos(abertura.saldo) !== fechado)
+    return semSoma("O extrato não abre com o mesmo saldo consultado.");
   const liquidados = itens.filter((item) => ehLiquidado(item) && !ehSaldoAnterior(item));
-  // Um lançamento de antes do corte já está no saldo fechado: somá-lo o contaria duas vezes.
-  const foraDoPeriodo = liquidados.some((item) => {
-    const dia = diaDaApi(item.dt_ordenacao) ?? de;
-    return dia < de || dia > hoje;
-  });
-  if (foraDoPeriodo) return semSoma("O extrato trouxe lançamento de fora do período pedido.");
+  if (liquidados.some((item) => foraDoPeriodo(item, periodo)))
+    return semSoma("O extrato trouxe lançamento sem data ou de fora do período pedido.");
+  return somar(fechado, liquidados);
+}
+
+function somar(fechado: number, liquidados: Registro[]): Momento {
   const total = liquidados.reduce((soma, item) => soma + centavos(item.vl_valor_mov), fechado);
   return { saldo_do_momento: (total / 100).toFixed(2), lancamentos_somados: liquidados.length };
+}
+
+/** Saldo fechado num dia posterior a hoje não é o saldo do momento; fechado hoje, não há o que somar. */
+function momentoDe(client: SuperlogicaClient, fechado: number, periodo: Periodo): Momento | Promise<Momento> {
+  if (periodo.de <= periodo.hoje) return somarDesde(client, fechado, periodo);
+  if (periodo.de === somarDias(periodo.hoje, 1)) return somar(fechado, []);
+  return semSoma("A API respondeu o saldo com data posterior a hoje.");
 }
 
 /** A resposta de /caixa/saldo, com saldo_do_momento (ou avisoSaldo) na linha do saldo. */
@@ -74,6 +86,6 @@ export async function lerSaldoCaixa(
   const [linha] = (itensDe(resposta) ?? []) as Registro[];
   const dia = diaDaApi(linha?.dt_ordenacao);
   if (!dia || linha?.saldo === undefined) return resposta;
-  const momento = await somarDesde(client, idConta, centavos(linha.saldo), somarDias(dia, 1), hoje);
+  const momento = await momentoDe(client, centavos(linha.saldo), { idConta, de: somarDias(dia, 1), hoje });
   return naLista(resposta, (itens) => [{ ...(linha as object), ...momento }, ...itens.slice(1)]);
 }

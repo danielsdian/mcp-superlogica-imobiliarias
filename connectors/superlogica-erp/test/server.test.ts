@@ -5,10 +5,11 @@ import { readFileSync } from "node:fs";
 import { AVISO_FORA_DO_FORMATO, formatResult } from "@mcp-imobiliarias/core/server.js";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
-import { mockFetch } from "../../../test-utils/helpers.js";
+import { mockFetch, routeFetch } from "../../../test-utils/helpers.js";
 import { RELATORIO_TOOL_NAMES } from "../src/relatorios.js";
 import { createErpServer } from "../src/server.js";
 import { SUPERLOGICA_TOOLS as TOOLS, toSuperlogicaDate } from "../src/tools.js";
+import { hojeDia } from "../src/vistorias.js";
 import { ERP_CONFIG } from "./fixtures.js";
 
 async function connect(fetch: ReturnType<typeof mockFetch>, config = ERP_CONFIG) {
@@ -800,7 +801,84 @@ describe("financeiro ampliado", () => {
     const client = await connect(fetch);
     const r = await client.callTool({ name: "consultar_saldo_caixa", arguments: { idConta: 2 } });
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get("idConta")).toBe("2");
-    expect(r.structuredContent).toEqual({ itens: [{ id_conta_cb: "0", saldo: "1531.8", dt_ordenacao: "07/01/2019" }] });
+    const extrato = new URL(fetch.mock.calls[1][0]);
+    expect(extrato.pathname).toBe("/v2/financeiro/caixa");
+    expect(extrato.searchParams.get("dtInicio")).toBe("07/02/2019");
+    expect(extrato.searchParams.get("idConta")).toBe("2");
+    expect(r.structuredContent).toMatchObject({ itens: [{ saldo: "1531.8", dt_ordenacao: "07/01/2019" }] });
+  });
+
+  const saldoDe = async (extrato: unknown) => {
+    const fetch = routeFetch([
+      [/\/caixa\/saldo/, [{ saldo: "1000.10", dt_ordenacao: "12/30/2025" }]],
+      [/\/caixa\?/, extrato],
+    ]);
+    const client = await connect(fetch);
+    const r = await client.callTool({ name: "consultar_saldo_caixa", arguments: {} });
+    return (r.structuredContent as { itens: Record<string, unknown>[] }).itens[0];
+  };
+
+  it("consultar_saldo_caixa soma ao saldo os liquidados depois dele, sem os em aberto", async () => {
+    const linha = await saldoDe([
+      { fl_status_mov: "-1", saldo: "1000.10" },
+      { fl_status_mov: "1", vl_valor_mov: "-0.20", dt_ordenacao: "12/31/2025" },
+      { fl_status_mov: "1", vl_valor_mov: "50.05", dt_ordenacao: "12/31/2025" },
+      { fl_status_mov: "0", vl_valor_mov: "999.00" },
+      { fl_status_mov: "5", vl_valor_mov: "10.00", saldo: "2000.00" },
+    ]);
+    expect(linha).toMatchObject({ saldo: "1000.10", saldo_do_momento: "1049.95", lancamentos_somados: 2 });
+    expect(linha).not.toHaveProperty("avisoSaldo");
+  });
+
+  it("consultar_saldo_caixa não relê o extrato quando o saldo já é de hoje, e avisa se ele falhar", async () => {
+    const hoje = hojeDia().split("-");
+    const fetch = mockFetch([{ saldo: "10.00", dt_ordenacao: `${hoje[1]}/${hoje[2]}/${hoje[0]}` }]);
+    const client = await connect(fetch);
+    const r = await client.callTool({ name: "consultar_saldo_caixa", arguments: {} });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(r.structuredContent).toMatchObject({ itens: [{ saldo_do_momento: "10.00", lancamentos_somados: 0 }] });
+
+    const falha = routeFetch([[/\/caixa\/saldo/, [{ saldo: "10.00", dt_ordenacao: "12/30/2025" }]]]);
+    const outro = await connect(falha);
+    const s = await outro.callTool({ name: "consultar_saldo_caixa", arguments: {} });
+    expect(text(s)).toContain("Não foi possível ler o extrato");
+  });
+
+  it.each([
+    ["abre com outro saldo", [{ fl_status_mov: "-1", saldo: "1.00" }]],
+    ["vem sem a linha de abertura", [{ fl_status_mov: "1", vl_valor_mov: "5.00" }]],
+    ["vem como erro", { status: "500", msg: "falhou" }],
+    [
+      "traz liquidado sem data",
+      [
+        { fl_status_mov: "-1", saldo: "1000.10" },
+        { fl_status_mov: "1", vl_valor_mov: "5.00" },
+      ],
+    ],
+    [
+      "traz liquidado de antes do corte",
+      [
+        { fl_status_mov: "-1", saldo: "1000.10" },
+        { fl_status_mov: "1", vl_valor_mov: "5.00", dt_ordenacao: "12/30/2025" },
+      ],
+    ],
+  ])("consultar_saldo_caixa avisa e não calcula quando o extrato %s", async (_caso, extrato) => {
+    const linha = await saldoDe(extrato);
+    expect(linha.avisoSaldo).toContain("consultar_extrato_caixa");
+    expect(linha).not.toHaveProperty("saldo_do_momento");
+  });
+
+  it("consultar_saldo_caixa não calcula quando o saldo vem com data posterior a hoje", async () => {
+    const fetch = mockFetch([{ saldo: "10.00", dt_ordenacao: "12/31/2099" }]);
+    const client = await connect(fetch);
+    const r = await client.callTool({ name: "consultar_saldo_caixa", arguments: {} });
+    expect(text(r)).toContain("data posterior a hoje");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("hojeDia usa o dia de Brasília, não o de UTC", () => {
+    expect(hojeDia(new Date("2027-01-01T01:30:00Z"))).toBe("2026-12-31");
+    expect(hojeDia(new Date("2027-01-01T03:00:00Z"))).toBe("2027-01-01");
   });
 
   it("listar_formas_pagamento consulta a tabela auxiliar", async () => {

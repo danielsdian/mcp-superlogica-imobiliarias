@@ -22,7 +22,7 @@ export interface OpcoesPaginas {
   parar?: (item: unknown) => boolean;
 }
 
-function itensDe(resposta: unknown): unknown[] | undefined {
+export function itensDe(resposta: unknown): unknown[] | undefined {
   if (Array.isArray(resposta)) return resposta;
   const data = (resposta as { data?: unknown } | null)?.data;
   return Array.isArray(data) ? data : undefined;

@@ -74,17 +74,26 @@ const tamanho = (resposta: unknown): number => {
 /** Máximo visto numa resposta de /imoveis/encargos, sem segunda página (conferido em 28/12/2026). */
 const TETO_ENCARGOS = 400;
 
+const avisoDeEncargos = (total: number, doImovel: number): string | undefined => {
+  if (total === 0 || (doImovel > 0 && total < TETO_ENCARGOS)) {
+    return undefined;
+  }
+  return doImovel > 0
+    ? `A API devolveu ${total} encargos, o máximo visto numa resposta: pode haver outros deste imóvel. Confira no ERP.`
+    : `Nenhum dos ${total} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
+};
+
+const comAviso = (filtrada: unknown, avisoPaginacao: string | undefined): unknown => {
+  if (!avisoPaginacao) {
+    return filtrada;
+  }
+  return { ...(Array.isArray(filtrada) ? { data: filtrada } : (filtrada as object)), avisoPaginacao };
+};
+
 /** A API ignora id_imovel_imo em /imoveis/encargos (conferido em 28/12/2026). */
 function encargosDoImovel(resposta: unknown, idImovel: unknown): unknown {
   const filtrada = filtrarPor(resposta, "id_imovel_imo", idImovel);
-  const noTeto = tamanho(resposta) >= TETO_ENCARGOS;
-  if (tamanho(resposta) === 0 || (tamanho(filtrada) > 0 && !noTeto)) return filtrada;
-  const aviso =
-    tamanho(filtrada) > 0
-      ? `A API devolveu ${tamanho(resposta)} encargos, o máximo visto numa resposta: pode haver outros deste imóvel. Confira no ERP.`
-      : `Nenhum dos ${tamanho(resposta)} encargos que a API devolveu é deste imóvel. Ela não informa o total: confira no ERP antes de concluir que não há.`;
-  const envelope = Array.isArray(filtrada) ? { data: filtrada } : (filtrada as object);
-  return { ...envelope, avisoPaginacao: aviso };
+  return comAviso(filtrada, avisoDeEncargos(tamanho(resposta), tamanho(filtrada)));
 }
 
 const semAcento = (v: unknown) =>

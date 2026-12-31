@@ -220,6 +220,7 @@ npx @modelcontextprotocol/inspector node --env-file=.env connectors/superlogica-
 | `docker/` | `docker/node.Dockerfile` (imagem do conector, via `--build-arg CONNECTOR=superlogica-erp`) |
 | `docs/ARQUITETURA.md` | Arquitetura, decisões e fases futuras |
 | `docs/adr/` | ADRs das decisões arquiteturais duráveis |
+| `docs/lacunas-api-superlogica.md` | [O que falta na documentação da API da Superlógica](docs/lacunas-api-superlogica.md) |
 
 Para criar um conector novo, veja [CONTRIBUTING.md](CONTRIBUTING.md#novo-conector). Regras para assistentes de IA (Claude Code, Codex, Copilot, Cursor, Gemini CLI) ficam em [`AGENTS.md`](AGENTS.md).
 

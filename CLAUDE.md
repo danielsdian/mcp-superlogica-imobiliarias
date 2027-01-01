@@ -109,5 +109,9 @@ Change these only when the user asks. Each command prints what it changed.
 
 <!-- verity-memory:preserve -->
 <!-- Add binding, hand-curated guidance here; it survives Verity regeneration. -->
+
+- Do not put secrets, tokens or personal data (CPF/CNPJ, tenant or owner names)
+  in `verity reflect` text.
+
 <!-- /verity-memory:preserve -->
 <!-- verity-memory:end -->

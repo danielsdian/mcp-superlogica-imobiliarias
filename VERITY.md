@@ -43,6 +43,8 @@ Every time the coding agent stops, the Verity hook:
 
 Prompt text and local agent plans may also be sent to the service
 (`verity intent capture` and `verity analyze`).
+Do not put secrets, tokens or personal data (CPF/CNPJ, tenant or owner names)
+in prompts or agent plans for this repository.
 
 _This Standard was derived from the codebase: languages, frameworks and
 architecture were detected, and the rules come from Verity's research-backed

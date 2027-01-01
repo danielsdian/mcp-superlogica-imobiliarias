@@ -291,7 +291,7 @@ function shapeCatalogo(op: OperacaoCatalogo): z.ZodRawShape {
  */
 export function decimalDaApi(valor: string): string {
   const v = valor.trim();
-  if (/^-?\d{1,3}(\.\d{3})+,\d+$|^-?\d+,\d+$/u.test(v)) return v.replace(/\./gu, "").replace(",", ".");
+  if (/^-?\d{1,3}(\.\d{3})+,\d+$|^-?\d+,\d+$/u.test(v)) return v.replaceAll(/\./gu, "").replace(",", ".");
   return valor;
 }
 
@@ -414,7 +414,9 @@ export function valoresAcimaDoTeto(corpo: CorpoEscrita, teto: number): string[] 
   const conferir = (k: string, v: unknown) => {
     if (!/^(VL_|VALOR$)/i.test(k)) return;
     const n =
-      typeof v === "number" ? v : Number(String(v).includes(",") ? String(v).replace(/\./gu, "").replace(",", ".") : v);
+      typeof v === "number"
+        ? v
+        : Number(String(v).includes(",") ? String(v).replaceAll(/\./gu, "").replace(",", ".") : v);
     if (Number.isFinite(n) && Math.abs(n) > teto) acima.push(`${k}=${v}`);
   };
   for (const [k, v] of Object.entries(corpo)) {

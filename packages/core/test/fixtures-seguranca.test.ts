@@ -77,7 +77,7 @@ describe("fixtures compartilhadas: 0800 e separadores", () => {
   it.each(F.telefones_nao_geograficos)("%s não vira DDD", (entrada) => {
     const n = normalizarTelefone(entrada)!;
     expect(n.e164).toBeUndefined();
-    expect(n.chave).toBe(entrada.replace(/\D/gu, ""));
+    expect(n.chave).toBe(entrada.replaceAll(/\D/gu, ""));
   });
 
   it.each(F.telefones_separados)("separa $entrada", ({ entrada, partes }) => {

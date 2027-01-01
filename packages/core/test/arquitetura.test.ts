@@ -98,7 +98,7 @@ describe("hardening dos Dockerfiles", () => {
   const DOCKERFILES = ["docker/node.Dockerfile"];
   const instrucoes = (f: string) =>
     ler(f)
-      .replace(/\\\n/gu, " ")
+      .replaceAll(/\\\n/gu, " ")
       .split("\n")
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
@@ -213,8 +213,8 @@ describe("links relativos nos .md", () => {
     const quebrados: string[] = [];
     for (const f of arquivos.filter((x) => x.endsWith(".md"))) {
       const semCodigo = ler(f)
-        .replace(/```[\s\S]*?```/gu, "")
-        .replace(/`[^`\n]*`/gu, "");
+        .replaceAll(/```[\s\S]*?```/gu, "")
+        .replaceAll(/`[^`\n]*`/gu, "");
       for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/gu)) {
         const alvo = m[1];
         if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(alvo)) continue;

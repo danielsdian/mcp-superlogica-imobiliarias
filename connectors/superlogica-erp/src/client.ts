@@ -87,10 +87,7 @@ export type FinanceiroPath = (typeof FINANCEIRO_PATHS)[number];
  */
 export const RETRY_SUPERLOGICA: RetryOptions = { tentativas: 3, esperaBaseMs: 500, esperaMaximaMs: 5_000 };
 
-const dormir = (ms: number) =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, ms);
-  });
+const dormir = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Limita as chamadas simultâneas e espaça o início de cada uma. A Superlógica recomenda de 5 a 10

@@ -102,7 +102,7 @@ function encargosDoImovel(resposta: unknown, idImovel: unknown): unknown {
 const semAcento = (v: unknown) =>
   String(v ?? "")
     .normalize("NFD")
-    .replace(/\p{M}/gu, "")
+    .replaceAll(/\p{M}/gu, "")
     .toLowerCase();
 
 /**

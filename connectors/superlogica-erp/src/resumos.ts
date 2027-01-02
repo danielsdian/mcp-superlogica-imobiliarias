@@ -332,7 +332,7 @@ async function situacaoImovel(client: SuperlogicaClient, baseUrl: string, args: 
   };
 }
 
-const soDigitos = (v: unknown) => String(v ?? "").replace(/\D/gu, "");
+const soDigitos = (v: unknown) => String(v ?? "").replaceAll(/\D/gu, "");
 
 /** Busca a pessoa pelo ID, pelo CPF/CNPJ (comparado só com os dígitos) ou pelo nome. */
 async function acharPessoa(
